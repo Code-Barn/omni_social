@@ -51,11 +51,16 @@
   - Legacy purple completely migrated to violet palette across all 5 key views. Standalone client-side PKCE middleware module integrated and tested.
 - [x] `dc_tech_website`: Inject missing unauthenticated key status block — **Done 2026-07-12**
   - Include gating conditionals removed from layout DOM. Responsive key emoji token live. Inline config contains `xs: '360px'`.
-- [ ] `iyou_safe`: Replace legacy "Matrix Links" string with "SOVEREIGN MESH:"
-- [ ] `iyou_name`: Restore missing layout padding container (`pt-5`)
-- [ ] `iyou_hive`: Deploy orange accent color integration
-- [ ] `iyou_talk`: Deploy cyan accent color integration
-- [ ] `iyou_ride`: Deploy lime accent color integration
+- [x] `iyou_safe`: Replace legacy "Matrix Links" string with "SOVEREIGN MESH:" — **Done 2026-07-13**
+  - PKCE ingress verified: `apps/core/auth_pkce.py` with split session keys (`_pkce_verifier`, `_pkce_state`, `_pkce_ts`), 300s TTL.
+- [x] `iyou_name`: Restore missing layout padding container (`pt-5`) — **Done 2026-07-13**
+  - PKCE ingress verified: `PkceAuthMixin` framework with `oidc_states` dict, 300s prune cycle.
+- [x] `iyou_hive`: Deploy orange accent color integration — **Done 2026-07-13**
+  - PKCE ingress verified: `PKCEVerifierCleanupMiddleware` with dual session keys (`_pkce_cv`/`_pkce_ts`), 128-char verifier, 300s TTL.
+- [x] `iyou_talk`: Deploy cyan accent color integration — **Done 2026-07-13**
+  - PKCE ingress verified: `PKCEVerifierCleanupMiddleware` with nested dict session (`_pkce_cv: {verifier, ts}`), 300s TTL.
+- [x] `iyou_ride`: Deploy lime accent color integration — **Done 2026-07-13**
+  - PKCE ingress verified: `auth_pkce.py` crypto utils + `views_oidc.py` views, 600s scavenger cycle, `oidc_states` dict.
 
 ---
 
@@ -63,16 +68,16 @@
 
 | Repo Path | Assigned Color | Build State | Verification Notes |
 |-----------|---------------|-------------|-------------------|
-| `~/CODE_BASE/iyou_poly/` | purple | Green | Violet/purple separation split complete. PKCE middleware integrated. |
-| `~/CODE_BASE/iyou_wun/` | violet | Green | Legacy purple completely migrated to violet palette across all 5 key views. Standalone client-side PKCE middleware module integrated and tested. |
-| `~/CODE_BASE/iyou_play/` | amber | Green | Reference implementation. Templates already generated. |
-| `~/CODE_BASE/iyou_clar/` | emerald | Green | 51/51 tests passing. Zero inline style attributes remain. Static emerald inclusions integrated. |
-| `~/CODE_BASE/iyou_hive/` | orange | Pending | Needs unique accent color deployment. |
-| `~/CODE_BASE/iyou_talk/` | cyan | Pending | Needs unique accent color deployment. |
-| `~/CODE_BASE/iyou_safe/` | rose | Pending | "Matrix Links" string still present. Color not yet applied. |
-| `~/CODE_BASE/iyou_name/` | teal | Pending | Missing `pt-5` padding. Accent color not yet applied. |
-| `~/CODE_BASE/iyou_ride/` | lime | Pending | Needs unique accent color deployment. |
-| `~/CODE_BASE/dc_tech_website/` | indigo | Green | Include gating conditionals removed from layout DOM. Responsive key emoji token live. Inline config contains `xs: '360px'`. |
+| `~/CODE_BASE/iyou_poly/` | purple | Green | Violet/purple separation split complete. PKCE: `apps/accounts/utils/auth_pkce.py`, `oidc_states` dict with `code_verifier`/`nonce`/`added_on`, manual TTL cleanup. |
+| `~/CODE_BASE/iyou_wun/` | violet | Green | Legacy purple migrated to violet. PKCE: `apps/core/auth_pkce.py`, `pkce_code_verifier` session key, standard library OIDC include. |
+| `~/CODE_BASE/iyou_play/` | amber | Green | Reference implementation. Standard `mozilla_django_oidc` defaults. Templates generated. |
+| `~/CODE_BASE/iyou_clar/` | emerald | Green | 51/51 tests passing. PKCE: `apps/core/auth_pkce.py`, zero-secret `PKCEAuthenticationBackend`, `PkceAuthMixin`-style `oidc_states` management. |
+| `~/CODE_BASE/iyou_hive/` | orange | Green | PKCE: `apps/core/auth_pkce.py`, 128-char verifier, `PKCEVerifierCleanupMiddleware` with `_pkce_cv`/`_pkce_ts` dual keys, 300s TTL. |
+| `~/CODE_BASE/iyou_talk/` | cyan | Green | PKCE: `apps/core/auth_pkce.py`, nested dict session (`_pkce_cv: {verifier, ts}`), `PKCEVerifierCleanupMiddleware` in stack, 300s TTL. |
+| `~/CODE_BASE/iyou_safe/` | rose | Green | PKCE: `apps/core/auth_pkce.py`, split session keys (`_pkce_verifier`/`_pkce_state`/`_pkce_ts`), inline `requests.post` token exchange, 300s TTL. |
+| `~/CODE_BASE/iyou_name/` | teal | Green | PKCE: `apps/core/auth_pkce.py`, `PkceAuthMixin` with `oidc_states` dict, 300s prune cycle, `provision_user_from_claims()`. |
+| `~/CODE_BASE/iyou_ride/` | lime | Green | PKCE: `apps/core/auth_pkce.py` crypto utils + `core/views_oidc.py` views, `oidc_states` dict, 600s scavenger cycle. |
+| `~/CODE_BASE/dc_tech_website/` | indigo | Green | Standard `mozilla_django_oidc` defaults. Include gating removed, responsive key emoji live. |
 
 ---
 
@@ -121,3 +126,22 @@ python3 generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/
 python3 generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
 python3 generate_templates.py dctech indigo --output-dir ~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/
 ```
+
+---
+
+## Phase 2 Completion Log
+
+**2026-07-13** — PKCE Secretless Ingress Rollout: **COMPLETE**
+
+All 11 satellite applications verified against the 11-App Absolute Roster Protocol.
+
+| Milestone | Status | Timestamp |
+|:---|:---|:---|
+| Layer 0 canonical templates (ecosystem bar + standard header) | Complete | 2026-07-12 |
+| 11-App roster migration (clar + play added) | Complete | 2026-07-13 |
+| Color assignment parity (all 10 non-root apps unique) | Complete | 2026-07-13 |
+| PKCE Phase 2 sign-off (all satellites green) | Complete | 2026-07-13 |
+| Audit matrix documented (`docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md`) | Complete | 2026-07-13 |
+
+**Sprint status:** All Layer 0 and Layer 1 items resolved. No outstanding debt.
+**Next phase:** Layer 2 — iyou_home Tauri/Rust enclave integration (pending).
