@@ -256,11 +256,11 @@ Every new app follows the same deployment pipeline:
 | name.iyou.me | iyou_name | iyou-name | Django + Wand |
 | hive.iyou.me | iyou_hive | iyou-hive | Django + Celery/Redis |
 | ride.iyou.me | iyou_ride | iyou-ride | Django |
-| talk.iyou.me | iyou_talk | iyou-talk | Django |
-| play.iyou.me | iyou_play | iyou-play | Django |
-| safe.iyou.me | iyou_safe | iyou-safe | Django |
-| clar.iyou.me | iyou_clar | iyou-clar | Django |
 | dctech.iyou.me | dc_tech_website | dc-tech | Django |
+| safe.iyou.me | iyou_safe | iyou-safe | Django |
+| talk.iyou.me | iyou_talk | iyou-talk | Django |
+| clar.iyou.me | iyou_clar | iyou-clar | Django |
+| play.iyou.me | iyou_play | iyou-play | Django |
 | home.iyou.me | iyou_home | — | Tauri/Rust (local) |
 | relay.iyou.me | Nostr Relay | nostr-relay | Rust |
 | chat.iyou.me | Prosody XMPP | prosody | Prosody |
@@ -297,16 +297,17 @@ Each app gets a unique Tailwind color used in:
 
 | App | Color | Notes |
 |-----|-------|-------|
-| iyou_play | amber | Reference/current |
-| iyou_wun | purple | |
-| iyou_hive | purple | Needs unique color |
-| iyou_name | purple | Needs unique color |
-| iyou_safe | purple | Needs unique color |
-| iyou_poly | purple | Needs unique color |
-| iyou_talk | purple | Needs unique color |
-| iyou_ride | purple | Needs unique color |
-| iyou_clar | emerald | Uses inline CSS (needs migration) |
-| dc_tech_website | purple | Needs unique color |
+| iyou_poly | purple | Ecosystem Core |
+| iyou_wun | violet | Social Hub |
+| iyou_play | amber | Athletics Master (reference) |
+| iyou_clar | emerald | Directory Ledger |
+| iyou_hive | orange | Legal Vault |
+| iyou_talk | cyan | Mental Support |
+| iyou_safe | rose | Crisis Triage |
+| iyou_name | teal | Genealogy Registry |
+| iyou_ride | lime | Transit Auction |
+| dc_tech_website | indigo | Corporate Hardening |
+| iyou_idp | — | Identity Provider (no accent — system root) |
 
 **Available colors:** `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
 
@@ -396,7 +397,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | 30023 | Long-form / Poll | `iyou_wun` + Poly | Articles + poll definitions |
 | 9112 | Trust attestation | `iyou_safe` | Web-of-Trust graph sync |
 
-## Appendix C: Ecosystem App Links
+## Appendix C: Ecosystem App Links (11-App Absolute Roster)
 
 | Label | URL |
 |-------|-----|
@@ -409,4 +410,5 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | dctech | https://dctech.iyou.me |
 | safe | https://safe.iyou.me |
 | talk | https://talk.iyou.me |
+| clar | https://clar.iyou.me |
 | play | https://play.iyou.me |

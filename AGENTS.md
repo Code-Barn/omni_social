@@ -46,6 +46,7 @@ Each app gets a unique Tailwind color used in:
 | iyou_name | teal | name | Genealogy Registry (missing `pt-5`) |
 | iyou_ride | lime | ride | Transit Auction |
 | dc_tech_website | indigo | dctech | Corporate Hardening (missing unauth block) |
+| iyou_idp | — | idp | Identity Provider (no accent — system root) |
 
 ### Available colors for new apps
 `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
@@ -78,7 +79,7 @@ Each app gets a unique Tailwind color used in:
 4. **iyou_name**: Missing `pt-5` on `_standard_header.html`.
 5. **Apps using purple**: wun, hive, name, safe, poly, talk, ride, dctech need unique colors.
 
-## Ecosystem app links
+## Ecosystem app links (11-App Absolute Roster — protocol order)
 All apps link to these in the ecosystem bar:
 - `idp` - https://iyou.me
 - `wun` - https://wun.iyou.me
@@ -89,3 +90,5 @@ All apps link to these in the ecosystem bar:
 - `dctech` - https://dctech.iyou.me
 - `safe` - https://safe.iyou.me
 - `talk` - https://talk.iyou.me
+- `clar` - https://clar.iyou.me
+- `play` - https://play.iyou.me

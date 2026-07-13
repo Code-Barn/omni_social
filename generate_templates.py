@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
+11-App Absolute Roster (protocol order):
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
 
@@ -25,6 +28,8 @@ ECOSYSTEM_LINKS = [
     ("dctech", "https://dctech.iyou.me"),
     ("safe", "https://safe.iyou.me"),
     ("talk", "https://talk.iyou.me"),
+    ("clar", "https://clar.iyou.me"),
+    ("play", "https://play.iyou.me"),
 ]
 
 ECOSYSTEM_BAR_TEMPLATE = '''\
@@ -33,6 +38,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     <span class="text-__COLOR__-400 font-bold tracking-wider uppercase shrink-0 mr-3">SOVEREIGN MESH:</span>
     <div class="flex items-center gap-4 overflow-x-auto whitespace-nowrap scrollbar-none snap-x snap-mandatory scroll-smooth flex-1 min-w-0 -mb-px pb-px">
 <!--ECOSYSTEM_LINKS-->
+        <span class="text-slate-800 shrink-0">/</span>
         <a href="https://__SLUG__.iyou.me" class="text-white font-bold tracking-normal snap-start shrink-0">__SLUG__</a>
     </div>
 </div>
@@ -84,8 +90,8 @@ def generate(slug: str, color: str, output_dir: Path) -> None:
         if link_slug == slug:
             continue
         link_items.append(
-            f'        <a href="{href}" class="hover:text-white transition-colors duration-150">{link_slug}</a>\n'
-            f'        <span class="text-slate-800">/</span>'
+            f'        <a href="{href}" class="hover:text-white transition-colors duration-150 snap-start shrink-0">{link_slug}</a>\n'
+            f'        <span class="text-slate-800 shrink-0">/</span>'
         )
     # Remove trailing separator from the last link
     if link_items:
@@ -110,7 +116,7 @@ def generate(slug: str, color: str, output_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", help="App slug (e.g., play, clar, hive)")
+    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play")
     parser.add_argument("color", help=f"Tailwind color name. Options: {', '.join(VALID_COLORS)}")
     parser.add_argument(
         "--output-dir",

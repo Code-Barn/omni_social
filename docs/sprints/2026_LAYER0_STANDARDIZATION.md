@@ -2,7 +2,7 @@
 
 **Initiated**: 2026-07-12
 **Status**: Active
-**Scope**: Ecosystem-wide header layout consistency, accent color deployment, structural debt retirement
+**Scope**: Ecosystem-wide header layout consistency, accent color deployment, structural debt retirement, 11-App Absolute Roster enforcement
 
 ---
 
@@ -20,6 +20,10 @@
 | iyou_name | `teal` | Genealogy Registry |
 | iyou_ride | `lime` | Transit Auction |
 | dc_tech_website | `indigo` | Corporate Hardening |
+| iyou_idp | — | Identity Provider (system root — no accent) |
+
+### 11-App Absolute Roster Protocol
+**Immutable sequence:** idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
 
 ---
 
@@ -30,6 +34,10 @@
 - [x] `_ecosystem_bar.html`: Advanced fluid mobile scaling refactor — **Done 2026-07-12**
   - Fixed height panel (`h-9`), flex layout, `overflow-x-auto whitespace-nowrap scrollbar-none snap-x` on link list
   - All links `shrink-0 snap-start`, separators `shrink-0`
+- [x] `_ecosystem_bar.html`: 11-App Absolute Roster migration — **Done 2026-07-13**
+  - All 11 apps now present in protocol order: idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+  - Added `clar` and `play` to the fixed link list
+  - `generate_templates.py` ECOSYSTEM_LINKS array updated to full 11-app roster
 - [x] `_standard_header.html`: Extreme sub-375px breakpoint text truncation loop — **Done 2026-07-12**
   - `hidden xs:inline` hides `iyou_` prefix below 360px
   - Unauthenticated: pulsing amber dot + 🔑 (all sizes) + `hidden sm:inline` "Sovereign Key Required" text
@@ -82,5 +90,34 @@ python3 generate_templates.py talk cyan --output-dir ~/CODE_BASE/iyou_talk/templ
 python3 generate_templates.py safe rose --output-dir ~/CODE_BASE/iyou_safe/templates/includes/
 python3 generate_templates.py name teal --output-dir ~/CODE_BASE/iyou_name/templates/includes/
 python3 generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/templates/includes/
+python3 generate_templates.py dctech indigo --output-dir ~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/
+```
+
+---
+
+## Mass Out-bound Build Manual
+
+### Flat Repos (`templates/includes/`)
+
+```bash
+python3 generate_templates.py play amber --output-dir ~/CODE_BASE/iyou_play/templates/includes/
+python3 generate_templates.py wun violet --output-dir ~/CODE_BASE/iyou_wun/templates/includes/
+python3 generate_templates.py hive orange --output-dir ~/CODE_BASE/iyou_hive/templates/includes/
+python3 generate_templates.py name teal --output-dir ~/CODE_BASE/iyou_name/templates/includes/
+python3 generate_templates.py safe rose --output-dir ~/CODE_BASE/iyou_safe/templates/includes/
+python3 generate_templates.py talk cyan --output-dir ~/CODE_BASE/iyou_talk/templates/includes/
+```
+
+### Django Project Repos (`apps/core/templates/includes/`)
+
+```bash
+python3 generate_templates.py poly purple --output-dir ~/CODE_BASE/iyou_poly/apps/core/templates/includes/
+python3 generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/core/templates/includes/
+```
+
+### Deep Django Repos (`apps/core/templates/core/includes/`)
+
+```bash
+python3 generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
 python3 generate_templates.py dctech indigo --output-dir ~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/
 ```
