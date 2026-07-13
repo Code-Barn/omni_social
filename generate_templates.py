@@ -15,30 +15,25 @@ import argparse
 import sys
 from pathlib import Path
 
-ECOSYSTEM_BAR = '''\
+ECOSYSTEM_LINKS = [
+    ("idp", "https://iyou.me"),
+    ("wun", "https://wun.iyou.me"),
+    ("poly", "https://poly.iyou.me"),
+    ("name", "https://name.iyou.me"),
+    ("hive", "https://hive.iyou.me"),
+    ("ride", "https://ride.iyou.me"),
+    ("dctech", "https://dctech.iyou.me"),
+    ("safe", "https://safe.iyou.me"),
+    ("talk", "https://talk.iyou.me"),
+]
+
+ECOSYSTEM_BAR_TEMPLATE = '''\
 <div id="sovereign-ecosystem-topbar"
-     class="fixed top-0 left-0 w-full z-[9999] transform -translate-y-[calc(100%-4px)] hover:translate-y-0 transition-all duration-300 ease-in-out bg-slate-950 border-b border-__COLOR__-600/50 text-slate-400 px-4 py-1.5 shadow-2xl flex items-center space-x-6 text-[11px] font-mono">
-    <span class="text-__COLOR__-400 font-bold tracking-wider uppercase">🌌 SOVEREIGN MESH:</span>
-    <div class="flex items-center space-x-4">
-        <a href="https://iyou.me" class="hover:text-white transition-colors duration-150">idp</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://wun.iyou.me" class="hover:text-white transition-colors duration-150">wun</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://poly.iyou.me" class="hover:text-white transition-colors duration-150">poly</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://name.iyou.me" class="hover:text-white transition-colors duration-150">name</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://hive.iyou.me" class="hover:text-white transition-colors duration-150">hive</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://ride.iyou.me" class="hover:text-white transition-colors duration-150">ride</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://dctech.iyou.me" class="hover:text-white transition-colors duration-150">dctech</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://safe.iyou.me" class="hover:text-white transition-colors duration-150">safe</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://talk.iyou.me" class="hover:text-white transition-colors duration-150">talk</a>
-        <span class="text-slate-800">/</span>
-        <a href="https://__SLUG__.iyou.me" class="text-white font-bold tracking-normal">__SLUG__</a>
+     class="fixed top-0 left-0 w-full z-[9999] transform -translate-y-[calc(100%-4px)] hover:translate-y-0 transition-all duration-300 ease-in-out bg-slate-950 border-b border-__COLOR__-600/50 text-slate-400 px-4 py-1.5 shadow-2xl flex items-center h-9 min-h-[36px] max-h-[40px] font-mono text-[11px]">
+    <span class="text-__COLOR__-400 font-bold tracking-wider uppercase shrink-0 mr-3">SOVEREIGN MESH:</span>
+    <div class="flex items-center gap-4 overflow-x-auto whitespace-nowrap scrollbar-none snap-x snap-mandatory scroll-smooth flex-1 min-w-0 -mb-px pb-px">
+<!--ECOSYSTEM_LINKS-->
+        <a href="https://__SLUG__.iyou.me" class="text-white font-bold tracking-normal snap-start shrink-0">__SLUG__</a>
     </div>
 </div>
 '''
@@ -82,9 +77,27 @@ def generate(slug: str, color: str, output_dir: Path) -> None:
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    # Build ecosystem bar dynamically — skip the current app from the
+    # link list to avoid duplicate entries.
+    link_items = []
+    for link_slug, href in ECOSYSTEM_LINKS:
+        if link_slug == slug:
+            continue
+        link_items.append(
+            f'        <a href="{href}" class="hover:text-white transition-colors duration-150">{link_slug}</a>\n'
+            f'        <span class="text-slate-800">/</span>'
+        )
+    # Remove trailing separator from the last link
+    if link_items:
+        link_items[-1] = link_items[-1].rsplit('\n', 1)[0]
+
+    eco_links_block = "\n".join(link_items)
     eco_path = output_dir / "_ecosystem_bar.html"
     eco_path.write_text(
-        ECOSYSTEM_BAR.replace("__COLOR__", color).replace("__SLUG__", slug)
+        ECOSYSTEM_BAR_TEMPLATE
+        .replace("__COLOR__", color)
+        .replace("__SLUG__", slug)
+        .replace("<!--ECOSYSTEM_LINKS-->", eco_links_block)
     )
     print(f"Wrote {eco_path}")
 
