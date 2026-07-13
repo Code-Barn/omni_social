@@ -142,6 +142,7 @@ All 11 satellite applications verified against the 11-App Absolute Roster Protoc
 | Color assignment parity (all 10 non-root apps unique) | Complete | 2026-07-13 |
 | PKCE Phase 2 sign-off (all satellites green) | Complete | 2026-07-13 |
 | Audit matrix documented (`docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md`) | Complete | 2026-07-13 |
+| Remove `pt-5` from canonical `_standard_header.html`, regenerate all repos | Complete | 2026-07-13 |
 
 **Sprint status:** All Layer 0 and Layer 1 items resolved. No outstanding debt.
 **Next phase:** Layer 2 — iyou_home Tauri/Rust enclave integration (pending).
