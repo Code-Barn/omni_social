@@ -20,10 +20,10 @@
 
 | App | Color | Layer 0 | Layer 1 | Open Items |
 |:---|:---|:---|:---|:---|
-| iyou_idp | — | ✅ | ✅ | — |
+| iyou_idp | — | ✅ | ✅ | SEC-001: Tier 3 emergency bypass lockdown |
 | iyou_wun | violet | ✅ | ✅ | — |
 | iyou_poly | purple | ✅ | ✅ | — |
-| iyou_name | teal | ✅ | ✅ | Ecosystem bar gap drift (Bootstrap interference), Bootstrap→Tailwind eval (potential) |
+| iyou_name | teal | ✅ | ✅ | Ecosystem bar gap drift, Bootstrap→Tailwind eval (potential) |
 | iyou_hive | orange | ✅ | ✅ | — |
 | iyou_ride | lime | ✅ | ✅ | — |
 | dc_tech_website | indigo | ✅ | ✅ | — |
@@ -31,14 +31,26 @@
 | iyou_talk | cyan | ✅ | ✅ | — |
 | iyou_clar | emerald | ✅ | ✅ | — |
 | iyou_play | amber | ✅ | ✅ | — |
+| iyou_home | — | — | ✅ | SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
 
 ---
 
 ## Backlog
 
+### Layout / UI
 - [ ] **iyou_name — ecosystem bar gap drift:** Bootstrap CSS interferes with Tailwind `gap-4`. Scoped reset needed.
 - [ ] **iyou_name — Bootstrap→Tailwind migration:** Potential. Not committed. Pending decision.
 - [ ] **iyou_safe — "SOVEREIGN MESH:" label confirmed** in generated bar. Verify no residual "Matrix Links" string in local templates.
+
+### Security (see `docs/strategy/SECURITY_HARDENING.md` for full roadmap)
+- [ ] **SEC-001 [Critical] — Tier 3 emergency bypass lockdown** (iyou_idp): Auto-executing bypass accepts auth via nonce match without cryptographic signature. Require manual infrastructure flag, not runtime auto-fallback.
+- [ ] **SEC-002 [Critical] — Remove bundled Let's Encrypt key** (iyou_home): `production.key` embedded via `env!()`. Replace with ephemeral self-signed certs.
+- [ ] **SEC-003 [High] — did_rust submodule pinning** (iyou_idp + iyou_home): Enforce commit-hash alignment via CI to prevent silent serialization drift.
+- [ ] **SEC-004 [High] — Central SPOF mitigation** (iyou_idp + iyou_home): Investigate offline-capable auth fallback when iyou_idp is unreachable.
+- [ ] **SEC-005 [Medium] — Polling → Push migration** (iyou_home): Replace 1-second HTTP polling with WebSocket/SSE push.
+- [ ] **SEC-006 [Medium] — DNS hijack mitigation** (iyou_home): Evaluate certificate pinning for `wss://home.iyou.me:9001`.
+- [ ] **SEC-007 [Future] — Broaden DID ledger** (iyou_idp + iyou_home): Activate `did:web` and `did:ethr` validation.
+- [ ] **SEC-008 [Future] — Rogue extension defense** (iyou_idp): Evaluate nonce binding or `web_modal` redirect mode.
 
 ---
 
