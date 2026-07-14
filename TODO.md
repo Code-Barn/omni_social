@@ -32,6 +32,10 @@
 | iyou_clar | emerald | ✅ | ✅ | — |
 | iyou_play | amber | ✅ | ✅ | — |
 | iyou_home | — | — | ✅ | SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
+| **Supporting** | | | | |
+| did_rust | — | — | — | SEC-003: Submodule alignment enforcement |
+| iyou_mobile | — | — | — | SEC-003: did_rust path dependency pinning, SEC-006: Secure storage surface audit |
+| iyou_name_rust | — | — | — | ImageMagick CVE patching, PyO3 bridge health |
 
 ---
 
@@ -45,7 +49,7 @@
 ### Security (see `docs/strategy/SECURITY_HARDENING.md` for full roadmap)
 - [ ] **SEC-001 [Critical] — Tier 3 emergency bypass lockdown** (iyou_idp): Auto-executing bypass accepts auth via nonce match without cryptographic signature. Require manual infrastructure flag, not runtime auto-fallback.
 - [ ] **SEC-002 [Critical] — Remove bundled Let's Encrypt key** (iyou_home): `production.key` embedded via `env!()`. Replace with ephemeral self-signed certs.
-- [ ] **SEC-003 [High] — did_rust submodule pinning** (iyou_idp + iyou_home): Enforce commit-hash alignment via CI to prevent silent serialization drift.
+- [ ] **SEC-003 [High] — did_rust submodule pinning** (iyou_idp + iyou_home + did_rust + iyou_mobile): Enforce commit-hash alignment via CI to prevent silent serialization drift.
 - [ ] **SEC-004 [High] — Central SPOF mitigation** (iyou_idp + iyou_home): Investigate offline-capable auth fallback when iyou_idp is unreachable.
 - [ ] **SEC-005 [Medium] — Polling → Push migration** (iyou_home): Replace 1-second HTTP polling with WebSocket/SSE push.
 - [ ] **SEC-006 [Medium] — DNS hijack mitigation** (iyou_home): Evaluate certificate pinning for `wss://home.iyou.me:9001`.
