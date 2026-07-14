@@ -13,6 +13,8 @@
 - [x] PKCE Phase 2 sign-off — all satellites verified green — **Done 2026-07-13**
 - [x] Audit matrix documented (`docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md`) — **Done 2026-07-13**
 - [x] Satellite coordination system launched (`docs/satellite-coordination.md` + per-repo `TODO.md`) — **Done 2026-07-13**
+- [x] Ingress Lifecycle Hardening — login reload loops and HTTP 500 crashes resolved across 6 satellites — **Done 2026-07-13**
+- [x] Ecosystem bar full deployment — 11-app switcher bar verified across all 10 rendering nodes — **Done 2026-07-13**
 
 ---
 
@@ -61,6 +63,7 @@
 ## Future Sprints
 
 - **Layer 2:** iyou_home Tauri/Rust enclave integration
+- **Layer 2:** Security hardening (SEC-001 through SEC-008) — see `docs/strategy/SECURITY_HARDENING.md`
 - **Layer 3:** Cross-app session continuity and OIDC token refresh
 
 ---

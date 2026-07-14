@@ -92,3 +92,75 @@ The compiled `_ecosystem_bar.html` includes across all generated satellite asset
 ### Generation Source
 
 All bars generated via `generate_templates.py` with `ECOSYSTEM_LINKS` containing all 11 entries in protocol order. The generator skips the current app's slug from the link list and renders it as the bold active entry (`text-white font-bold tracking-normal snap-start shrink-0`) with a preceding `/` separator.
+
+---
+
+## 4. Login Lifecycle Hardening — Resolved Failure Modes
+
+**Audit Date**: 2026-07-13
+**Scope**: Post-deployment debug of login reload loops and HTTP 500 crashes across relying party satellites
+**Status**: All six failure modes resolved and validated
+
+### 4.1 iyou_poly — Three-Tier Claims Resolution Loop
+
+**Failure mode**: `authenticate()` returning `None` due to missing claims in OIDC callback response, causing reload loop.
+
+**Resolution**: Implemented a three-tier fallback loop inside `authenticate()`:
+1. Check `views kwargs` for claims passed via view arguments
+2. Fall back to `request.session['oidc_claims']` for session-persisted claims
+3. Final fallback: raw local JWT token decoding via `_decode_id_token()`
+
+Additionally deployed a **dirty-flag pattern** inside `_evaluate_admin_elevation` — `user.save()` executes only when `staff` or `superuser` parameters actually alter state, preventing unnecessary database writes on every auth cycle.
+
+**File**: `apps/accounts/utils/auth_pkce.py`
+
+### 4.2 iyou_name — Username Pinning to Sub Claim
+
+**Failure mode**: Username derivation falling back to email or display name, causing identity mismatch on subsequent requests.
+
+**Resolution**: Custom `get_username` override that pins username tightly to the `sub` claim. Replaced `getattr(settings)` lookups with direct `os.environ.get("ADMIN_DID")` hooks to ensure decoupling from Django settings scaffolds and prevent import-time configuration dependency.
+
+**File**: `apps/core/auth_pkce.py`
+
+### 4.3 dc_tech_website — Claims Filter Override
+
+**Failure mode**: Upstream `filter_users_by_claims` falling back to `email__iexact` pattern, causing unique constraint violations when multiple DID records share an email.
+
+**Resolution**: Overrode `filter_users_by_claims` to resolve query lookups strictly by `username=did` instead of the default email-based matching. Eliminates all unique constraint violations from the upstream mozilla_django_oidc default behavior.
+
+**File**: `apps/core/auth_pkce.py`
+
+### 4.4 iyou_ride — Session Middleware Load Order
+
+**Failure mode**: `AttributeError` on `request.session` because custom prune and geographic routing middleware layers ran before Django's `SessionMiddleware`.
+
+**Resolution**: Repositioned `django.contrib.sessions.middleware.SessionMiddleware` to load at index 2 in the MIDDLEWARE stack, directly above both custom prune and geographic routing layers. Ensures session backend is initialized before any middleware that touches `request.session`.
+
+**File**: `settings.py` (MIDDLEWARE stack order)
+
+### 4.5 iyou_safe — Back-Channel Exception Guard
+
+**Failure mode**: `requests.RequestException` from the upstream `super().authenticate()` call crashing the callback with a 500 when iyou_idp was unreachable or returned a malformed token response.
+
+**Resolution**: Guarded the back-channel `super().authenticate()` pipeline wrapper inside an explicit `try/except requests.RequestException` block. On connection drop, returns `None` cleanly, allowing a graceful 302 failure loop redirect instead of a hard 500 crash.
+
+**File**: `apps/core/auth_pkce.py`
+
+### 4.6 iyou_hive — Session Container Override Removal
+
+**Failure mode**: Aggressive class session container override (`request.session = request.session.__class__(...)`) destroying verifiable token state strings across threads, causing intermittent auth failures.
+
+**Resolution**: Removed the session container override line entirely. Session state now persists naturally across request threads, preserving OIDC token state strings for verification.
+
+**File**: `apps/core/auth_pkce.py`
+
+### Resolution Summary
+
+| App | Failure Mode | Root Cause | Fix | Validated |
+|:---|:---|:---|:---|:---|
+| iyou_poly | Reload loop | Missing claims in callback | Three-tier claims resolution loop | Yes |
+| iyou_name | Identity mismatch | Username from wrong claim | Pin to `sub` claim, env-based DID lookup | Yes |
+| dc_tech_website | Unique constraint violation | `email__iexact` fallback | Override to `username=did` lookup | Yes |
+| iyou_ride | Session AttributeError | Middleware load order | SessionMiddleware at index 2 | Yes |
+| iyou_safe | HTTP 500 crash | Unhandled connection drop | `try/except requests.RequestException` guard | Yes |
+| iyou_hive | Cross-thread state loss | Session container override | Remove override line | Yes |

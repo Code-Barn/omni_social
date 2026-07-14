@@ -144,5 +144,49 @@ All 11 satellite applications verified against the 11-App Absolute Roster Protoc
 | Audit matrix documented (`docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md`) | Complete | 2026-07-13 |
 | Remove `pt-5` from canonical `_standard_header.html`, regenerate all repos | Complete | 2026-07-13 |
 
-**Sprint status:** All Layer 0 and Layer 1 items resolved. No outstanding debt.
-**Next phase:** Layer 2 — iyou_home Tauri/Rust enclave integration (pending).
+---
+
+## Ingress Lifecycle Hardening Sprint
+
+**Initiated**: 2026-07-13
+**Status**: Validated and Tested
+**Scope**: Post-deployment debug of login reload loops and HTTP 500 crashes across relying party satellites
+
+### Validated Resolutions
+
+| App | Fix | Root Cause | Validated |
+|:---|:---|:---|:---|
+| iyou_poly | Three-tier claims resolution loop + dirty-flag elevation | Missing claims in callback → reload loop | Yes |
+| iyou_name | Username pinned to `sub` claim, env-based DID lookup | Username from wrong claim → identity mismatch | Yes |
+| dc_tech_website | `filter_users_by_claims` overridden to `username=did` | `email__iexact` fallback → unique constraint violation | Yes |
+| iyou_ride | SessionMiddleware repositioned to index 2 | Middleware load order → session AttributeError | Yes |
+| iyou_safe | `try/except requests.RequestException` guard on back-channel | Unhandled connection drop → HTTP 500 crash | Yes |
+| iyou_hive | Session container override line removed | Cross-thread state loss → intermittent auth failure | Yes |
+
+Full audit details: `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` (Section 4)
+
+---
+
+## Ecosystem Bar Deployment Confirmation
+
+**2026-07-13** — Master 11-App ecosystem switcher bar array fully pushed and tested across all nodes.
+
+The canonical `_ecosystem_bar.html` template with the full protocol-order roster (`idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play`) is deployed and verified in all 10 rendering satellite repos. `iyou_idp` (system root) does not render the ecosystem bar.
+
+| App | Bar Path | Link Count | Color | Status |
+|:---|:---|:---|:---|:---|
+| iyou_wun | `templates/includes/_ecosystem_bar.html` | 11 | violet | Deployed |
+| iyou_poly | `apps/core/templates/includes/_ecosystem_bar.html` | 11 | purple | Deployed |
+| iyou_name | `templates/includes/_ecosystem_bar.html` | 11 | teal | Deployed |
+| iyou_hive | `templates/includes/_ecosystem_bar.html` | 11 | orange | Deployed |
+| iyou_ride | `apps/core/templates/includes/_ecosystem_bar.html` | 11 | lime | Deployed |
+| dc_tech_website | `apps/core/templates/core/includes/_ecosystem_bar.html` | 11 | indigo | Deployed |
+| iyou_safe | `templates/includes/_ecosystem_bar.html` | 11 | rose | Deployed |
+| iyou_talk | `templates/includes/_ecosystem_bar.html` | 11 | cyan | Deployed |
+| iyou_clar | `apps/core/templates/core/includes/_ecosystem_bar.html` | 11 | emerald | Deployed |
+| iyou_play | `templates/includes/_ecosystem_bar.html` | 11 | amber | Deployed |
+
+---
+
+**Sprint status:** All Layer 0, Layer 1, and Ingress Lifecycle Hardening items resolved. No outstanding debt.
+**Next phase:** Layer 2 — iyou_home Tauri/Rust enclave integration + security hardening (SEC-001 through SEC-008).
