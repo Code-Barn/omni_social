@@ -31,7 +31,7 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 | Ticket | Target Repo | Assigned | Status | Notes |
 |:---|:---|:---|:---|:---|
 | Ecosystem bar gap drift | iyou_name | — | Open | Bootstrap CSS interference with Tailwind `gap-4`. Scoped reset needed. |
-| Bootstrap→Tailwind eval | iyou_name | — | Open | Assess full migration scope. Document as future sprint. |
+| Bootstrap→Tailwind eval | iyou_name | — | Potential | Not committed — pending decision. |
 
 ---
 
