@@ -1,0 +1,306 @@
+# DEVELOPER_GUIDE.md — iyou_ Ecosystem
+
+**Last updated:** 2026-07-13
+**Status:** Layer 0 complete. Layer 1 (PKCE) complete. Layer 2+ in progress.
+
+---
+
+## 1. Repository Map
+
+### Ecosystem Bar Apps (11 — protocol order, immutable)
+| # | Repo | Path | Stack | Slug | Color | Role |
+|:--|:---|:---|:---|:---|:---|:---|
+| 1 | iyou_idp | `~/CODE_BASE/iyou_idp/` | Django | idp | — | Identity Provider. System root. OIDC provider. |
+| 2 | iyou_wun | `~/CODE_BASE/iyou_wun/` | Django | wun | violet | Social Hub. User feeds, connections. |
+| 3 | iyou_poly | `~/CODE_BASE/iyou_poly/` | Django | poly | purple | Ecosystem Core. Cross-app orchestration. |
+| 4 | iyou_name | `~/CODE_BASE/iyou_name/` | Django+Bootstrap | name | teal | Genealogy Registry. Family trees. Hybrid framework. |
+| 5 | iyou_hive | `~/CODE_BASE/iyou_hive/` | Django | hive | orange | Legal Vault. Document management. |
+| 6 | iyou_ride | `~/CODE_BASE/iyou_ride/` | Django | ride | lime | Transit Auction. Ride-sharing marketplace. |
+| 7 | dc_tech_website | `~/CODE_BASE/dc_tech_website/` | Django | dctech | indigo | Corporate Hardening. Public-facing corporate site. |
+| 8 | iyou_safe | `~/CODE_BASE/iyou_safe/` | Django | crisis | rose | Crisis Triage. Emergency support. |
+| 9 | iyou_talk | `~/CODE_BASE/iyou_talk/` | Django | talk | cyan | Mental Support. Peer counseling. |
+| 10 | iyou_clar | `~/CODE_BASE/iyou_clar/` | Django | clar | emerald | Directory Ledger. Business/community directory. |
+| 11 | iyou_play | `~/CODE_BASE/iyou_play/` | Django | play | amber | Athletics Master. Sports/fitness. Reference implementation. |
+
+### Supporting Projects (not in ecosystem bar — critical infrastructure)
+| Repo | Path | Stack | Role |
+|:---|:---|:---|:---|
+| iyou_home | `~/CODE_BASE/iyou_home/` | Tauri 2 / TypeScript | Local desktop enclave. OIDC consumer. DID orchestrator. |
+| did_rust | `~/CODE_BASE/did_rust/` | Rust crate | Core DID library. Shared by iyou_idp and iyou_home. |
+| iyou_mobile | `~/CODE_BASE/iyou_mobile/` | Tauri 2 / React 19 | Mobile counterpart. Barcode scanner, deep-link, secure storage. |
+| iyou_name_rust | `~/CODE_BASE/iyou_name_rust/` | Rust + PyO3 | `iyou_chart_kernel`. Family tree chart engine. Python bridge. |
+
+### Hub
+| Repo | Path | Role |
+|:---|:---|:---|
+| omni_social | `~/CODE_BASE/omni_social/` | Central standardization hub. Template generator. Coordination index. |
+
+---
+
+## 2. Architecture Layers
+
+```
+Layer 3  —  Cross-app features (session continuity, token refresh)
+Layer 2  —  App-specific features (per-repo)
+Layer 1  —  PKCE / OIDC auth (complete across all satellites)
+Layer 0  —  Ecosystem standardization (templates, colors, roster)
+```
+
+**Layer 0** is the foundation. Every app gets standard header templates generated from `omni_social/generate_templates.py`. This is complete.
+
+**Layer 1** is PKCE authentication. All 10 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
+
+**Layer 2** is app-specific. Each repo has its own feature work tracked in its `TODO.md`.
+
+**Layer 3** is cross-app. Session continuity, OIDC token refresh, DID resolution across the mesh.
+
+---
+
+## 3. Template System
+
+### The rule
+Templates are generated, not hand-edited. The canonical source is `omni_social/generate_templates.py`. Any manual edit in a satellite repo will be overwritten on next regeneration.
+
+### Generating
+```bash
+cd ~/CODE_BASE/omni_social
+python generate_templates.py <slug> <color> --output-dir <target>
+```
+
+### Repo-specific output paths
+
+| App | Output directory |
+|:---|:---|
+| iyou_play | `~/CODE_BASE/iyou_play/templates/includes/` |
+| iyou_wun | `~/CODE_BASE/iyou_wun/templates/includes/` |
+| iyou_hive | `~/CODE_BASE/iyou_hive/templates/includes/` |
+| iyou_name | `~/CODE_BASE/iyou_name/templates/includes/` |
+| iyou_safe | `~/CODE_BASE/iyou_safe/templates/includes/` |
+| iyou_talk | `~/CODE_BASE/iyou_talk/templates/includes/` |
+| iyou_poly | `~/CODE_BASE/iyou_poly/apps/core/templates/includes/` |
+| iyou_ride | `~/CODE_BASE/iyou_ride/apps/core/templates/includes/` |
+| iyou_clar | `~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/` |
+| dc_tech_website | `~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/` |
+
+### After generating
+In each satellite, include the templates:
+```django
+{% include "includes/_ecosystem_bar.html" %}
+{% include "includes/_standard_header.html" %}
+```
+
+Or in deep-layout repos:
+```django
+{% include "core/includes/_ecosystem_bar.html" %}
+{% include "core/includes/_standard_header.html" %}
+```
+
+---
+
+## 4. Color System
+
+### How it works
+Each app has a unique Tailwind CSS color. The generator hardcodes this into the template output — there are no runtime variables.
+
+### Color assignment (immutable — no duplicates)
+| App | Color | Used in |
+|:---|:---|:---|
+| iyou_idp | (none) | System root — no accent |
+| iyou_wun | violet | Social Hub |
+| iyou_poly | purple | Ecosystem Core |
+| iyou_name | teal | Genealogy Registry |
+| iyou_hive | orange | Legal Vault |
+| iyou_ride | lime | Transit Auction |
+| dc_tech_website | indigo | Corporate Hardening |
+| iyou_safe | rose | Crisis Triage |
+| iyou_talk | cyan | Mental Support |
+| iyou_clar | emerald | Directory Ledger |
+| iyou_play | amber | Athletics Master (reference) |
+
+### Adding a new app
+1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
+2. Add the entry to `ECOSYSTEM_LINKS` in `generate_templates.py` (protocol order position matters)
+3. Run the generator
+4. Add the color to this table
+5. Update `AGENTS.md`, `docs/OMNI_SOCIAL_PROTOCOL_V2.md`, and `docs/satellite-coordination.md`
+
+---
+
+## 5. Authentication
+
+### PKCE flow
+All apps use PKCE (Proof Key for Code Exchange) with iyou_idp as the OIDC provider. No client secrets are stored in satellite apps — all auth is secretless.
+
+**Status:** Phase 2 complete. All satellites verified. Audit at `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md`.
+
+### Key security items
+- **SEC-001 [Critical]:** Tier 3 emergency bypass in iyou_idp needs lockdown (manual infrastructure flag, not auto-fallback)
+- **SEC-002 [Critical]:** iyou_home bundles a Let's Encrypt private key via `env!()` — must be replaced
+- **SEC-003 [High]:** `did_rust` submodule alignment must be enforced via CI across idp, home, mobile
+
+Full roadmap at `docs/strategy/SECURITY_HARDENING.md`.
+
+---
+
+## 6. DID (Decentralized Identity)
+
+### did_rust
+Core DID library written in Rust. Shared dependency between iyou_idp and iyou_home. Supports:
+- `did:key` — local key-based DIDs
+- `did:web` — web-based DIDs (planned)
+- `did:ethr` — Ethereum-based DIDs (planned)
+
+Features: `http-resolver` (default), `wasm` (for browser targets).
+
+### Consumers
+- **iyou_idp** — `~/CODE_BASE/iyou_idp/crates/did_rust/` (vendored copy)
+- **iyou_home** — `~/CODE_BASE/iyou_home/libs/did_rust/` (vendored copy)
+- **iyou_mobile** — `../../did_rust` (local path dependency)
+
+### Critical rule
+All copies of did_rust MUST be at the same commit. Different versions cause silent `serde_json` serialization drift. SEC-003 is the CI enforcement ticket.
+
+---
+
+## 7. iyou_home (Desktop Enclave)
+
+Tauri 2 desktop app. The local sovereign counterpart to the web ecosystem.
+
+### Role
+- OIDC consumer (authenticates via iyou_idp)
+- DID orchestrator (manages local keys)
+- WebSocket server on `wss://home.iyou.me:9001`
+
+### Key files
+- `src-tauri/` — Rust backend
+- `libs/did_rust/` — vendored DID library
+- `src/` — TypeScript frontend
+
+### Security items
+- SEC-002: Remove bundled `production.key` (Let's Encrypt private key embedded in binary)
+- SEC-005: Replace 1-second HTTP polling with WebSocket/SSE push
+- SEC-006: Certificate pinning for WebSocket connection
+
+---
+
+## 8. iyou_mobile (Mobile Enclave)
+
+Tauri 2 + React 19 mobile app. Counterpart to iyou_home.
+
+### Features
+- Barcode scanner (OIDC QR flow)
+- Deep-link handling (universal links for OIDC callback)
+- Secure storage (keychain integration)
+- Conditional compilation: barcode scanner only on Android/iOS
+
+### Key dependency
+- `did_rust = { path = "../../did_rust" }` — local path, not yet pinned to a specific version
+
+---
+
+## 9. iyou_name_rust (Chart Kernel)
+
+Rust crate with Python bridge via PyO3. Generates family tree charts.
+
+### Package name
+`iyou_chart_kernel` (in `Cargo.toml`)
+
+### Features
+- ImageMagick-based rendering (`magick_rust`)
+- Python integration via PyO3 (`pyo3 = "0.22"`)
+- JSON serialization for chart data
+
+### Consumers
+- **iyou_name** — Django app that calls the chart kernel from Python
+
+---
+
+## 10. Coordination Protocol
+
+### How cross-repo work flows
+1. **Hub edits** `docs/satellite-coordination.md` first (ticketing index)
+2. **Hub propagates** tasks to the satellite's `TODO.md`
+3. **Satellite agent** picks up tasks from its local `TODO.md`
+4. **Status flows back** — agent marks `[x]`, hub syncs the index
+
+### Key documents
+| Document | Path | Purpose |
+|:---|:---|:---|
+| Master TODO | `omni_social/TODO.md` | Bird's-eye tracker |
+| Coordination index | `docs/satellite-coordination.md` | Active tickets and registry |
+| SWOT | `docs/strategy/SWOT.md` | Security analysis |
+| Hardening roadmap | `docs/strategy/SECURITY_HARDENING.md` | SEC-001 through SEC-008 |
+| PKCE audit | `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` | Phase 2 sign-off |
+| Sprint ledger | `docs/sprints/2026_LAYER0_STANDARDIZATION.md` | Layer 0 completion log |
+| Protocol spec | `docs/OMNI_SOCIAL_PROTOCOL_V2.md` | Canonical ecosystem spec |
+
+---
+
+## 11. Getting Started
+
+### New developer checklist
+1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_home did_rust iyou_mobile iyou_name_rust; do git clone <url> ~/CODE_BASE/$repo; done`
+2. Read this guide
+3. Read `omni_social/AGENTS.md`
+4. Read `omni_social/docs/satellite-coordination.md`
+5. Check your target repo's `TODO.md` for open items
+6. Check `docs/strategy/SECURITY_HARDENING.md` if working on auth or security
+
+### Working on a satellite
+1. Always generate templates from the hub — never hand-edit `_ecosystem_bar.html` or `_standard_header.html`
+2. Run `python generate_templates.py <slug> <color> --output-dir <path>` from `omni_social/`
+3. After changes, check if the hub's `TODO.md` or `satellite-coordination.md` needs updating
+4. Mark completed items with `[x]` in the satellite's `TODO.md`
+
+### Working on security
+1. Check the SEC ticket in `docs/strategy/SECURITY_HARDENING.md`
+2. Check which repos are affected (most touch iyou_idp and iyou_home)
+3. Coordinate with `did_rust` if touching serialization or DID resolution
+4. Update the SEC ticket status when done
+
+---
+
+## 12. Quick Reference
+
+### Ecosystem URLs
+```
+https://iyou.me          — idp
+https://wun.iyou.me      — wun
+https://poly.iyou.me     — poly
+https://name.iyou.me     — name
+https://hive.iyou.me     — hive
+https://ride.iyou.me     — ride
+https://dctech.iyou.me   — dctech
+https://safe.iyou.me     — safe
+https://talk.iyou.me     — talk
+https://clar.iyou.me     — clar
+https://play.iyou.me     — play
+```
+
+### Ecosystem bar order (always this order — protocol order)
+```
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+```
+
+### Template files
+```
+_ecosystem_bar.html    — top slide-down bar with all 11 app links
+_standard_header.html  — main header with auth state and branding
+```
+
+### Regenerating all satellites
+```bash
+cd ~/CODE_BASE/omni_social
+for app in play:wun:hive:name:safe:talk; do
+  IFS=: read slug color <<< "$app"
+  python generate_templates.py $slug $color --output-dir ~/CODE_BASE/iyou_$slug/templates/includes/
+done
+
+# Django project repos
+python generate_templates.py poly purple --output-dir ~/CODE_BASE/iyou_poly/apps/core/templates/includes/
+python generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/core/templates/includes/
+
+# Deep layout repos
+python generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
+python generate_templates.py dctech indigo --output-dir ~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/
+```

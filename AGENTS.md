@@ -1,10 +1,31 @@
-# AGENTS.md - omni_social Ecosystem Standardization
+# AGENTS.md — omni_social Ecosystem Hub
 
 ## Purpose
 This repo centralizes the iyou_ ecosystem standardization process. It provides:
 - Canonical header templates (`_ecosystem_bar.html`, `_standard_header.html`)
 - A generation script to create per-app template copies with correct accent colors
 - Color inventory and conventions
+- Satellite coordination via per-repo `TODO.md` files
+- Security strategy and audit documentation
+
+---
+
+## Ecosystem Architecture
+
+### 11-App Absolute Roster (protocol order — immutable)
+```
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+```
+
+### Supporting Projects (not in ecosystem bar — critical infrastructure)
+| Repo | Stack | Role |
+|:---|:---|:---|
+| `iyou_home` | Tauri/TypeScript | Local desktop enclave — OIDC consumer, DID orchestrator |
+| `did_rust` | Rust crate | Core DID library — shared by iyou_idp and iyou_home |
+| `iyou_mobile` | Tauri/React 19 | Mobile counterpart — barcode scanner, deep-link, secure storage |
+| `iyou_name_rust` | Rust + PyO3 | `iyou_chart_kernel` — family tree chart engine, Python bridge |
+
+---
 
 ## Template System
 
@@ -16,54 +37,61 @@ Each iyou_ app gets its own **static copy** of the header templates with the acc
 python generate_templates.py <slug> <color> --output-dir <path-to-app-includes>
 ```
 
-Example:
+Examples:
 ```bash
 python generate_templates.py play amber --output-dir ~/CODE_BASE/iyou_play/templates/includes/
 python generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
 ```
 
 ### Template locations vary by repo structure
-- Flat: `templates/includes/` (iyou_play, iyou_wun, iyou_hive, iyou_name, iyou_safe, iyou_talk)
-- Django project: `apps/core/templates/includes/` (iyou_poly, iyou_ride)
-- Django project (deep): `apps/core/templates/core/includes/` (iyou_clar, dc_tech_website)
+- **Flat:** `templates/includes/` — play, wun, hive, name, safe, talk
+- **Django project:** `apps/core/templates/includes/` — poly, ride
+- **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website
+- **Tauri/Rust:** No templates — iyou_home, iyou_mobile (desktop/mobile enclaves)
+- **Rust crate:** No templates — did_rust, iyou_name_rust (shared libraries)
+
+---
 
 ## Color Conventions
 
-Each app gets a unique Tailwind color used in:
-1. `_ecosystem_bar.html` - border and label text color
-2. `_standard_header.html` - "iyou_" brand text and Sign In button
+Each ecosystem bar app gets a unique Tailwind color used in:
+1. `_ecosystem_bar.html` — border and label text color
+2. `_standard_header.html` — "iyou_" brand text and Sign In button
 
-### Current color assignments
+### Color assignments
 | App | Color | Slug | Notes |
-|-----|-------|------|-------|
-| iyou_poly | purple | poly | Ecosystem Core |
+|:---|:---|:---|:---|
+| iyou_idp | — | idp | System root. No accent color. |
 | iyou_wun | violet | wun | Social Hub |
-| iyou_play | amber | play | Athletics Master (reference) |
-| iyou_clar | emerald | clar | Directory Ledger (inline CSS debt) |
+| iyou_poly | purple | poly | Ecosystem Core |
+| iyou_name | teal | name | Genealogy Registry |
 | iyou_hive | orange | hive | Legal Vault |
-| iyou_talk | cyan | talk | Mental Support |
-| iyou_safe | rose | safe | Crisis Triage ("Matrix Links" → "SOVEREIGN MESH:") |
-| iyou_name | teal | name | Genealogy Registry (missing `pt-5`) |
 | iyou_ride | lime | ride | Transit Auction |
-| dc_tech_website | indigo | dctech | Corporate Hardening (missing unauth block) |
-| iyou_idp | — | idp | Identity Provider (no accent — system root) |
+| dc_tech_website | indigo | dctech | Corporate Hardening |
+| iyou_safe | rose | crisis | Crisis Triage |
+| iyou_talk | cyan | talk | Mental Support |
+| iyou_clar | emerald | clar | Directory Ledger |
+| iyou_play | amber | play | Athletics Master (reference implementation) |
 
 ### Available colors for new apps
 `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
 
 ### Color rules
-- No two apps should share the same color
+- No two apps share the same color
 - Each app MUST have a unique accent color
 - The color is applied to: border, "iyou_" text, Sign In button, ecosystem bar label
+
+---
 
 ## Template anatomy
 
 ### `_ecosystem_bar.html`
 - Fixed top bar that slides down on hover (shows 4px hint by default)
-- Lists all ecosystem apps with `/` separators
+- Lists all 11 ecosystem apps with `/` separators
 - Current app is bolded: `text-white font-bold tracking-normal`
 - All other links: `hover:text-white transition-colors duration-150`
 - Label text uses the app's accent color
+- Wrapped in `<div id="sovereign-ecosystem-topbar">`
 
 ### `_standard_header.html`
 - White/dark header with `iyou_` branding + app name
@@ -72,23 +100,47 @@ Each app gets a unique Tailwind color used in:
 - Sign In button uses the app's accent color
 - Dark mode support via `dark:` Tailwind variants
 
-## Known issues / migration needed
-1. **iyou_clar**: Uses inline CSS instead of Tailwind classes. Needs conversion.
-2. **dc_tech_website**: Missing the signed-out state in `_standard_header.html` (no "Sovereign Key Required" + Sign In).
-3. **iyou_safe**: Ecosystem bar label says "Matrix Links" instead of "SOVEREIGN MESH:".
-4. **iyou_name**: Missing `pt-5` on `_standard_header.html`.
-5. **Apps using purple**: wun, hive, name, safe, poly, talk, ride, dctech need unique colors.
+---
 
-## Ecosystem app links (11-App Absolute Roster — protocol order)
-All apps link to these in the ecosystem bar:
-- `idp` - https://iyou.me
-- `wun` - https://wun.iyou.me
-- `poly` - https://poly.iyou.me
-- `name` - https://name.iyou.me
-- `hive` - https://hive.iyou.me
-- `ride` - https://ride.iyou.me
-- `dctech` - https://dctech.iyou.me
-- `safe` - https://safe.iyou.me
-- `talk` - https://talk.iyou.me
-- `clar` - https://clar.iyou.me
-- `play` - https://play.iyou.me
+## Satellite Coordination
+
+Each satellite repo has a `TODO.md` in its root, orchestrated from this central hub.
+
+### Protocol
+1. Edit tasks in `docs/satellite-coordination.md` first
+2. Propagate to the satellite's `TODO.md` by editing the file directly
+3. Agents in each repo pick up tasks from their local `TODO.md`
+4. Status updates flow back: agent marks `[x]` in local TODO, hub syncs the index
+
+### Key documents
+- `docs/satellite-coordination.md` — ticketing index and active coordinations
+- `TODO.md` — master bird's-eye tracker
+- `docs/strategy/SWOT.md` — information security SWOT analysis
+- `docs/strategy/SECURITY_HARDENING.md` — prioritized security roadmap (SEC-001 through SEC-008)
+- `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` — PKCE Phase 2 audit
+- `docs/sprints/2026_LAYER0_STANDARDIZATION.md` — sprint ledger
+
+---
+
+## Known issues / migration needed
+
+### Resolved
+- [x] **pt-5 phantom padding** — removed from `_standard_header.html`, regenerated across all 10 repos (2026-07-13)
+- [x] **Ecosystem bar separator** — `/` now appears before `__SLUG__` in generator, not after (2026-07-13)
+- [x] **PKCE Phase 2** — all satellites verified secretless (2026-07-13)
+
+### Open
+1. **iyou_name** — Ecosystem bar gap drift caused by Bootstrap CSS interfering with Tailwind `gap-4`. Needs scoped reset: `#sovereign-ecosystem-topbar a, #sovereign-ecosystem-topbar span { margin: 0; padding: 0; }`
+2. **iyou_name** — Bootstrap→Tailwind migration evaluation (potential, not committed)
+3. **iyou_clar** — Uses inline CSS instead of Tailwind classes. Needs conversion.
+4. **dc_tech_website** — Missing the signed-out state in `_standard_header.html` (no "Sovereign Key Required" + Sign In).
+
+### Security (see `docs/strategy/SECURITY_HARDENING.md`)
+- **SEC-001 [Critical]** — Tier 3 emergency bypass lockdown (iyou_idp)
+- **SEC-002 [Critical]** — Remove bundled Let's Encrypt key (iyou_home)
+- **SEC-003 [High]** — did_rust submodule pinning (idp + home + did_rust + mobile)
+- **SEC-004 [High]** — Central SPOF mitigation (idp + home)
+- **SEC-005 [Medium]** — Polling → Push migration (iyou_home)
+- **SEC-006 [Medium]** — DNS hijack mitigation (iyou_home)
+- **SEC-007 [Future]** — Broaden DID ledger (idp + home)
+- **SEC-008 [Future]** — Rogue extension defense (iyou_idp)
