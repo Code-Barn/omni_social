@@ -164,3 +164,74 @@ Additionally deployed a **dirty-flag pattern** inside `_evaluate_admin_elevation
 | iyou_ride | Session AttributeError | Middleware load order | SessionMiddleware at index 2 | Yes |
 | iyou_safe | HTTP 500 crash | Unhandled connection drop | `try/except requests.RequestException` guard | Yes |
 | iyou_hive | Cross-thread state loss | Session container override | Remove override line | Yes |
+
+---
+
+## 5. OIDC Client ID Alignment — Deployment Infrastructure Pattern
+
+**Audit Date**: 2026-07-13
+**Scope**: Infrastructure-side OIDC client provisioning across Helm, Vault, seed scripts, and IDP database
+**Status**: Validated — correct pattern documented for all satellite deployments
+
+### The Problem
+
+When deploying a satellite, the OIDC client ID must be identical across four independent systems. A mismatch in any single source causes silent token exchange failures — the RP sends a `client_id` that the IDP doesn't recognize, and the back-channel token POST returns an `invalid_client` error with no obvious root cause.
+
+### The Correct Pattern
+
+The client ID follows a strict naming convention: `iyou-{app}-satellite-client`
+
+**Deployment (Helm):**
+
+```yaml
+# deployment.yaml
+- name: OIDC_RP_CLIENT_ID
+  value: {{ .Release.Name }}-satellite-client
+- name: OIDC_RP_CALLBACK_URL
+  value: https://{{ (index .Values.ingress.hosts 0).host }}/oidc/callback/
+```
+
+**Secrets (Vault):**
+
+```bash
+# deploy script — Vault seeding
+vault kv put "$VAULT_PATH" oidc_rp_client_id="iyou-{app}-satellite-client" ...
+```
+
+**IDP provisioning (seed script):**
+
+```bash
+# seed_clients.py slug
+oidc_rp_client_id="iyou-{app}-satellite-client"
+```
+
+### The Four-Point Alignment Rule
+
+The client ID must match across all four sources simultaneously:
+
+| Source | Expected Value | Example (iyou_play) |
+|:---|:---|:---|
+| Helm `{{ .Release.Name }}-satellite-client` | `iyou-{app}-satellite-client` | `iyou-play-satellite-client` |
+| Vault `oidc_rp_client_id` | `iyou-{app}-satellite-client` | `iyou-play-satellite-client` |
+| `seed_clients.py` slug | `iyou-{app}-satellite-client` | `iyou-play-satellite-client` |
+| IDP database `Client.client_id` | `iyou-{app}-satellite-client` | `iyou-play-satellite-client` |
+
+### Failure Mode
+
+If any single source deviates:
+1. The RP sends `client_id=A` in the token exchange
+2. The IDP looks up `client_id=B` in its database
+3. The token endpoint returns `{"error": "invalid_client"}`
+4. The backend's `try/except requests.RequestException` catches it and returns `None`
+5. The callback view redirects to the failure URL with no further error detail
+
+This produces a silent login loop with no server-side error logs beyond the generic "Token exchange failed" message.
+
+### Prevention
+
+When adding a new satellite:
+1. Choose the app slug (e.g., `play`)
+2. Set `OIDC_RP_CLIENT_ID=iyou-play-satellite-client` in all four sources
+3. Run `seed_clients.py` against the IDP database to register the client
+4. Verify the IDP admin UI shows the correct `client_id` for the new entry
+5. Test the full OIDC flow before deploying to production
