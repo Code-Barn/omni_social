@@ -1,7 +1,7 @@
 # Satellite Coordination Index
 
 **Hub:** `omni_social`
-**Last synced:** 2026-07-13
+**Last synced:** 2026-07-14
 
 Each satellite repo has a `TODO.md` in its root, orchestrated from this central hub.
 Edit tasks here first, then propagate to the satellite repos via their agents.
@@ -12,19 +12,19 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 
 ### Ecosystem Bar Apps (11-App Absolute Roster)
 
-| App | Repo | TODO.md | Status | Key Items |
+| App | Repo | TODO.md | Auth Status | Key Items |
 |:---|:---|:---|:---|:---|
-| iyou_idp | `~/CODE_BASE/iyou_idp/` | [TODO.md](../../../iyou_idp/TODO.md) | — | System root. No accent color. |
-| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | — | Social Hub. violet. |
-| iyou_poly | `~/CODE_BASE/iyou_poly/` | [TODO.md](../../../iyou_poly/TODO.md) | — | Ecosystem Core. purple. |
-| iyou_name | `~/CODE_BASE/iyou_name/` | [TODO.md](../../../iyou_name/TODO.md) | Active | Bootstrap→Tailwind eval, ecosystem bar gap drift fix |
-| iyou_hive | `~/CODE_BASE/iyou_hive/` | [TODO.md](../../../iyou_hive/TODO.md) | — | Legal Vault. orange. |
-| iyou_ride | `~/CODE_BASE/iyou_ride/` | [TODO.md](../../../iyou_ride/TODO.md) | — | Transit Auction. lime. |
-| dc_tech_website | `~/CODE_BASE/dc_tech_website/` | [TODO.md](../../../dc_tech_website/TODO.md) | — | Corporate Hardening. indigo. |
-| iyou_safe | `~/CODE_BASE/iyou_safe/` | [TODO.md](../../../iyou_safe/TODO.md) | — | Crisis Triage. rose. |
-| iyou_talk | `~/CODE_BASE/iyou_talk/` | [TODO.md](../../../iyou_talk/TODO.md) | — | Mental Support. cyan. |
-| iyou_clar | `~/CODE_BASE/iyou_clar/` | [TODO.md](../../../iyou_clar/TODO.md) | — | Directory Ledger. emerald. |
-| iyou_play | `~/CODE_BASE/iyou_play/` | [TODO.md](../../../iyou_play/TODO.md) | — | Athletics Master. amber. Reference implementation. |
+| iyou_idp | `~/CODE_BASE/iyou_idp/` | [TODO.md](../../../iyou_idp/TODO.md) | ✅ Hardened | System root. Public client config, secret removal. SEC-001 pending. |
+| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | ✅ Hardened | Instance State Relay, sub claim anchoring, ADMIN_DID centralization. |
+| iyou_poly | `~/CODE_BASE/iyou_poly/` | [TODO.md](../../../iyou_poly/TODO.md) | ⏳ Pending | Three-tier claims resolution. Needs alignment to canonical pattern. |
+| iyou_name | `~/CODE_BASE/iyou_name/` | [TODO.md](../../../iyou_name/TODO.md) | ⏳ Pending | Sub claim pinning done. Needs proxy header, public client, state relay. |
+| iyou_hive | `~/CODE_BASE/iyou_hive/` | [TODO.md](../../../iyou_hive/TODO.md) | ⏳ Pending | Session override removed. Needs full 4-rule alignment. |
+| iyou_ride | `~/CODE_BASE/iyou_ride/` | [TODO.md](../../../iyou_ride/TODO.md) | ⏳ Pending | SessionMiddleware at index 2. Needs full 4-rule alignment. |
+| dc_tech_website | `~/CODE_BASE/dc_tech_website/` | [TODO.md](../../../dc_tech_website/TODO.md) | ⏳ Pending | username=did lookup done. Needs proxy header, public client, state relay. |
+| iyou_safe | `~/CODE_BASE/iyou_safe/` | [TODO.md](../../../iyou_safe/TODO.md) | ⏳ Pending | Exception guard done. Needs proxy header, public client, state relay. |
+| iyou_talk | `~/CODE_BASE/iyou_talk/` | [TODO.md](../../../iyou_talk/TODO.md) | ⏳ Pending | Needs full 4-rule alignment. |
+| iyou_clar | `~/CODE_BASE/iyou_clar/` | [TODO.md](../../../iyou_clar/TODO.md) | ⏳ Pending | Zero-secret backend. Needs proxy header, state relay, dirty-flag. |
+| iyou_play | `~/CODE_BASE/iyou_play/` | [TODO.md](../../../iyou_play/TODO.md) | — | Reference implementation. Standard mozilla_django_oidc defaults. |
 
 ### Supporting Projects (Not in Ecosystem Bar)
 
@@ -39,16 +39,36 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 
 ## Active Coordinations
 
-| Ticket | Target Repo | Assigned | Status | Notes |
-|:---|:---|:---|:---|:---|
-| Ecosystem bar gap drift | iyou_name | — | Open | Bootstrap CSS interference with Tailwind `gap-4`. Scoped reset needed. |
-| Bootstrap→Tailwind eval | iyou_name | — | Potential | Not committed — pending decision. |
-| SEC-001 | iyou_idp | — | Open | Tier 3 emergency bypass lockdown. Require manual infrastructure flag. |
-| SEC-002 | iyou_home | — | Open | Remove bundled Let's Encrypt private key. Replace with ephemeral self-signed certs. |
-| SEC-003 | iyou_idp, iyou_home, did_rust, iyou_mobile | — | Open | did_rust submodule commit-hash alignment enforcement. |
-| SEC-004 | iyou_idp, iyou_home | — | Open | Central SPOF mitigation — offline auth fallback. |
-| SEC-005 | iyou_home | — | Open | Polling → Push migration (WebSocket/SSE). |
-| SEC-006 | iyou_home | — | Open | DNS hijack mitigation — cert pinning for wss://home.iyou.me:9001. |
+### PKCE Alignment Rollout (Ecosystem-Wide)
+
+| Ticket | Target Repo | Status | Notes |
+|:---|:---|:---|:---|
+| Rule 1 — Proxy Header | poly, name, hive, ride, dctech, safe, talk, clar | Open | Add `SECURE_PROXY_SSL_HEADER` to settings.py |
+| Rule 2 — Public Client | poly, name, hive, ride, dctech, safe, talk, clar | Open | Backend must inherit `auth.Backend`. Strip `OIDC_RP_CLIENT_SECRET`. |
+| Rule 3 — State Relay | poly, name, hive, ride, dctech, safe, talk, clar | Open | Callback must override `get_backend_kwargs()`, not `get()` |
+| Rule 4 — Profile Anchoring | poly, hive, ride, safe, talk, clar | Open | `get_username()` pinned to `sub` claim. No email fallback. |
+| Privilege Evaluation | poly, hive, ride, safe, talk, clar | Open | `ADMIN_DID` via `os.environ.get()`, not `getattr(settings)` |
+| Dirty-FFlag Pattern | poly, name, hive, ride, dctech, safe, talk, clar | Open | `user.save()` only when state changes |
+| Exception Guard | poly, name, hive, ride, dctech, talk, clar | Open | `try/except requests.RequestException` on HTTP calls |
+| Secret Stripping | poly, name, hive, ride, dctech, safe, talk, clar | Open | Remove `OIDC_RP_CLIENT_SECRET` from container manifests |
+
+### Layout / UI
+
+| Ticket | Target Repo | Status | Notes |
+|:---|:---|:---|:---|
+| Ecosystem bar gap drift | iyou_name | Resolved | Scoped reset applied 2026-07-14 |
+| Bootstrap→Tailwind eval | iyou_name | Potential | Not committed — pending decision |
+
+### Security (see `docs/strategy/SECURITY_HARDENING.md`)
+
+| Ticket | Target Repo | Status | Notes |
+|:---|:---|:---|:---|
+| SEC-001 | iyou_idp | Open | Tier 3 emergency bypass lockdown. Require manual infrastructure flag. |
+| SEC-002 | iyou_home | Open | Remove bundled Let's Encrypt private key. Replace with ephemeral self-signed certs. |
+| SEC-003 | iyou_idp, iyou_home, did_rust, iyou_mobile | Open | did_rust submodule commit-hash alignment enforcement. |
+| SEC-004 | iyou_idp, iyou_home | Open | Central SPOF mitigation — offline auth fallback. |
+| SEC-005 | iyou_home | Open | Polling → Push migration (WebSocket/SSE). |
+| SEC-006 | iyou_home | Open | DNS hijack mitigation — cert pinning for wss://home.iyou.me:9001. |
 
 ---
 
