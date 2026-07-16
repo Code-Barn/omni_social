@@ -1,4 +1,4 @@
-# AGENTS.md — omni_social Ecosystem Hub
+# AGENT.md — omni_social Ecosystem Hub
 
 ## Purpose
 This repo centralizes the iyou_ ecosystem standardization process. It provides:

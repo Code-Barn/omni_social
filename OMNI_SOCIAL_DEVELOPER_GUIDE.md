@@ -122,7 +122,7 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 2. Add the entry to `ECOSYSTEM_LINKS` in `generate_templates.py` (protocol order position matters)
 3. Run the generator
 4. Add the color to this table
-5. Update `AGENTS.md`, `docs/OMNI_SOCIAL_PROTOCOL_V2.md`, and `docs/satellite-coordination.md`
+5. Update `AGENT.md`, `docs/OMNI_SOCIAL_PROTOCOL_V2.md`, and `docs/satellite-coordination.md`
 
 ---
 
@@ -241,7 +241,7 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 ### New developer checklist
 1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_home did_rust iyou_mobile iyou_name_rust; do git clone <url> ~/CODE_BASE/$repo; done`
 2. Read this guide
-3. Read `omni_social/AGENTS.md`
+3. Read `omni_social/AGENT.md`
 4. Read `omni_social/docs/satellite-coordination.md`
 5. Check your target repo's `TODO.md` for open items
 6. Check `docs/strategy/SECURITY_HARDENING.md` if working on auth or security

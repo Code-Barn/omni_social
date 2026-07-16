@@ -22,7 +22,7 @@
 
 ## Ecosystem Agent Context
 
-- [ ] **Ecosystem Agent Context Hardening:** Audit and append mandatory local bootstrapping directives to the `AGENTS.md` files in all satellite repositories to force compliance with `docs/ecosystem_shared/` templates.
+- [ ] **Ecosystem Agent Context Hardening:** Audit and append mandatory local bootstrapping directives to the `AGENT.md` files in all satellite repositories to force compliance with `docs/ecosystem_shared/` templates.
 
 ---
 
