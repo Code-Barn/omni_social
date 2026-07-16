@@ -15,7 +15,7 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 | App | Repo | TODO.md | Auth Status | Key Items |
 |:---|:---|:---|:---|:---|
 | iyou_idp | `~/CODE_BASE/iyou_idp/` | [TODO.md](../../../iyou_idp/TODO.md) | ✅ Hardened | System root. Public client config, secret removal. SEC-001 pending. |
-| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | ✅ Hardened | Instance State Relay, sub claim anchoring, ADMIN_DID centralization. |
+| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | ✅ Operational | Fully compliant. Instance State Relay, sub claim anchoring, ADMIN_DID, Sovereign Posture Hook. Validated against canonical blueprint. |
 | iyou_poly | `~/CODE_BASE/iyou_poly/` | [TODO.md](../../../iyou_poly/TODO.md) | ⏳ Pending | Three-tier claims resolution. Needs alignment to canonical pattern. |
 | iyou_name | `~/CODE_BASE/iyou_name/` | [TODO.md](../../../iyou_name/TODO.md) | ⏳ Pending | Sub claim pinning done. Needs proxy header, public client, state relay. |
 | iyou_hive | `~/CODE_BASE/iyou_hive/` | [TODO.md](../../../iyou_hive/TODO.md) | ⏳ Pending | Session override removed. Needs full 4-rule alignment. |

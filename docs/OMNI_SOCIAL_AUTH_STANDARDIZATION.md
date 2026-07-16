@@ -311,7 +311,7 @@ SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 
 # --- OIDC Provider ---
 OIDC_RP_CLIENT_ID = "iyou-{app}-satellite-client"
-OIDC_RP_SCOPES = "openid email"
+OIDC_RP_SCOPES = "openid"
 OIDC_OP_AUTHORIZATION_ENDPOINT = "https://iyou.me/openid/authorize/"
 OIDC_OP_TOKEN_ENDPOINT = "https://iyou.me/openid/token/"
 OIDC_OP_USER_ENDPOINT = "https://iyou.me/openid/userinfo/"
@@ -399,3 +399,359 @@ Full audit details: `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` (Section 4)
 | Satellite coordination | `docs/satellite-coordination.md` | Active tickets and registry |
 | Sprint ledger | `docs/sprints/2026_LAYER0_STANDARDIZATION.md` | Layer 0-1 completion log |
 | Developer guide | `OMNI_SOCIAL_DEVELOPER_GUIDE.md` | Onboarding and quick reference |
+
+---
+
+## 9. Canonical Passwordless Passthrough & Sovereign Admin Posture Matrix
+
+> Design signatures extracted from iyou_idp's pass-through authentication
+> layout. This is the definitive blueprint pattern that all 8 remaining
+> satellite repos must copy to match the verified standard.
+
+### 9.1 Scope Restriction Parameter
+
+**Every app MUST declare:**
+
+```python
+OIDC_RP_SCOPES = "openid"
+```
+
+**Not** `"openid email"`. Scope is restricted to the sovereign DID text pointer only.
+
+**Why this restriction exists:**
+
+The `email` scope instructs iyou_idp to include the `email` claim in the userinfo response. Satellites that request `email` receive a claim they have no use for — the canonical backend ignores it entirely (Rule 4: lookup is on `sub`, not `email`). Including unnecessary claims:
+
+1. Increases the attack surface of the token response (email is PII)
+2. Creates a false sense that email-based lookup is available
+3. Encourages developers to add `email__iexact` fallback paths (violates Rule 4)
+4. Leaks PII across the wire when only authentication is needed
+
+The sovereign identity model uses the `sub` claim (a DID string) as the sole identity anchor. No other claims are required for authentication or authorization.
+
+**Implementation:**
+
+```python
+# settings.py — required in EVERY satellite
+OIDC_RP_SCOPES = "openid"
+```
+
+**iyou_idp token endpoint behavior:**
+
+When a satellite sends `scope=openid` (without `email`), iyou_idp:
+1. Issues an access token with minimal claims
+2. Returns only `sub` in the userinfo response (no `email`, no `profile`)
+3. The satellite backend provisions the user with `username=sub` and empty defaults
+
+**Failure mode if violated:**
+
+| Symptom | Root cause | Fix |
+|:---|:---|:---|
+| Unnecessary PII in token response | `email` scope requested | Change to `"openid"` |
+| Developers add email-based lookup paths | `email` claim available in userinfo | Remove `email` from scopes |
+| Cross-app PII leakage | Email claim transmitted to apps that don't need it | Restrict to `"openid"` |
+
+**Validated in:** iyou_idp, iyou_wun.
+
+---
+
+### 9.2 Sovereign Posture Hook
+
+**Every satellite custom backend MUST evaluate this exact posture match after user provisioning:**
+
+```python
+# Every satellite custom backend class must evaluate this exact posture match
+target_admin_did = getattr(settings, "ADMIN_DID", None)
+if user.username == target_admin_did:
+    if not user.is_staff or not user.is_superuser:
+        user.is_staff = True
+        user.is_superuser = True
+        user.set_unusable_password()
+        user.save()
+```
+
+**What this hook does:**
+
+1. Reads the admin DID from Django settings (or environment via `os.environ.get`)
+2. Compares the authenticated user's `username` (which IS the `sub` claim per Rule 4) against the admin DID
+3. If matched and the user doesn't already have staff/superuser privileges, grants them
+4. Calls `set_unusable_password()` — this is critical for the passwordless posture: the admin account must never have a usable password that could be brute-forced or social-engineered
+5. Saves only when state changes (dirty-flag pattern)
+
+**Why `set_unusable_password()` is mandatory:**
+
+The iyou_ ecosystem is passwordless. All authentication flows through iyou_idp via OIDC/PKCE. If an admin account has a usable password set (e.g., from a previous Django admin setup, a data migration, or a manual override), that password becomes a parallel attack vector that bypasses the entire OIDC mesh. `set_unusable_password()` sets `password = !` which Django's password hashers reject, making the account provably passwordless.
+
+**Implementation variants:**
+
+The hook can be expressed as a post-auth signal or inline in `_get_or_create_user()`. Both are valid:
+
+**Variant A — Inline in backend (canonical):**
+
+```python
+def _get_or_create_user(self, user_info):
+    sub = user_info.get("sub")
+    if not sub:
+        return None
+
+    user, created = User.objects.get_or_create(
+        username=sub,
+        defaults={"email": user_info.get("email", "")},
+    )
+
+    # Sovereign Admin Posture Hook
+    target_admin_did = getattr(settings, "ADMIN_DID", None)
+    if user.username == target_admin_did:
+        if not user.is_staff or not user.is_superuser:
+            user.is_staff = True
+            user.is_superuser = True
+            user.set_unusable_password()
+            user.save()
+
+    return user
+```
+
+**Variant B — Dirty-flag pattern (optimized):**
+
+```python
+def _get_or_create_user(self, user_info):
+    sub = user_info.get("sub")
+    if not sub:
+        return None
+
+    user, created = User.objects.get_or_create(
+        username=sub,
+        defaults={"email": user_info.get("email", "")},
+    )
+
+    target_admin_did = getattr(settings, "ADMIN_DID", None)
+    is_admin = bool(target_admin_did) and user.username == target_admin_did
+
+    dirty = False
+    if is_admin:
+        if not user.is_staff:
+            user.is_staff = True
+            dirty = True
+        if not user.is_superuser:
+            user.is_superuser = True
+            dirty = True
+        if user.has_usable_password():
+            user.set_unusable_password()
+            dirty = True
+    elif user.is_staff or user.is_superuser:
+        user.is_staff = False
+        user.is_superuser = False
+        dirty = True
+
+    if dirty:
+        user.save()
+
+    return user
+```
+
+**Failure mode if omitted:**
+
+| Symptom | Root cause | Fix |
+|:---|:---|:---|
+| Admin has usable password | `set_unusable_password()` never called | Add posture hook |
+| Admin privileges not granted | Posture hook missing from backend | Add hook after `get_or_create()` |
+| Admin password brute-forceable | Parallel auth path exists outside OIDC | `set_unusable_password()` blocks it |
+| `user.save()` on every login | No dirty-flag check | Guard with `if not user.is_staff` |
+
+**Validated in:** iyou_idp (Identity Mesh Hardening), iyou_wun (Relying Party Hardening).
+
+---
+
+### 9.3 Complete Backend Template
+
+This is the full backend class that all satellites must implement. Copy this verbatim and adjust only the import path:
+
+```python
+import hashlib
+import logging
+import os
+import secrets
+import time
+from base64 import urlsafe_b64encode
+from urllib.parse import urlencode
+
+import requests
+from django.contrib import auth
+from django.http import HttpResponseRedirect
+from django.shortcuts import resolve_url
+from django.urls import reverse
+from mozilla_django_oidc.utils import absolutify
+from mozilla_django_oidc.views import (
+    OIDCAuthenticationCallbackView,
+    OIDCAuthenticationRequestView,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class PKCEOIDCAuthenticationRequestView(OIDCAuthenticationRequestView):
+    """Rule 1 + Rule 2: Generate PKCE pair, redirect to iyou_idp."""
+
+    http_method_names = ["get"]
+
+    def get(self, request):
+        try:
+            # Generate verifier + challenge
+            code_verifier = secrets.token_urlsafe(64)
+            hash_bytes = hashlib.sha256(code_verifier.encode("utf-8")).digest()
+            code_challenge = urlsafe_b64encode(hash_bytes).decode("utf-8").rstrip("=")
+
+            # Persist verifier in session
+            request.session["pkce_code_verifier"] = code_verifier
+
+            # Build auth request
+            state = secrets.token_urlsafe(32)
+            params = {
+                "response_type": "code",
+                "scope": "openid",  # 9.1: SCOPE RESTRICTION — sovereign DID only
+                "client_id": self.OIDC_RP_CLIENT_ID,
+                "redirect_uri": absolutify(request, reverse("oidc_authentication_callback")),
+                "state": state,
+                "code_challenge": code_challenge,
+                "code_challenge_method": "S256",
+            }
+
+            # Save state for callback validation
+            if "oidc_states" not in request.session:
+                request.session["oidc_states"] = {}
+            request.session["oidc_states"][state] = {
+                "added_on": time.time(),
+            }
+            request.session.save()
+
+            return HttpResponseRedirect(f"{self.OIDC_OP_AUTH_ENDPOINT}?{urlencode(params)}")
+        except Exception:
+            logger.exception("PKCE auth request failed")
+            return HttpResponseRedirect(self.get_settings("LOGIN_REDIRECT_URL_FAILURE", "/"))
+
+
+class PKCEOIDCAuthenticationCallbackView(OIDCAuthenticationCallbackView):
+    """Rule 3: Override get_backend_kwargs(), NOT get()."""
+
+    def get_backend_kwargs(self, request):
+        kwargs = super().get_backend_kwargs(request)
+        code_verifier = request.session.pop("pkce_code_verifier", None)
+        if code_verifier is None:
+            logger.warning("No pkce_code_verifier in session")
+        kwargs.update({"code_verifier": code_verifier})
+        return kwargs
+
+
+class PKCEAuthenticationBackend(auth.Backend):
+    """Rule 2 + Rule 4 + 9.2: Public client, DID lookup, Sovereign Posture."""
+
+    def authenticate(self, request, code_verifier=None, **kwargs):
+        if not request:
+            return None
+
+        code = request.GET.get("code")
+        state = request.GET.get("state")
+        if not (code and state):
+            return None
+
+        # Token exchange
+        token_payload = {
+            "client_id": self._get_setting("OIDC_RP_CLIENT_ID"),
+            "grant_type": "authorization_code",
+            "code": code,
+            "redirect_uri": absolutify(
+                request, reverse(self._get_setting(
+                    "OIDC_AUTHENTICATION_CALLBACK_URL",
+                    "oidc_authentication_callback",
+                ))
+            ),
+        }
+        if code_verifier:
+            token_payload["code_verifier"] = code_verifier
+
+        try:
+            resp = requests.post(
+                self._get_setting("OIDC_OP_TOKEN_ENDPOINT"),
+                data=token_payload,
+                verify=self._get_setting("OIDC_VERIFY_SSL", True),
+                timeout=self._get_setting("OIDC_TIMEOUT", 10),
+            )
+            resp.raise_for_status()
+            token_info = resp.json()
+        except requests.RequestException:
+            logger.error("Token exchange failed")
+            return None
+
+        if "error" in token_info:
+            return None
+
+        # Fetch userinfo
+        try:
+            resp = requests.get(
+                self._get_setting("OIDC_OP_USER_ENDPOINT"),
+                headers={"Authorization": f"Bearer {token_info['access_token']}"},
+                verify=self._get_setting("OIDC_VERIFY_SSL", True),
+                timeout=self._get_setting("OIDC_TIMEOUT", 10),
+            )
+            resp.raise_for_status()
+            user_info = resp.json()
+        except requests.RequestException:
+            logger.error("UserInfo request failed")
+            return None
+
+        return self._get_or_create_user(user_info)
+
+    def get_user(self, user_id):
+        from django.contrib.auth import get_user_model
+        try:
+            return get_user_model().objects.get(pk=user_id)
+        except get_user_model().DoesNotExist:
+            return None
+
+    def _get_or_create_user(self, user_info):
+        """Rule 4: username = sub claim. 9.2: Sovereign Admin Posture."""
+        sub = user_info.get("sub")
+        if not sub:
+            return None
+
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+
+        user, created = User.objects.get_or_create(
+            username=sub,
+            defaults={"email": user_info.get("email", "")},
+        )
+
+        # 9.2: Sovereign Admin Posture Hook
+        target_admin_did = getattr(settings, "ADMIN_DID", None)
+        if user.username == target_admin_did:
+            if not user.is_staff or not user.is_superuser:
+                user.is_staff = True
+                user.is_superuser = True
+                user.set_unusable_password()
+                user.save()
+        elif not target_admin_did and (user.is_staff or user.is_superuser):
+            user.is_staff = False
+            user.is_superuser = False
+            user.save()
+
+        return user
+
+    @staticmethod
+    def _get_setting(key, default=None):
+        from django.conf import settings as _s
+        return getattr(_s, key, default)
+```
+
+### 9.4 Compliance Checklist for New Satellites
+
+When onboarding a new satellite, verify these items before marking it as aligned:
+
+- [ ] `OIDC_RP_SCOPES = "openid"` (not `"openid email"`)
+- [ ] Backend inherits `auth.Backend` (not `OIDCAuthenticationBackend`)
+- [ ] Callback overrides `get_backend_kwargs()` (not `get()`)
+- [ ] `get_or_create(username=sub)` — no email-based lookup
+- [ ] `set_unusable_password()` called for admin DID match
+- [ ] `try/except requests.RequestException` on all HTTP calls
+- [ ] `SECURE_PROXY_SSL_HEADER` present in settings
+- [ ] `OIDC_RP_CLIENT_SECRET` absent from codebase and container manifests
