@@ -15,29 +15,57 @@
 - [x] Satellite coordination system launched (`docs/satellite-coordination.md` + per-repo `TODO.md`) — **Done 2026-07-13**
 - [x] Ingress Lifecycle Hardening — login reload loops and HTTP 500 crashes resolved across 6 satellites — **Done 2026-07-13**
 - [x] Ecosystem bar full deployment — 11-app switcher bar verified across all 10 rendering nodes — **Done 2026-07-13**
+- [x] Canonical auth standardization spec (`docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md`) — 4 Uncompromising Rules codified — **Done 2026-07-13**
+
+---
+
+## Authentication & Identity Mesh
+
+### Completed
+
+- [x] **iyou_idp — Identity Mesh Hardening:** Shifted satellite client databases to public client configurations; removed cleartext client secrets; synchronized update blocks to prevent stale data type columns during seed_clients routines. — **Done 2026-07-13**
+- [x] **iyou_wun — Relying Party Hardening:** Fixed library method boundary data drop using the Instance State Relay pattern (`get_backend_kwargs()` override); anchored username lookups explicitly to the incoming `sub` claim DID text strings; centralized runtime evaluation hooks for `ADMIN_DID` via `os.environ.get()`. — **Done 2026-07-13**
+
+### Ecosystem-Wide Public PKCE Alignment Rollout
+
+> Propagate the 4 Federation Rules (see `docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md`)
+> horizontally to all secondary relying party repositories.
+
+- [ ] **Satellite Node Compliance Alignment:** Propagate the 4 Federation Rules to: iyou_poly, iyou_name, iyou_hive, iyou_safe, iyou_clar, iyou_talk, dc_tech_website.
+  - [ ] `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")` in every satellite's `settings.py`
+  - [ ] Backend inherits `auth.Backend`, not `OIDCAuthenticationBackend` (no secret enforcement)
+  - [ ] Callback view overrides `get_backend_kwargs()`, not `get()` (verifier forwarding)
+  - [ ] `get_username()` pinned to `sub` claim, no email-based lookup fallback
+  - [ ] Privilege evaluation via `os.environ.get("ADMIN_DID", "")`, not `getattr(settings)`
+  - [ ] Dirty-flag pattern on `user.save()` (only write when staff/superuser state changes)
+  - [ ] `try/except requests.RequestException` guard on all back-channel HTTP calls
+
+- [ ] **Proxy Header Validation:** Verify `SECURE_PROXY_SSL_HEADER` extraction is active across every individual satellite deployment. Confirm `request.is_secure()` returns `True` behind the reverse proxy in all environments.
+
+- [ ] **Secret Stripping:** Remove cleartext `OIDC_RP_CLIENT_SECRET` environment variable arrays from all container value manifests (Helm `values.yaml`, Docker Compose `.env`, Kubernetes Secrets). Satellites are public clients — no static secrets permitted.
 
 ---
 
 ## Satellite Status at a Glance
 
-| App | Color | Layer 0 | Layer 1 | Open Items |
-|:---|:---|:---|:---|:---|
-| iyou_idp | — | ✅ | ✅ | SEC-001: Tier 3 emergency bypass lockdown |
-| iyou_wun | violet | ✅ | ✅ | — |
-| iyou_poly | purple | ✅ | ✅ | — |
-| iyou_name | teal | ✅ | ✅ | Ecosystem bar gap drift, Bootstrap→Tailwind eval (potential) |
-| iyou_hive | orange | ✅ | ✅ | — |
-| iyou_ride | lime | ✅ | ✅ | — |
-| dc_tech_website | indigo | ✅ | ✅ | — |
-| iyou_safe | rose | ✅ | ✅ | — |
-| iyou_talk | cyan | ✅ | ✅ | — |
-| iyou_clar | emerald | ✅ | ✅ | — |
-| iyou_play | amber | ✅ | ✅ | — |
-| iyou_home | — | — | ✅ | SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
-| **Supporting** | | | | |
-| did_rust | — | — | — | SEC-003: Submodule alignment enforcement |
-| iyou_mobile | — | — | — | SEC-003: did_rust path dependency pinning, SEC-006: Secure storage surface audit |
-| iyou_name_rust | — | — | — | ImageMagick CVE patching, PyO3 bridge health |
+| App | Color | Layer 0 | Layer 1 | Auth Status | Open Items |
+|:---|:---|:---|:---|:---|:---|
+| iyou_idp | — | ✅ | ✅ | ✅ Hardened | SEC-001: Tier 3 emergency bypass lockdown |
+| iyou_wun | violet | ✅ | ✅ | ✅ Hardened | — |
+| iyou_poly | purple | ✅ | ✅ | ⏳ Pending alignment | — |
+| iyou_name | teal | ✅ | ✅ | ⏳ Pending alignment | Ecosystem bar gap drift, Bootstrap→Tailwind eval (potential) |
+| iyou_hive | orange | ✅ | ✅ | ⏳ Pending alignment | — |
+| iyou_ride | lime | ✅ | ✅ | ⏳ Pending alignment | — |
+| dc_tech_website | indigo | ✅ | ✅ | ⏳ Pending alignment | — |
+| iyou_safe | rose | ✅ | ✅ | ⏳ Pending alignment | — |
+| iyou_talk | cyan | ✅ | ✅ | ⏳ Pending alignment | — |
+| iyou_clar | emerald | ✅ | ✅ | ⏳ Pending alignment | — |
+| iyou_play | amber | ✅ | ✅ | — | Reference implementation (no auth overlay) |
+| iyou_home | — | — | ✅ | — | SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
+| **Supporting** | | | | | |
+| did_rust | — | — | — | — | SEC-003: Submodule alignment enforcement |
+| iyou_mobile | — | — | — | — | SEC-003: did_rust path dependency pinning, SEC-006: Secure storage surface audit |
+| iyou_name_rust | — | — | — | — | ImageMagick CVE patching, PyO3 bridge health |
 
 ---
 
@@ -62,6 +90,7 @@
 
 ## Future Sprints
 
+- **Layer 2:** Ecosystem-Wide Public PKCE Alignment Rollout (7 satellites pending)
 - **Layer 2:** iyou_home Tauri/Rust enclave integration
 - **Layer 2:** Security hardening (SEC-001 through SEC-008) — see `docs/strategy/SECURITY_HARDENING.md`
 - **Layer 3:** Cross-app session continuity and OIDC token refresh
