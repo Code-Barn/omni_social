@@ -1,6 +1,6 @@
 # Master TODO — omni_social Ecosystem Hub
 
-**Last synced:** 2026-07-13
+**Last synced:** 2026-07-16
 
 ---
 
@@ -16,6 +16,13 @@
 - [x] Ingress Lifecycle Hardening — login reload loops and HTTP 500 crashes resolved across 6 satellites — **Done 2026-07-13**
 - [x] Ecosystem bar full deployment — 11-app switcher bar verified across all 10 rendering nodes — **Done 2026-07-13**
 - [x] Canonical auth standardization spec (`docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md`) — 4 Uncompromising Rules codified — **Done 2026-07-13**
+- [x] Centralized Push-Propagation Implementation — sourced a python matrix builder to force-sync `docs/ecosystem_shared/` horizontally across all 15 target repositories — **Done 2026-07-16**
+
+---
+
+## Ecosystem Agent Context
+
+- [ ] **Ecosystem Agent Context Hardening:** Audit and append mandatory local bootstrapping directives to the `AGENTS.md` files in all satellite repositories to force compliance with `docs/ecosystem_shared/` templates.
 
 ---
 
@@ -32,11 +39,12 @@
 > horizontally to all secondary relying party repositories.
 
 - [ ] **Satellite Node Compliance Alignment:** Propagate the 4 Federation Rules to: iyou_poly, iyou_name, iyou_hive, iyou_safe, iyou_clar, iyou_talk, dc_tech_website.
+  - [ ] `OIDC_RP_SCOPES = "openid profile email"` in settings.py (matches IDP default scope set)
   - [ ] `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")` in every satellite's `settings.py`
   - [ ] Backend inherits `auth.Backend`, not `OIDCAuthenticationBackend` (no secret enforcement)
   - [ ] Callback view overrides `get_backend_kwargs()`, not `get()` (verifier forwarding)
   - [ ] `get_username()` pinned to `sub` claim, no email-based lookup fallback
-  - [ ] Privilege evaluation via `os.environ.get("ADMIN_DID", "")`, not `getattr(settings)`
+  - [ ] Privilege evaluation via `settings.ADMIN_DID` (not `os.environ.get`). Uses `save(update_fields=[...])`.
   - [ ] Dirty-flag pattern on `user.save()` (only write when staff/superuser state changes)
   - [ ] `try/except requests.RequestException` guard on all back-channel HTTP calls
 
@@ -86,13 +94,18 @@
 - [ ] **SEC-007 [Future] — Broaden DID ledger** (iyou_idp + iyou_home): Activate `did:web` and `did:ethr` validation.
 - [ ] **SEC-008 [Future] — Rogue extension defense** (iyou_idp): Evaluate nonce binding or `web_modal` redirect mode.
 
+### Identity Provider Hardening (iyou_idp)
+- [ ] **Hook Up External Download Links:** Audit `_download_modal.html` and `_mobile_download_modal.html` inside iyou_idp to map out and verify all outbound GitHub and IPFS release pathways.
+
 ---
 
 ## Future Sprints
 
-- **Layer 2:** Ecosystem-Wide Public PKCE Alignment Rollout (7 satellites pending)
-- **Layer 2:** iyou_home Tauri/Rust enclave integration
-- **Layer 2:** Security hardening (SEC-001 through SEC-008) — see `docs/strategy/SECURITY_HARDENING.md`
-- **Layer 3:** Cross-app session continuity and OIDC token refresh
+- [ ] **Layer 2:** Ecosystem-Wide Public PKCE Alignment Rollout (7 satellites pending)
+- [ ] **Layer 2:** iyou_home Tauri/Rust enclave integration
+- [ ] **Layer 2:** Security hardening (SEC-001 through SEC-008) — see `docs/strategy/SECURITY_HARDENING.md`
+- [ ] **Layer 3:** Cross-app session continuity and OIDC token refresh
+- [ ] **Layer 3:** Rust Kernel Ingress (`iyou_name_rust` Deployment Integration): Update the `iyou_name` deployment pipelines to utilize a multi-stage Docker build pattern. The container assembly must pull in the sibling Rust repo, run maturin builds, and inject the resulting wheel natively into the cluster container context.
+- [ ] **Layer 3:** Tier 1 Managed Identity Infrastructure (`iyou_idp` PostgreSQL Integration): Retire the legacy login scaffold message. Wire up a relational PostgreSQL state engine to manage secure legacy username/password matching loops, mapping them directly out to standard `did:web` resolution profiles for seamless SSO integration.
 
 ---

@@ -15,7 +15,7 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 | App | Repo | TODO.md | Auth Status | Key Items |
 |:---|:---|:---|:---|:---|
 | iyou_idp | `~/CODE_BASE/iyou_idp/` | [TODO.md](../../../iyou_idp/TODO.md) | ✅ Hardened | System root. Public client config, secret removal. SEC-001 pending. |
-| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | ✅ Operational | Fully compliant. Instance State Relay, sub claim anchoring, ADMIN_DID, Sovereign Posture Hook. Validated against canonical blueprint. |
+| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | 🛠️ In-Flight Alignment | Instance State Relay, sub claim anchoring, ADMIN_DID, Sovereign Posture Hook validated. Pending scope adjustment to `"openid profile email"`. |
 | iyou_poly | `~/CODE_BASE/iyou_poly/` | [TODO.md](../../../iyou_poly/TODO.md) | ⏳ Pending | Three-tier claims resolution. Needs alignment to canonical pattern. |
 | iyou_name | `~/CODE_BASE/iyou_name/` | [TODO.md](../../../iyou_name/TODO.md) | ⏳ Pending | Sub claim pinning done. Needs proxy header, public client, state relay. |
 | iyou_hive | `~/CODE_BASE/iyou_hive/` | [TODO.md](../../../iyou_hive/TODO.md) | ⏳ Pending | Session override removed. Needs full 4-rule alignment. |
@@ -47,7 +47,8 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 | Rule 2 — Public Client | poly, name, hive, ride, dctech, safe, talk, clar | Open | Backend must inherit `auth.Backend`. Strip `OIDC_RP_CLIENT_SECRET`. |
 | Rule 3 — State Relay | poly, name, hive, ride, dctech, safe, talk, clar | Open | Callback must override `get_backend_kwargs()`, not `get()` |
 | Rule 4 — Profile Anchoring | poly, hive, ride, safe, talk, clar | Open | `get_username()` pinned to `sub` claim. No email fallback. |
-| Privilege Evaluation | poly, hive, ride, safe, talk, clar | Open | `ADMIN_DID` via `os.environ.get()`, not `getattr(settings)` |
+| Scope Alignment | poly, name, hive, ride, dctech, safe, talk, clar | Open | `OIDC_RP_SCOPES = "openid profile email"` — matches IDP default. Not `"openid"` alone. |
+| Privilege Evaluation | poly, name, hive, ride, safe, talk, clar | Open | `settings.ADMIN_DID` (not `os.environ.get`). Uses `save(update_fields=[...])`. |
 | Dirty-FFlag Pattern | poly, name, hive, ride, dctech, safe, talk, clar | Open | `user.save()` only when state changes |
 | Exception Guard | poly, name, hive, ride, dctech, talk, clar | Open | `try/except requests.RequestException` on HTTP calls |
 | Secret Stripping | poly, name, hive, ride, dctech, safe, talk, clar | Open | Remove `OIDC_RP_CLIENT_SECRET` from container manifests |

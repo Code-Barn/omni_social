@@ -12,7 +12,7 @@ beyond the standard OIDC_RP_CLIENT_ID / endpoint URLs.
 Requirements (settings.py):
     SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
     OIDC_RP_CLIENT_ID = "<your-app-client-id>"
-    OIDC_RP_SCOPES = "openid email"
+    OIDC_RP_SCOPES = "openid profile email"
     OIDC_OP_AUTHORIZATION_ENDPOINT = "https://iyou.me/openid/authorize/"
     OIDC_OP_TOKEN_ENDPOINT        = "https://iyou.me/openid/token/"
     OIDC_OP_USER_ENDPOINT         = "https://iyou.me/openid/userinfo/"
@@ -154,7 +154,7 @@ class PKCEOIDCAuthenticationRequestView(OIDCAuthenticationRequestView):
             # -- Build outbound query parameters ------------------------------
             params = {
                 "response_type": "code",
-                "scope": self.get_settings("OIDC_RP_SCOPES", "openid email"),
+                "scope": self.get_settings("OIDC_RP_SCOPES", "openid profile email"),
                 "client_id": self.OIDC_RP_CLIENT_ID,
                 "redirect_uri": absolutify(request, reverse(reverse_url)),
                 "state": state,
@@ -259,8 +259,9 @@ class PKCEAuthenticationBackend(auth.Backend):
     (the root DID string), completely bypassing email string fields to
     prevent unique constraint violations.
 
-    Privilege evaluation reads directly from ``os.environ["ADMIN_DID"]``
-    to decouple from Django settings scaffolding.
+    Privilege evaluation reads ``settings.ADMIN_DID`` and calls
+    ``set_unusable_password()`` on the admin account to enforce
+    passwordless posture (AUTH_FLOW_SPECIFICATION.md §6.2).
     """
 
     def authenticate(self, request, code_verifier=None, nonce=None, **kwargs):
@@ -417,8 +418,9 @@ class PKCEAuthenticationBackend(auth.Backend):
         unique constraint violations when multiple DID records share an
         email address.
 
-        Privilege evaluation reads ADMIN_DID from the environment to
-        decouple from Django settings scaffolding.
+        Sovereign Admin Posture Hook (AUTH_FLOW_SPECIFICATION.md §6.2):
+        elevate if ``settings.ADMIN_DID`` matches ``sub``, always
+        call ``set_unusable_password()`` on admin, elevation only.
         """
         from django.contrib.auth import get_user_model
 
@@ -445,21 +447,25 @@ class PKCEAuthenticationBackend(auth.Backend):
             return None
 
         # -- Privilege evaluation -------------------------------------------
-        admin_did = os.environ.get("ADMIN_DID", "")
-        is_admin = bool(admin_did) and sub == admin_did
+        # §6.2: evaluate_sovereign_admin_posture
+        from django.conf import settings as _settings
+        target_admin_did = getattr(_settings, "ADMIN_DID", None)
+        is_admin = bool(target_admin_did) and sub == target_admin_did
 
         dirty = False
-        if is_admin and not user.is_superuser:
-            user.is_superuser = True
-            user.is_staff = True
-            dirty = True
-        elif not is_admin and (user.is_superuser or user.is_staff):
-            user.is_superuser = False
-            user.is_staff = False
-            dirty = True
+        if is_admin:
+            if not user.is_staff:
+                user.is_staff = True
+                dirty = True
+            if not user.is_superuser:
+                user.is_superuser = True
+                dirty = True
+            if user.has_usable_password():
+                user.set_unusable_password()
+                dirty = True
 
         if dirty:
-            user.save()
+            user.save(update_fields=["is_staff", "is_superuser", "password"])
 
         return user
 
