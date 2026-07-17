@@ -97,6 +97,10 @@
 ### Identity Provider Hardening (iyou_idp)
 - [ ] **Hook Up External Download Links:** Audit `_download_modal.html` and `_mobile_download_modal.html` inside iyou_idp to map out and verify all outbound GitHub and IPFS release pathways.
 
+### Front-End Presenter Debt
+- [ ] **Tauri Auto-Signing Connection Optimization:** Investigate the background frame lifecycle to resolve why auto-signing timed out, forcing a copy-paste fallback signature path.
+- [ ] **Production Tailwind Asset Compilation:** Deprecate the `cdn.tailwindcss.com` runtime scripts across active templates; package styling dependencies cleanly via a PostCSS/Tailwind CLI static build stage.
+
 ---
 
 ## Future Sprints
