@@ -33,10 +33,14 @@ ECOSYSTEM_LINKS = [
 ]
 
 ECOSYSTEM_BAR_TEMPLATE = '''\
+<style>
+    #sovereign-ecosystem-topbar .sovereign-scroll::-webkit-scrollbar { display: none; }
+    #sovereign-ecosystem-topbar .sovereign-scroll { scrollbar-width: none; }
+</style>
 <div id="sovereign-ecosystem-topbar"
      class="fixed top-0 left-0 w-full z-[9999] transform -translate-y-[calc(100%-4px)] hover:translate-y-0 transition-all duration-300 ease-in-out bg-slate-950 border-b border-__COLOR__-600/50 text-slate-400 px-4 py-1.5 shadow-2xl flex items-center h-9 min-h-[36px] max-h-[40px] font-mono text-[11px]">
     <span class="text-__COLOR__-400 font-bold tracking-wider uppercase shrink-0 mr-3">SOVEREIGN MESH:</span>
-    <div class="flex items-center gap-4 overflow-x-auto whitespace-nowrap scrollbar-none snap-x snap-mandatory scroll-smooth flex-1 min-w-0 -mb-px pb-px">
+    <div class="sovereign-scroll flex items-center gap-4 overflow-x-auto whitespace-nowrap snap-x snap-mandatory scroll-smooth flex-1 min-w-0 -mb-px pb-px">
 <!--ECOSYSTEM_LINKS-->
         <span class="text-slate-800 shrink-0">/</span>
         <a href="https://__SLUG__.iyou.me" class="text-white font-bold tracking-normal snap-start shrink-0">__SLUG__</a>
