@@ -85,6 +85,17 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 
 ## Template anatomy
 
+### Layer Stack (wired in base template)
+
+| Layer | Element | Position | Top | z-index |
+|:---|:---|:---|:---|:---|
+| 0 | ecosystem bar | `fixed` | `0` | 9999 |
+| 1 | standard header | normal flow | `0` (visible from 4px down) | auto |
+| 2 | app header | `fixed` | `52px` | 50 |
+| content | `<main>` | static | `pt-[108px]` | — |
+
+Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Layer 1 sits in normal flow directly below it. Layer 2 is fixed at `52px` (4px bar + ~48px Layer 1). `<main>` clears all three at `108px`.
+
 ### `_ecosystem_bar.html`
 - Fixed top bar that slides down on hover (shows 4px hint by default)
 - Lists all 11 ecosystem apps with `/` separators

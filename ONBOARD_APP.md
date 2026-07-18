@@ -61,21 +61,31 @@ This produces two files:
 
 ---
 
-## Step 3: Include in Your Base Template
+## Step 3: Wire the Layer Stack
 
-Both layers must be included at the opening `<body>` tag in your base template:
+Every app uses a 3-layer stack wired in the base template. The layers must be included in this exact order at the opening `<body>` tag:
+
+| Layer | Element | Position | Top | z-index |
+|:---|:---|:---|:---|:---|
+| 0 | ecosystem bar | `fixed` | `0` | 9999 |
+| 1 | standard header | normal flow | `0` (visible from 4px down) | auto |
+| 2 | app header | `fixed` | `52px` | 50 |
+| content | `<main>` | static | `pt-[108px]` | — |
+
+Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Layer 1 sits in normal flow directly below it. Layer 2 is fixed at `52px` (4px bar + ~48px Layer 1). `<main>` clears all three at `108px`.
 
 ```html
 <body class="bg-gray-100 min-h-screen">
   {% include "includes/_ecosystem_bar.html" %}
   {% include "includes/_standard_header.html" %}
-  {% block content %}{% endblock %}
+  <!-- Layer 2: app-specific fixed header (if any) -->
+  <main class="pt-[108px]">
+    {% block content %}{% endblock %}
+  </main>
 </body>
 ```
 
-Adjust the include path to match your repo's template directory structure.
-
-**Why at `<body>` open:** The ecosystem bar is `fixed top-0` and needs to be the first element in the DOM to layer correctly over page content. The standard header sits directly below it.
+Adjust the include paths to match your repo's template directory structure.
 
 ---
 
