@@ -133,7 +133,7 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 1. **iyou_name** — Ecosystem bar gap drift caused by Bootstrap CSS interfering with Tailwind `gap-4`. Needs scoped reset: `#sovereign-ecosystem-topbar a, #sovereign-ecosystem-topbar span { margin: 0; padding: 0; }`
 2. **iyou_name** — Bootstrap→Tailwind migration evaluation (potential, not committed)
 3. **iyou_clar** — Uses inline CSS instead of Tailwind classes. Needs conversion.
-4. **dc_tech_website** — Missing the signed-out state in `_standard_header.html` (no "Sovereign Key Required" + Sign In).
+4. **dc_tech_website** — ✅ Resigned. Header regenerated via `generate_templates.py` (indigo).
 
 ### Security (see `docs/strategy/SECURITY_HARDENING.md`)
 - **SEC-001 [Critical]** — Tier 3 emergency bypass lockdown (iyou_idp)

@@ -1,0 +1,251 @@
+# ONBOARD_APP.md — Ecosystem Onboarding & Standardization
+
+**Canonical reference for integrating a new app into the iyou_ sovereign mesh.**
+**Maintained by:** `omni_social` (central hub)
+**Last updated:** 2026-07-17
+
+---
+
+## Overview
+
+Every app joining the iyou_ ecosystem must satisfy two enforcement layers managed by `omni_social`:
+
+| Layer | Component | Owner | Purpose |
+|:---|:---|:---|:---|
+| **Layer 0** | Ecosystem bar (`_ecosystem_bar.html`) | omni_social | Mesh-wide navigation — fixed top bar linking all 11 apps |
+| **Layer 1** | Standard header (`_standard_header.html`) | omni_social | App identity — name, accent color, auth state, sign in/out |
+
+**Layer 2** (app-specific headers, navigation, page chrome) is owned by the individual repo and is out of omni_social's purview.
+
+---
+
+## Step 1: Claim Your Slot
+
+The 11-App Absolute Roster is immutable and protocol-ordered:
+
+```
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+```
+
+To add a new app, it must be appended to this roster by the hub maintainer. Each app has:
+
+- **Slug** — short name used in URLs and templates (e.g., `safe`, `dctech`)
+- **Color** — a Tailwind CSS color name used throughout the header (e.g., `rose`, `indigo`)
+- **URL** — production domain (e.g., `https://safe.iyou.me`)
+
+---
+
+## Step 2: Generate Templates
+
+Run the template generator from `omni_social` to create your Layer 0 + Layer 1 files:
+
+```bash
+# Flat layout (play, wun, hive, name, safe, talk)
+python generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/templates/includes/
+
+# Django project layout (poly, ride)
+python generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/apps/core/templates/includes/
+
+# Deep Django layout (dctech, clar)
+python generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/apps/core/templates/core/includes/
+```
+
+This produces two files:
+
+| File | Layer | Description |
+|:---|:---|:---|
+| `_ecosystem_bar.html` | Layer 0 | Fixed top nav bar with all 11 app links |
+| `_standard_header.html` | Layer 1 | App header with accent color, auth state, sign in/out |
+
+**Do not edit these files manually.** They are regenerated from the canonical source in `omni_social`. Manual edits will be overwritten on next sync.
+
+---
+
+## Step 3: Include in Your Base Template
+
+Both layers must be included at the opening `<body>` tag in your base template:
+
+```html
+<body class="bg-gray-100 min-h-screen">
+  {% include "includes/_ecosystem_bar.html" %}
+  {% include "includes/_standard_header.html" %}
+  {% block content %}{% endblock %}
+</body>
+```
+
+Adjust the include path to match your repo's template directory structure.
+
+**Why at `<body>` open:** The ecosystem bar is `fixed top-0` and needs to be the first element in the DOM to layer correctly over page content. The standard header sits directly below it.
+
+---
+
+## Step 4: Settings Configuration
+
+Add these to your `settings.py`:
+
+```python
+# --- SSL / Proxy (Rule 1) ---
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# --- Session ---
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+
+# --- OIDC Provider ---
+OIDC_RP_CLIENT_ID = "<your-app>-satellite-client"
+OIDC_RP_SCOPES = "openid profile email"              # Must match IDP default
+OIDC_OP_AUTHORIZATION_ENDPOINT = "https://iyou.me/openid/authorize/"
+OIDC_OP_TOKEN_ENDPOINT = "https://iyou.me/openid/token/"
+OIDC_OP_USER_ENDPOINT = "https://iyou.me/openid/userinfo/"
+OIDC_OP_LOGOUT_ENDPOINT = "https://iyou.me/openid/logout/"
+OIDC_OP_JWKS_ENDPOINT = "https://iyou.me/openid/jwks/"
+OIDC_AUTHENTICATION_CALLBACK_URL = "oidc_authentication_callback"
+LOGIN_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL_FAILURE = "/"
+LOGOUT_REDIRECT_URL = "/"
+ADMIN_DID = "did:key:z6Mk..."  # Your admin's DID
+```
+
+**Client ID convention:** `{slug}-satellite-client` — must align across Helm, Vault, `seed_clients.py`, and the IDP database.
+
+---
+
+## Step 5: URLconf
+
+Add the OIDC routes to your primary `config/urls.py`:
+
+```python
+from django.urls import path
+from mozilla_django_oidc.views import OIDCLogoutView
+from templates.utils.auth_pkce import (
+    PKCEOIDCAuthenticationRequestView,
+    PKCEOIDCAuthenticationCallbackView,
+)
+
+urlpatterns = [
+    path("oidc/authorize/", PKCEOIDCAuthenticationRequestView.as_view(), name="oidc_authentication_init"),
+    path("oidc/callback/", PKCEOIDCAuthenticationCallbackView.as_view(), name="oidc_authentication_callback"),
+    path("oidc/logout/", OIDCLogoutView.as_view(), name="oidc_logout"),
+    # ... your app routes
+]
+```
+
+---
+
+## Step 6: Authentication Backend
+
+Copy `templates/utils/auth_pkce.py` from `omni_social` into your project. This is the canonical PKCE backend that implements all 9 rules.
+
+Key requirements:
+- Backend inherits `auth.Backend` (Rule 9)
+- Callback overrides `get_backend_kwargs()`, not `get()` (Rule 3)
+- `get_or_create(username=sub)` — no email lookup (Rule 4)
+- `evaluate_sovereign_admin_posture()` called after `get_or_create()`
+- `request.session.save()` before redirect (race condition guard)
+
+Register in `settings.py`:
+
+```python
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "your_app.auth_pkce.PKCEAuthenticationBackend",
+]
+```
+
+---
+
+## Step 7: Doc Organization
+
+Standardize your repo layout to match the ecosystem precedent:
+
+```
+AGENT.md                              ← onboarding entry point (new agents start here)
+README.md                             ← project overview
+docs/
+├── DEVELOPER_GUIDE.md                ← full setup, env vars, architecture
+├── DESIGN_DOC.md                     ← app-specific architecture
+├── TODO.md                           ← current task tracking
+├── ecosystem_shared/                 ← synced from omni_social (do not edit)
+│   ├── AUTH_FLOW_SPECIFICATION.md
+│   ├── OMNI_SOCIAL_AUTH_STANDARDIZATION.md
+│   ├── auth_pkce.py
+│   └── satellite-coordination.md
+└── archive/                          ← legacy docs
+```
+
+---
+
+## Step 8: Sync Shared Specs
+
+Run the push-propagation script from `omni_social` to sync canonical specs into your repo:
+
+```bash
+python scripts/sync_ecosystem_specs.py
+```
+
+This copies 4 files into `docs/ecosystem_shared/` in all 15 repos. Run it whenever specs are updated.
+
+---
+
+## Step 9: Compliance Checklist
+
+Before marking your app as operational, verify every item:
+
+### Layer 0 — Ecosystem Bar
+- [ ] `_ecosystem_bar.html` exists in your `templates/includes/` directory
+- [ ] Generated via `generate_templates.py` (not manually edited)
+- [ ] Correct accent color renders on the bar border
+- [ ] All 11 app links present in protocol order
+- [ ] Bar is fixed to top, auto-hides, reveals on hover
+
+### Layer 1 — Standard Header
+- [ ] `_standard_header.html` exists in your `templates/includes/` directory
+- [ ] Generated via `generate_templates.py` (not manually edited)
+- [ ] Accent color matches your assigned color
+- [ ] Auth state renders correctly (logged in vs logged out)
+- [ ] "Sign Out" links to `{% url 'oidc_logout' %}`
+- [ ] "Sign In" links to `{% url 'oidc_authentication_init' %}`
+
+### Auth — 9 Uncompromising Rules
+- [ ] **Rule 1:** `SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")` in settings
+- [ ] **Rule 1ext:** No `window.open()` or popup auth — use `window.location.href`
+- [ ] **Rule 2:** Backend inherits `auth.Backend`, no `OIDC_RP_CLIENT_SECRET`
+- [ ] **Rule 3:** Callback overrides `get_backend_kwargs()`, not `get()`
+- [ ] **Rule 4:** `get_or_create(username=sub)` — no email-based lookup
+- [ ] **Rule 5:** `path("oidc/logout/", OIDCLogoutView.as_view(), name="oidc_logout")` in urls
+- [ ] **Rule 6:** No `ws://127.0.0.1:9001` — use `wss://home.iyou.me:9001`
+- [ ] **Rule 7:** No `cdn.tailwindcss.com` — use pre-compiled static CSS
+- [ ] **Rule 8:** Vendor converse.js, bootstrap locally — no hotlinked CDNs
+- [ ] **Rule 9:** Backend inherits from `auth.Backend` (MRO chain includes `ModelBackend`)
+
+### Settings
+- [ ] `OIDC_RP_SCOPES = "openid profile email"` (not `"openid"` alone)
+- [ ] `OIDC_RP_CLIENT_ID` follows `{slug}-satellite-client` convention
+- [ ] `ADMIN_DID` set in settings
+- [ ] `LOGOUT_REDIRECT_URL = "/"` set
+- [ ] `SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"`
+
+### Docs
+- [ ] `AGENT.md` exists at repo root
+- [ ] `README.md` exists at repo root
+- [ ] `docs/ecosystem_shared/` populated via `sync_ecosystem_specs.py`
+- [ ] `docs/TODO.md` created with Layer 0/1/2 task tracking
+
+---
+
+## Quick Reference: Template Locations
+
+| Repo layout | Templates dir | Includes dir |
+|:---|:---|:---|
+| Flat | `templates/` | `templates/includes/` |
+| Django project | `apps/core/templates/` | `apps/core/templates/includes/` |
+| Deep Django | `apps/core/templates/core/` | `apps/core/templates/core/includes/` |
+
+---
+
+## Getting Help
+
+- **Canonical specs:** `docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md` (9 rules)
+- **Auth flow diagrams:** `docs/AUTH_FLOW_SPECIFICATION.md`
+- **Reference backend:** `templates/utils/auth_pkce.py`
+- **Coordination index:** `docs/satellite-coordination.md`
+- **Template generator:** `generate_templates.py`
