@@ -4,6 +4,12 @@
 
 ---
 
+## Sprint Queue
+
+- [ ] **Phase 2 Track 1:** Deploy the Multi-Stage Maturin Rust compilation workflow inside `iyou_name` to unlock low-latency chart layouts.
+
+---
+
 ## Cross-Repo Infrastructure
 
 - [x] 11-App Absolute Roster enforced across all templates and docs — **Done 2026-07-13**
