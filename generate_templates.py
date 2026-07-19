@@ -48,6 +48,30 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 </div>
 '''
 
+TAILWIND_SAFE_INIT_TEMPLATE = '''\
+<!-- Tailwind Safe Initialization - Prevents "Can't find variable: tailwind" errors -->
+<script>
+// Prevent script execution crashes if runtime tailwind variables are unresolved
+if (typeof tailwind !== 'undefined') {
+    tailwind.config = { 
+        theme: { 
+            extend: { 
+                colors: { 
+                    // App accent color for dynamic theming
+                    'accent': 'var(--color-accent)'
+                } 
+            } 
+        } 
+    };
+}
+</script>
+<style>
+    :root {
+        --color-accent: #__COLOR_HEX__;
+    }
+</style>
+'''
+
 STANDARD_HEADER = '''\
 <header class="w-full border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-6 py-3 flex items-center justify-between font-mono text-sm shadow-sm">
     <div class="flex items-center space-x-2">
@@ -79,6 +103,27 @@ VALID_COLORS = [
     "indigo", "blue", "pink", "orange", "lime", "sky",
     "violet", "fuchsia", "red", "green", "yellow",
 ]
+
+# Tailwind color to hex mapping for CSS variables
+COLOR_HEX_MAP = {
+    "amber": "#d97706",
+    "purple": "#9333ea",
+    "emerald": "#059669",
+    "rose": "#e11d48",
+    "cyan": "#06b6d4",
+    "teal": "#0d9488",
+    "indigo": "#6366f1",
+    "blue": "#2563eb",
+    "pink": "#db2777",
+    "orange": "#ea580c",
+    "lime": "#65a30d",
+    "sky": "#0284c7",
+    "violet": "#7c3aed",
+    "fuchsia": "#c026d3",
+    "red": "#dc2626",
+    "green": "#16a34a",
+    "yellow": "#ca8a04",
+}
 
 
 def generate(slug: str, color: str, output_dir: Path) -> None:
@@ -116,6 +161,14 @@ def generate(slug: str, color: str, output_dir: Path) -> None:
         STANDARD_HEADER.replace("__COLOR__", color).replace("__APP_PREFIX__", slug)
     )
     print(f"Wrote {header_path}")
+
+    # Generate safe Tailwind initialization script
+    color_hex = COLOR_HEX_MAP.get(color, "#6366f1")  # Default to indigo if color not found (with #)
+    init_path = output_dir / "_tailwind_safe_init.html"
+    init_path.write_text(
+        TAILWIND_SAFE_INIT_TEMPLATE.replace("#__COLOR_HEX__", color_hex)
+    )
+    print(f"Wrote {init_path}")
 
 
 def main() -> None:

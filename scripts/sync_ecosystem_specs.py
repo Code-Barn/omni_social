@@ -43,6 +43,7 @@ TARGET_REPOS = [
     "/Users/macuser/CODE_BASE/did_rust",
     "/Users/macuser/CODE_BASE/iyou_mobile",
     "/Users/macuser/CODE_BASE/iyou_name_rust",
+    "/Users/macuser/CODE_BASE/k3s_vm",
 ]
 
 DEST_DIR = "docs/ecosystem_shared"
