@@ -30,6 +30,7 @@ ECOSYSTEM_LINKS = [
     ("talk", "https://talk.iyou.me"),
     ("clar", "https://clar.iyou.me"),
     ("play", "https://play.iyou.me"),
+    ("help", "https://help.iyou.me"),
 ]
 
 ECOSYSTEM_BAR_TEMPLATE = '''\
