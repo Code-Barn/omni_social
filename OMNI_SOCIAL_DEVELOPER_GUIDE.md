@@ -1,7 +1,7 @@
 # DEVELOPER_GUIDE.md — iyou_ Ecosystem
 
-**Last updated:** 2026-07-13
-**Status:** Layer 0 complete. Layer 1 (PKCE) complete. Layer 2+ in progress.
+**Last updated:** 2026-07-19
+**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 11 satellites operational. Phase 2/3/4 roadmap defined.
 
 ---
 
@@ -29,6 +29,7 @@
 | did_rust | `~/CODE_BASE/did_rust/` | Rust crate | Core DID library. Shared by iyou_idp and iyou_home. |
 | iyou_mobile | `~/CODE_BASE/iyou_mobile/` | Tauri 2 / React 19 | Mobile counterpart. Barcode scanner, deep-link, secure storage. |
 | iyou_name_rust | `~/CODE_BASE/iyou_name_rust/` | Rust + PyO3 | `iyou_chart_kernel`. Family tree chart engine. Python bridge. |
+| k3s_vm | `~/CODE_BASE/k3s_vm/` | Infrastructure | Deployment hub. k3s cluster management. Spec propagation target. |
 
 ### Hub
 | Repo | Path | Role |
@@ -40,6 +41,7 @@
 ## 2. Architecture Layers
 
 ```
+Layer 4  —  Multi-Platform Sovereign Core (UniFFI, mobile handshakes)
 Layer 3  —  Cross-app features (session continuity, token refresh)
 Layer 2  —  App-specific features (per-repo)
 Layer 1  —  PKCE / OIDC auth (complete across all satellites)
@@ -146,9 +148,8 @@ Full roadmap at `docs/strategy/SECURITY_HARDENING.md`.
 
 ### did_rust
 Core DID library written in Rust. Shared dependency between iyou_idp and iyou_home. Supports:
-- `did:key` — local key-based DIDs
-- `did:web` — web-based DIDs (planned)
-- `did:ethr` — Ethereum-based DIDs (planned)
+- `did:key` — local key-based DIDs (primary for hardware contexts)
+- `did:web` — web-based DIDs (custodial/managed onboarding track)
 
 Features: `http-resolver` (default), `wasm` (for browser targets).
 
@@ -185,7 +186,8 @@ Tauri 2 desktop app. The local sovereign counterpart to the web ecosystem.
 
 ## 8. iyou_mobile (Mobile Enclave)
 
-Tauri 2 + React 19 mobile app. Counterpart to iyou_home.
+**Current:** Tauri 2 + React 19 mobile app. Counterpart to iyou_home.
+**Planned:** Native Swift (iOS) / Kotlin (Android) with `did_rust` UniFFI bindings for optimal Secure Enclave performance.
 
 ### Features
 - Barcode scanner (OIDC QR flow)
@@ -223,23 +225,36 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 3. **Satellite agent** picks up tasks from its local `TODO.md`
 4. **Status flows back** — agent marks `[x]`, hub syncs the index
 
+### Phase roadmap
+- **Phase 2:** Ingress Refactoring & Framework Unification (Pure Tailwind CSS Migration)
+- **Phase 3:** High-Performance Engine Upgrades (Native GEDCOM Parser)
+- **Phase 4:** Multi-Platform Sovereign Core Integration (UniFFI, mobile handshakes)
+
 ### Key documents
 | Document | Path | Purpose |
 |:---|:---|:---|
 | Master TODO | `omni_social/TODO.md` | Bird's-eye tracker |
 | Coordination index | `docs/satellite-coordination.md` | Active tickets and registry |
+| Long-term auth topology | `docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md` | 3-Tier cryptographic architecture blueprint |
 | SWOT | `docs/strategy/SWOT.md` | Security analysis |
 | Hardening roadmap | `docs/strategy/SECURITY_HARDENING.md` | SEC-001 through SEC-008 |
 | PKCE audit | `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` | Phase 2 sign-off |
 | Sprint ledger | `docs/sprints/2026_LAYER0_STANDARDIZATION.md` | Layer 0 completion log |
 | Protocol spec | `docs/OMNI_SOCIAL_PROTOCOL_V2.md` | Canonical ecosystem spec |
 
+### Sync mechanism
+```bash
+cd ~/CODE_BASE/omni_social
+python scripts/sync_ecosystem_specs.py
+```
+Propagates canonical specs to `docs/ecosystem_shared/` in all 16 target repos.
+
 ---
 
 ## 11. Getting Started
 
 ### New developer checklist
-1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_home did_rust iyou_mobile iyou_name_rust; do git clone <url> ~/CODE_BASE/$repo; done`
+1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_home did_rust iyou_mobile iyou_name_rust k3s_vm; do git clone <url> ~/CODE_BASE/$repo; done`
 2. Read this guide
 3. Read `omni_social/AGENT.md`
 4. Read `omni_social/docs/satellite-coordination.md`
@@ -251,12 +266,16 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 2. Run `python generate_templates.py <slug> <color> --output-dir <path>` from `omni_social/`
 3. After changes, check if the hub's `TODO.md` or `satellite-coordination.md` needs updating
 4. Mark completed items with `[x]` in the satellite's `TODO.md`
+5. Run `python scripts/sync_ecosystem_specs.py` to propagate spec updates across the fleet
 
 ### Working on security
 1. Check the SEC ticket in `docs/strategy/SECURITY_HARDENING.md`
 2. Check which repos are affected (most touch iyou_idp and iyou_home)
 3. Coordinate with `did_rust` if touching serialization or DID resolution
 4. Update the SEC ticket status when done
+
+### Gitignore
+- `*/iyou_name_rust/target/` — Rust build artifacts (excluded from tracking)
 
 ---
 
@@ -284,8 +303,9 @@ idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
 
 ### Template files
 ```
-_ecosystem_bar.html    — top slide-down bar with all 11 app links
-_standard_header.html  — main header with auth state and branding
+_ecosystem_bar.html        — top slide-down bar with all 11 app links
+_standard_header.html      — main header with auth state and branding
+_tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```
 
 ### Regenerating all satellites
