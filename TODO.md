@@ -10,6 +10,75 @@
 
 ---
 
+## Phase 2: Ingress Refactoring & Framework Unification
+
+### Epic 1: Pure Tailwind CSS Migration (iyou_name)
+
+**Estimated Runway:** 21–29 hours of comprehensive template refactoring.
+**Core Objective:** Eradicate `bootstrap.min.css` (228KB) and `bootstrap.bundle.min.js` completely to achieve design parity with the platform aesthetic standard.
+
+- [ ] **Task 1.1: Initialize Asset Pipeline Scaffolding**
+  - Install Tailwind CSS v4 dependencies via npm.
+  - Create canonical `tailwind.config.js` and `postcss.config.js` manifests with correct layout content discovery paths.
+  - Establish the local background compilation watch script targeting `static/css/output.css`.
+
+- [ ] **Task 1.2: Base Chassis Overhaul**
+  - Rewrite `apps/core/templates/core/base.html` to migrate its ~50 core Bootstrap styles, navbar layers, and footers over to pure Tailwind classes.
+  - Wire up the missing `includes/_tailwind_safe_init.html` block into the primary template header context.
+  - Unify the theme selection loop by mapping the existing system toggle actions directly to Tailwind's native `dark:` prefix configurations.
+
+- [ ] **Task 1.3: Interactive Action Layers Integration**
+  - Vendor Alpine.js (~15KB) locally to replace heavy Bootstrap dynamic dependencies.
+  - Refactor the responsive hamburger layout and collapsible components inside `family_info.html` to leverage native `x-show` statements.
+  - Reconstruct the dynamic action modals (delete, sync, and share actions) inside `profile.html` with Tailwind structure layouts.
+
+- [ ] **Task 1.4: Inlining Component & Script Cleanups**
+  - Convert all 45 inline layout style overrides across the app blocks into clean Tailwind arbitrary utility syntax (e.g., `w-[50px] object-cover`).
+  - Audit and inline custom components residing in `hud.css` (204 lines) and `zoom.css` (279 lines) to prevent CSS bundle inflation.
+  - Update JavaScript interface actions to point to hidden styles instead of legacy `d-none` tokens.
+
+---
+
+## Phase 3: High-Performance Engine Upgrades
+
+### Epic 2: Native Text-Streaming GEDCOM Parser (iyou_name_rust)
+
+**Core Objective:** Replace the current 6-pass sequential Python extraction pipeline with an optimized, single-pass Rust FFI text streaming state machine to eliminate GIL request timeout blocks on large uploads.
+
+- [ ] **Task 2.1: Model Schema Alignment**
+  - Create a rich `GedcomPersonData` struct in `src/utils/gedcom_types.rs` to support the full 42-field extraction spectrum required by our data model (including relationship pedigree variables and event tracking matrices).
+
+- [ ] **Task 2.2: Streaming Scanner Construction**
+  - Build a zero-allocation, hand-rolled line-by-line text scanner using `&str` memory slices inside `src/utils/gedcom_parser.rs` to process records efficiently.
+  - Resolve lineage relationships, custom pedigree corrections, and sibling intersections concurrently during the single file stream pass.
+
+- [ ] **Task 2.3: Zero-Copy FFI Marshalling**
+  - Register the new `parse_gedcom` method next to the chart visualizer inside the `#[pymodule]` definition frame.
+  - Ensure the output maps cleanly into a zero-copy serialized JSON string that lands straight inside Django's `GedcomFile.parsed_data` column block.
+
+---
+
+## Phase 4: Multi-Platform Sovereign Core Integration
+
+### Epic 3: Cross-Platform Cryptographic Unification
+
+**Core Objective:** Extend the `did_rust` cryptographic core to deliver native binaries for Android (JNI), iOS (Swift), and WebAssembly targets, enabling ephemeral mobile-to-browser DID verification handshakes via `iyou_mobile`.
+
+- [ ] **Task 3.1: UniFFI Target Configurations**
+  - Implement `UniFFI` target configurations inside `did_rust` to output native Android JNI and iOS Swift framework binaries.
+  - Establish cross-compilation CI pipelines for `aarch64-apple-ios`, `aarch64-linux-android`, `x86_64-unknown-linux-gnu`, and `wasm32-unknown-unknown` targets.
+  - Validate FFI boundary serialization stability across all target platforms.
+
+- [ ] **Task 3.2: Ephemeral Cryptographic Handshake Protocol**
+  - Draft the ephemeral cryptographic handshake protocol for remote mobile-to-browser DID verification tracking loops.
+  - Define nonce generation, signing, and verification flows between `iyou_home` loopback server and `iyou_mobile` scanner.
+  - Implement ephemeral key lifecycle management (generation, usage, discard) with Secure Enclave integration.
+
+- [ ] **Task 3.3: Mobile Platform Scaffolding**
+  - Scaffolding layout preparation files for the `iyou_mobile` platform workspace directory wrapper.
+  - Establish Tauri/React Native project structure with deep link handling (Universal Links / App Links).
+  - Wire up `did_rust` native bindings into the mobile authentication flow.
+
 ## Cross-Repo Infrastructure
 
 - [x] 11-App Absolute Roster enforced across all templates and docs — **Done 2026-07-13**
@@ -115,7 +184,6 @@
 - [ ] **Layer 2:** iyou_home Tauri/Rust enclave integration
 - [ ] **Layer 2:** Security hardening (SEC-001 through SEC-008) — see `docs/strategy/SECURITY_HARDENING.md`
 - [ ] **Layer 3:** Cross-app session continuity and OIDC token refresh
-- [ ] **Layer 3:** Rust Kernel Ingress (`iyou_name_rust` Deployment Integration): Update the `iyou_name` deployment pipelines to utilize a multi-stage Docker build pattern. The container assembly must pull in the sibling Rust repo, run maturin builds, and inject the resulting wheel natively into the cluster container context.
 - [ ] **Layer 3:** Tier 1 Managed Identity Infrastructure (`iyou_idp` PostgreSQL Integration): Retire the legacy login scaffold message. Wire up a relational PostgreSQL state engine to manage secure legacy username/password matching loops, mapping them directly out to standard `did:web` resolution profiles for seamless SSO integration.
 
 ---

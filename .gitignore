@@ -13,3 +13,6 @@ wheels/
 .DS_Store
 
 tmp/
+
+# Rust build artifacts
+*/iyou_name_rust/target/

@@ -22,6 +22,7 @@ SPEC_FILES = [
     ("docs/AUTH_FLOW_SPECIFICATION.md", "AUTH_FLOW_SPECIFICATION.md"),
     ("docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md", "OMNI_SOCIAL_AUTH_STANDARDIZATION.md"),
     ("docs/satellite-coordination.md", "satellite-coordination.md"),
+    ("docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md", "LONG_TERM_AUTH_TOPOLOGY.md"),
     ("templates/utils/auth_pkce.py", "auth_pkce.py"),
 ]
 
