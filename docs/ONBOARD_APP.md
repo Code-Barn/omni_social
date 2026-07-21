@@ -2,7 +2,7 @@
 
 **Canonical reference for integrating a new app into the iyou_ sovereign mesh.**
 **Maintained by:** `omni_social` (central hub)
-**Last updated:** 2026-07-17
+**Last updated:** 2026-07-21
 
 ---
 
@@ -12,19 +12,52 @@ Every app joining the iyou_ ecosystem must satisfy two enforcement layers manage
 
 | Layer | Component | Owner | Purpose |
 |:---|:---|:---|:---|
-| **Layer 0** | Ecosystem bar (`_ecosystem_bar.html`) | omni_social | Mesh-wide navigation — fixed top bar linking all 11 apps |
+| **Layer 0** | Ecosystem bar (`_ecosystem_bar.html`) | omni_social | Mesh-wide navigation — fixed top bar linking all 13 apps |
 | **Layer 1** | Standard header (`_standard_header.html`) | omni_social | App identity — name, accent color, auth state, sign in/out |
 
 **Layer 2** (app-specific headers, navigation, page chrome) is owned by the individual repo and is out of omni_social's purview.
 
 ---
 
+## Automated Integration (Recommended)
+
+The fastest way to onboard a new app is the automated script, which performs all 10 steps below in a single run:
+
+```bash
+cd ~/CODE_BASE/omni_social
+python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
+```
+
+Example:
+```bash
+python ecosystem_integration.py blog sky --repo-dir ~/CODE_BASE/iyou_blog/ --description "Sovereign Publishing on Nostr"
+```
+
+The script handles:
+1. Registration in `generate_templates.py` and `sync_ecosystem_specs.py`
+2. Template generation and spec propagation
+3. Updates to `satellite-coordination.md`, `AGENT.md`, and `DEVELOPER_GUIDE.md`
+4. Patching `base.html`, `settings.py`, and `urls.py` in the target repo
+5. Generating a `TODO.md` with remaining manual tasks
+
+Use `--skip-sync` to skip spec propagation if you want to run it manually later.
+
+The remaining manual steps after running the script are:
+- Compile Tailwind CSS to `static/css/output.css`
+- Copy `auth_pkce.py` and wire the PKCE backend
+- Strip `OIDC_RP_CLIENT_SECRET`
+- Test the full OIDC login flow
+
+**The rest of this document describes each step in detail for reference.**
+
+---
+
 ## Step 1: Claim Your Slot
 
-The 11-App Absolute Roster is immutable and protocol-ordered:
+The 13-App Ecosystem Roster is protocol-ordered:
 
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help
 ```
 
 To add a new app, it must be appended to this roster by the hub maintainer. Each app has:
@@ -192,7 +225,7 @@ Run the push-propagation script from `omni_social` to sync canonical specs into 
 python scripts/sync_ecosystem_specs.py
 ```
 
-This copies 4 files into `docs/ecosystem_shared/` in all 15 repos. Run it whenever specs are updated.
+This copies 5 files into `docs/ecosystem_shared/` in all 18 repos. Run it whenever specs are updated.
 
 ---
 
@@ -204,7 +237,7 @@ Before marking your app as operational, verify every item:
 - [ ] `_ecosystem_bar.html` exists in your `templates/includes/` directory
 - [ ] Generated via `generate_templates.py` (not manually edited)
 - [ ] Correct accent color renders on the bar border
-- [ ] All 11 app links present in protocol order
+- [ ] All 13 app links present in protocol order
 - [ ] Bar is fixed to top, auto-hides, reveals on hover
 
 ### Layer 1 — Standard Header

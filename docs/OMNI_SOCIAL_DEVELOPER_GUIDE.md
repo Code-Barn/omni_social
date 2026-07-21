@@ -1,13 +1,13 @@
 # DEVELOPER_GUIDE.md — iyou_ Ecosystem
 
 **Last updated:** 2026-07-19
-**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 11 satellites operational. Phase 2/3/4 roadmap defined.
+**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 13 satellites operational. Phase 2/3/4 roadmap defined.
 
 ---
 
 ## 1. Repository Map
 
-### Ecosystem Bar Apps (11 — protocol order, immutable)
+### Ecosystem Bar Apps (14 — protocol order)
 | # | Repo | Path | Stack | Slug | Color | Role |
 |:--|:---|:---|:---|:---|:---|:---|
 | 1 | iyou_idp | `~/CODE_BASE/iyou_idp/` | Django | idp | — | Identity Provider. System root. OIDC provider. |
@@ -21,6 +21,7 @@
 | 9 | iyou_talk | `~/CODE_BASE/iyou_talk/` | Django | talk | cyan | Mental Support. Peer counseling. |
 | 10 | iyou_clar | `~/CODE_BASE/iyou_clar/` | Django | clar | emerald | Directory Ledger. Business/community directory. |
 | 11 | iyou_play | `~/CODE_BASE/iyou_play/` | Django | play | amber | Athletics Master. Sports/fitness. Reference implementation. |
+| 12 | iyou_blog | `~/CODE_BASE/iyou_blog/` | Django | blog | sky | Sovereign Publishing on Nostr. |
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -50,7 +51,7 @@ Layer 0  —  Ecosystem standardization (templates, colors, roster)
 
 **Layer 0** is the foundation. Every app gets standard header templates generated from `omni_social/generate_templates.py`. This is complete.
 
-**Layer 1** is PKCE authentication. All 10 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
+**Layer 1** is PKCE authentication. All 12 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
 
 **Layer 2** is app-specific. Each repo has its own feature work tracked in its `TODO.md`.
 
@@ -69,6 +70,14 @@ cd ~/CODE_BASE/omni_social
 python generate_templates.py <slug> <color> --output-dir <target>
 ```
 
+### Full onboarding (recommended)
+For complete ecosystem integration, use the automated script:
+```bash
+cd ~/CODE_BASE/omni_social
+python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
+```
+Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full step-by-step reference.
+
 ### Repo-specific output paths
 
 | App | Output directory |
@@ -83,6 +92,7 @@ python generate_templates.py <slug> <color> --output-dir <target>
 | iyou_ride | `~/CODE_BASE/iyou_ride/apps/core/templates/includes/` |
 | iyou_clar | `~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/` |
 | dc_tech_website | `~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/` |
+| iyou_blog | `~/CODE_BASE/iyou_blog/apps/core/templates/core/includes/` |
 
 ### After generating
 In each satellite, include the templates:
@@ -118,13 +128,17 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 | iyou_talk | cyan | Mental Support |
 | iyou_clar | emerald | Directory Ledger |
 | iyou_play | amber | Athletics Master (reference) |
+| iyou_blog | sky | Sovereign Publishing on Nostr |
 
 ### Adding a new app
-1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
-2. Add the entry to `ECOSYSTEM_LINKS` in `generate_templates.py` (protocol order position matters)
-3. Run the generator
-4. Add the color to this table
-5. Update `AGENT.md`, `docs/OMNI_SOCIAL_PROTOCOL_V2.md`, and `docs/satellite-coordination.md`
+1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia`
+2. Run the automated onboarding script:
+   ```bash
+   cd ~/CODE_BASE/omni_social
+   python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "App description"
+   ```
+3. Complete the remaining manual tasks in the generated `TODO.md` (compile Tailwind CSS, wire PKCE backend, strip secrets, test flow)
+4. Update `AGENT.md`, `docs/OMNI_SOCIAL_PROTOCOL_V2.md`, and `docs/satellite-coordination.md` if not already done by the script
 
 ---
 
@@ -233,6 +247,8 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 ### Key documents
 | Document | Path | Purpose |
 |:---|:---|:---|
+| Onboarding script | `ecosystem_integration.py` | Automated 10-step integration for new apps |
+| Onboarding reference | `ONBOARD_APP.md` | Step-by-step onboarding guide |
 | Master TODO | `omni_social/TODO.md` | Bird's-eye tracker |
 | Coordination index | `docs/satellite-coordination.md` | Active tickets and registry |
 | Long-term auth topology | `docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md` | 3-Tier cryptographic architecture blueprint |
@@ -254,7 +270,7 @@ Propagates canonical specs to `docs/ecosystem_shared/` in all 16 target repos.
 ## 11. Getting Started
 
 ### New developer checklist
-1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_home did_rust iyou_mobile iyou_name_rust k3s_vm; do git clone <url> ~/CODE_BASE/$repo; done`
+1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_blog iyou_home did_rust iyou_mobile iyou_name_rust k3s_vm; do git clone <url> ~/CODE_BASE/$repo; done`
 2. Read this guide
 3. Read `omni_social/AGENT.md`
 4. Read `omni_social/docs/satellite-coordination.md`
@@ -263,7 +279,8 @@ Propagates canonical specs to `docs/ecosystem_shared/` in all 16 target repos.
 
 ### Working on a satellite
 1. Always generate templates from the hub — never hand-edit `_ecosystem_bar.html` or `_standard_header.html`
-2. Run `python generate_templates.py <slug> <color> --output-dir <path>` from `omni_social/`
+2. For new apps, use `python ecosystem_integration.py` from `omni_social/` (preferred)
+3. For template-only updates, use `python generate_templates.py <slug> <color> --output-dir <path>` from `omni_social/`
 3. After changes, check if the hub's `TODO.md` or `satellite-coordination.md` needs updating
 4. Mark completed items with `[x]` in the satellite's `TODO.md`
 5. Run `python scripts/sync_ecosystem_specs.py` to propagate spec updates across the fleet
@@ -294,16 +311,17 @@ https://safe.iyou.me     — safe
 https://talk.iyou.me     — talk
 https://clar.iyou.me     — clar
 https://play.iyou.me     — play
+https://blog.iyou.me     — blog
 ```
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 11 app links
+_ecosystem_bar.html        — top slide-down bar with all 13 app links
 _standard_header.html      — main header with auth state and branding
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```
@@ -323,4 +341,5 @@ python generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/c
 # Deep layout repos
 python generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
 python generate_templates.py dctech indigo --output-dir ~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/
+python generate_templates.py blog sky --output-dir ~/CODE_BASE/iyou_blog/apps/core/templates/core/includes/
 ```

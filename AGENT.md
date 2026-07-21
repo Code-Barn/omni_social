@@ -4,6 +4,7 @@
 This repo centralizes the iyou_ ecosystem standardization process. It provides:
 - Canonical header templates (`_ecosystem_bar.html`, `_standard_header.html`)
 - A generation script to create per-app template copies with correct accent colors
+- An automated onboarding script (`ecosystem_integration.py`) that performs all 10 integration steps in one run
 - Color inventory and conventions
 - Satellite coordination via per-repo `TODO.md` files
 - Security strategy and audit documentation
@@ -12,9 +13,9 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ## Ecosystem Architecture
 
-### 11-App Absolute Roster (protocol order — immutable)
+### 14-App Ecosystem Roster (protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help
 ```
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
@@ -37,6 +38,13 @@ Each iyou_ app gets its own **static copy** of the header templates with the acc
 python generate_templates.py <slug> <color> --output-dir <path-to-app-includes>
 ```
 
+### Full onboarding (recommended)
+For complete ecosystem integration, use the automated script instead:
+```bash
+python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
+```
+This performs all 10 integration steps (register in hub scripts, generate templates, update docs, patch base.html/settings.py/urls.py) and generates a TODO.md in the target repo. See `ONBOARD_APP.md` for details.
+
 Examples:
 ```bash
 python generate_templates.py play amber --output-dir ~/CODE_BASE/iyou_play/templates/includes/
@@ -46,7 +54,7 @@ python generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/app
 ### Template locations vary by repo structure
 - **Flat:** `templates/includes/` — play, wun, hive, name, safe, talk
 - **Django project:** `apps/core/templates/includes/` — poly, ride
-- **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website
+- **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website, blog
 - **Tauri/Rust:** No templates — iyou_home, iyou_mobile (desktop/mobile enclaves)
 - **Rust crate:** No templates — did_rust, iyou_name_rust (shared libraries)
 
@@ -72,9 +80,10 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_talk | cyan | talk | Mental Support |
 | iyou_clar | emerald | clar | Directory Ledger |
 | iyou_play | amber | play | Athletics Master (reference implementation) |
+| iyou_blog | sky | blog | Sovereign Publishing on Nostr |
 
 ### Available colors for new apps
-`amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
+`amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia`
 
 ### Color rules
 - No two apps share the same color
@@ -98,7 +107,7 @@ Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Laye
 
 ### `_ecosystem_bar.html`
 - Fixed top bar that slides down on hover (shows 4px hint by default)
-- Lists all 11 ecosystem apps with `/` separators
+- Lists all 13 ecosystem apps with `/` separators
 - Current app is bolded: `text-white font-bold tracking-normal`
 - All other links: `hover:text-white transition-colors duration-150`
 - Label text uses the app's accent color
@@ -124,6 +133,8 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 4. Status updates flow back: agent marks `[x]` in local TODO, hub syncs the index
 
 ### Key documents
+- `ecosystem_integration.py` — automated onboarding script (all 10 steps in one run)
+- `ONBOARD_APP.md` — step-by-step onboarding reference
 - `docs/satellite-coordination.md` — ticketing index and active coordinations
 - `TODO.md` — master bird's-eye tracker
 - `docs/strategy/SWOT.md` — information security SWOT analysis
@@ -145,6 +156,7 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 2. **iyou_name** — Bootstrap→Tailwind migration evaluation (potential, not committed)
 3. **iyou_clar** — Uses inline CSS instead of Tailwind classes. Needs conversion.
 4. **dc_tech_website** — ✅ Resigned. Header regenerated via `generate_templates.py` (indigo).
+5. **iyou_blog** — 🟡 Onboarding. CDN tailwind (Rule 7), secret present (Rule 2), generic OIDC backend (needs PKCE migration).
 
 ### Security (see `docs/strategy/SECURITY_HARDENING.md`)
 - **SEC-001 [Critical]** — Tier 3 emergency bypass lockdown (iyou_idp)
