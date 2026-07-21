@@ -67,7 +67,7 @@ Templates are generated, not hand-edited. The canonical source is `omni_social/g
 ### Generating
 ```bash
 cd ~/CODE_BASE/omni_social
-python generate_templates.py <slug> <color> --output-dir <target>
+python scripts/generate_templates.py <slug> <color> --output-dir <target>
 ```
 
 ### Full onboarding (recommended)
@@ -332,15 +332,15 @@ _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime va
 cd ~/CODE_BASE/omni_social
 for app in play:wun:hive:name:safe:talk; do
   IFS=: read slug color <<< "$app"
-  python generate_templates.py $slug $color --output-dir ~/CODE_BASE/iyou_$slug/templates/includes/
+   python scripts/generate_templates.py $slug $color --output-dir ~/CODE_BASE/iyou_$slug/templates/includes/
 done
 
 # Django project repos
-python generate_templates.py poly purple --output-dir ~/CODE_BASE/iyou_poly/apps/core/templates/includes/
-python generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/core/templates/includes/
+python scripts/generate_templates.py poly purple --output-dir ~/CODE_BASE/iyou_poly/apps/core/templates/includes/
+python scripts/generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/core/templates/includes/
 
 # Deep layout repos
-python generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
-python generate_templates.py dctech indigo --output-dir ~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/
-python generate_templates.py blog sky --output-dir ~/CODE_BASE/iyou_blog/apps/core/templates/core/includes/
+python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
+python scripts/generate_templates.py dctech indigo --output-dir ~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/
+python scripts/generate_templates.py blog sky --output-dir ~/CODE_BASE/iyou_blog/apps/core/templates/core/includes/
 ```

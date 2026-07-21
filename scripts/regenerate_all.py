@@ -20,6 +20,7 @@ from pathlib import Path
 # ── Constants ───────────────────────────────────────────────────────────
 
 HUB_ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = HUB_ROOT / "scripts"
 BASE_DIR = Path("/Users/macuser/CODE_BASE")
 
 # ── App Registry ────────────────────────────────────────────────────────
@@ -123,13 +124,13 @@ def regenerate_app(
 
     cmd = [
         sys.executable,
-        str(HUB_ROOT / "generate_templates.py"),
+        str(SCRIPT_DIR / "generate_templates.py"),
         slug, color,
         "--output-dir", str(output_dir),
     ]
 
     if dry_run:
-        return False, f"would run: python generate_templates.py {slug} {color} --output-dir {output_dir}"
+        return False, f"would run: python scripts/generate_templates.py {slug} {color} --output-dir {output_dir}"
 
     # Snapshot existing files for comparison
     existing = set()

@@ -30,6 +30,7 @@ from pathlib import Path
 # ── Constants ───────────────────────────────────────────────────────────
 
 HUB_ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = HUB_ROOT / "scripts"
 
 VALID_COLORS = [
     "amber", "purple", "emerald", "rose", "cyan", "teal",
@@ -170,7 +171,7 @@ def _replace_all(path: Path, old: str, new: str) -> int:
 
 def step1_register_generate(slug: str, color: str) -> bool:
     _step(1, "Register in generate_templates.py")
-    path = HUB_ROOT / "generate_templates.py"
+    path = SCRIPT_DIR / "generate_templates.py"
     content = _read(path)
 
     # Check if already registered
@@ -259,7 +260,7 @@ def step3_generate_templates(slug: str, color: str, repo_dir: Path, layout: str)
     output_dir = repo_dir / includes_relpath(layout)
 
     result = subprocess.run(
-        [sys.executable, str(HUB_ROOT / "generate_templates.py"),
+        [sys.executable, str(SCRIPT_DIR / "generate_templates.py"),
          slug, color, "--output-dir", str(output_dir)],
         capture_output=True, text=True,
     )
@@ -563,7 +564,7 @@ def step7_update_devguide(slug: str, color: str, repo_dir: Path, description: st
             last_deep = m
         if last_deep:
             insert_pos = last_deep.end()
-            new_cmd = f"python generate_templates.py {slug} {color} --output-dir ~/CODE_BASE/{repo_name}/{includes_relpath(detect_layout(repo_dir))}/\n"
+            new_cmd = f"python scripts/generate_templates.py {slug} {color} --output-dir ~/CODE_BASE/{repo_name}/{includes_relpath(detect_layout(repo_dir))}/\n"
             content = content[:insert_pos] + new_cmd + content[insert_pos:]
             _write(path, content)
 
@@ -891,7 +892,7 @@ def print_report(slug: str, color: str, repo_dir: Path, layout: str) -> None:
     print(_c("bold", "═" * 60))
 
     report = [
-        ("Hub: generate_templates.py", "✓" if f'("{slug}"' in _read(HUB_ROOT / "generate_templates.py") else "✗"),
+        ("Hub: generate_templates.py", "✓" if f'("{slug}"' in _read(SCRIPT_DIR / "generate_templates.py") else "✗"),
         ("Hub: sync_ecosystem_specs.py", "✓" if str(repo_dir.resolve()) in _read(HUB_ROOT / "scripts" / "sync_ecosystem_specs.py") else "✗"),
         ("Hub: satellite-coordination.md", "✓" if slug in _read(HUB_ROOT / "docs" / "satellite-coordination.md") else "✗"),
         ("Hub: AGENT.md", "✓" if slug in _read(HUB_ROOT / "AGENT.md") else "✗"),

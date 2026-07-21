@@ -74,13 +74,13 @@ Run the template generator from `omni_social` to create your Layer 0 + Layer 1 f
 
 ```bash
 # Flat layout (play, wun, hive, name, safe, talk)
-python generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/templates/includes/
+python scripts/generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/templates/includes/
 
 # Django project layout (poly, ride)
-python generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/apps/core/templates/includes/
+python scripts/generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/apps/core/templates/includes/
 
 # Deep Django layout (dctech, clar)
-python generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/apps/core/templates/core/includes/
+python scripts/generate_templates.py <slug> <color> --output-dir ~/CODE_BASE/iyou_<app>/apps/core/templates/core/includes/
 ```
 
 This produces two files:

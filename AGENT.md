@@ -35,7 +35,7 @@ Each iyou_ app gets its own **static copy** of the header templates with the acc
 
 ### Generating templates for a new app
 ```bash
-python generate_templates.py <slug> <color> --output-dir <path-to-app-includes>
+python scripts/generate_templates.py <slug> <color> --output-dir <path-to-app-includes>
 ```
 
 ### Full onboarding (recommended)
@@ -47,8 +47,8 @@ This performs all 10 integration steps (register in hub scripts, generate templa
 
 Examples:
 ```bash
-python generate_templates.py play amber --output-dir ~/CODE_BASE/iyou_play/templates/includes/
-python generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
+python scripts/generate_templates.py play amber --output-dir ~/CODE_BASE/iyou_play/templates/includes/
+python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/
 ```
 
 ### Template locations vary by repo structure
