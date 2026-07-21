@@ -4,7 +4,7 @@
 This repo centralizes the iyou_ ecosystem standardization process. It provides:
 - Canonical header templates (`_ecosystem_bar.html`, `_standard_header.html`)
 - A generation script to create per-app template copies with correct accent colors
-- An automated onboarding script (`ecosystem_integration.py`) that performs all 10 integration steps in one run
+- An automated onboarding script (`scripts/ecosystem_integration.py`) that performs all 10 integration steps in one run
 - Color inventory and conventions
 - Satellite coordination via per-repo `TODO.md` files
 - Security strategy and audit documentation
@@ -41,7 +41,7 @@ python generate_templates.py <slug> <color> --output-dir <path-to-app-includes>
 ### Full onboarding (recommended)
 For complete ecosystem integration, use the automated script instead:
 ```bash
-python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
+python scripts/ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
 ```
 This performs all 10 integration steps (register in hub scripts, generate templates, update docs, patch base.html/settings.py/urls.py) and generates a TODO.md in the target repo. See `ONBOARD_APP.md` for details.
 
@@ -133,7 +133,7 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 4. Status updates flow back: agent marks `[x]` in local TODO, hub syncs the index
 
 ### Key documents
-- `ecosystem_integration.py` — automated onboarding script (all 10 steps in one run)
+- `scripts/ecosystem_integration.py` — automated onboarding script (all 10 steps in one run)
 - `ONBOARD_APP.md` — step-by-step onboarding reference
 - `docs/satellite-coordination.md` — ticketing index and active coordinations
 - `TODO.md` — master bird's-eye tracker

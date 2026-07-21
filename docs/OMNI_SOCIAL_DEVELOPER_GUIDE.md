@@ -74,7 +74,7 @@ python generate_templates.py <slug> <color> --output-dir <target>
 For complete ecosystem integration, use the automated script:
 ```bash
 cd ~/CODE_BASE/omni_social
-python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
+python scripts/ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
 ```
 Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full step-by-step reference.
 
@@ -135,7 +135,7 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 2. Run the automated onboarding script:
    ```bash
    cd ~/CODE_BASE/omni_social
-   python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "App description"
+   python scripts/ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "App description"
    ```
 3. Complete the remaining manual tasks in the generated `TODO.md` (compile Tailwind CSS, wire PKCE backend, strip secrets, test flow)
 4. Update `AGENT.md`, `docs/OMNI_SOCIAL_PROTOCOL_V2.md`, and `docs/satellite-coordination.md` if not already done by the script
@@ -247,7 +247,8 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 ### Key documents
 | Document | Path | Purpose |
 |:---|:---|:---|
-| Onboarding script | `ecosystem_integration.py` | Automated 10-step integration for new apps |
+| Onboarding script | `scripts/ecosystem_integration.py` | Automated 10-step integration for new apps |
+| Regeneration script | `scripts/regenerate_all.py` | Regenerate all satellite templates in one run |
 | Onboarding reference | `ONBOARD_APP.md` | Step-by-step onboarding guide |
 | Master TODO | `omni_social/TODO.md` | Bird's-eye tracker |
 | Coordination index | `docs/satellite-coordination.md` | Active tickets and registry |

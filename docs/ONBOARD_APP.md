@@ -25,7 +25,7 @@ The fastest way to onboard a new app is the automated script, which performs all
 
 ```bash
 cd ~/CODE_BASE/omni_social
-python ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
+python scripts/ecosystem_integration.py <slug> <color> --repo-dir ~/CODE_BASE/iyou_<app>/ --description "Your app description"
 ```
 
 Example:
