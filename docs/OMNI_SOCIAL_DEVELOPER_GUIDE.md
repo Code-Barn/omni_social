@@ -1,7 +1,7 @@
 # DEVELOPER_GUIDE.md — iyou_ Ecosystem
 
 **Last updated:** 2026-07-19
-**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 13 satellites operational. Phase 2/3/4 roadmap defined.
+**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 14 satellites operational. Phase 2/3/4 roadmap defined.
 
 ---
 
@@ -22,6 +22,7 @@
 | 10 | iyou_clar | `~/CODE_BASE/iyou_clar/` | Django | clar | emerald | Directory Ledger. Business/community directory. |
 | 11 | iyou_play | `~/CODE_BASE/iyou_play/` | Django | play | amber | Athletics Master. Sports/fitness. Reference implementation. |
 | 12 | iyou_blog | `~/CODE_BASE/iyou_blog/` | Django | blog | sky | Sovereign Publishing on Nostr. |
+| 13 | iyou_draw | `~/CODE_BASE/iyou_draw/` | Django | draw | fuchsia | Visual Creation Studio |
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -51,7 +52,7 @@ Layer 0  —  Ecosystem standardization (templates, colors, roster)
 
 **Layer 0** is the foundation. Every app gets standard header templates generated from `omni_social/generate_templates.py`. This is complete.
 
-**Layer 1** is PKCE authentication. All 12 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
+**Layer 1** is PKCE authentication. All 13 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
 
 **Layer 2** is app-specific. Each repo has its own feature work tracked in its `TODO.md`.
 
@@ -93,6 +94,7 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 | iyou_clar | `~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/` |
 | dc_tech_website | `~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/` |
 | iyou_blog | `~/CODE_BASE/iyou_blog/apps/core/templates/core/includes/` |
+| iyou_draw | `~/CODE_BASE/iyou_draw/templates/includes/` |
 
 ### After generating
 In each satellite, include the templates:
@@ -131,7 +133,7 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 | iyou_blog | sky | Sovereign Publishing on Nostr |
 
 ### Adding a new app
-1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia`
+1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet`
 2. Run the automated onboarding script:
    ```bash
    cd ~/CODE_BASE/omni_social
@@ -313,16 +315,17 @@ https://talk.iyou.me     — talk
 https://clar.iyou.me     — clar
 https://play.iyou.me     — play
 https://blog.iyou.me     — blog
+https://draw.iyou.me     — draw
 ```
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / help
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 13 app links
+_ecosystem_bar.html        — top slide-down bar with all 14 app links
 _standard_header.html      — main header with auth state and branding
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```

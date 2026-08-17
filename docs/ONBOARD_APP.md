@@ -12,7 +12,7 @@ Every app joining the iyou_ ecosystem must satisfy two enforcement layers manage
 
 | Layer | Component | Owner | Purpose |
 |:---|:---|:---|:---|
-| **Layer 0** | Ecosystem bar (`_ecosystem_bar.html`) | omni_social | Mesh-wide navigation — fixed top bar linking all 13 apps |
+| **Layer 0** | Ecosystem bar (`_ecosystem_bar.html`) | omni_social | Mesh-wide navigation — fixed top bar linking all 14 apps |
 | **Layer 1** | Standard header (`_standard_header.html`) | omni_social | App identity — name, accent color, auth state, sign in/out |
 
 **Layer 2** (app-specific headers, navigation, page chrome) is owned by the individual repo and is out of omni_social's purview.
@@ -54,10 +54,10 @@ The remaining manual steps after running the script are:
 
 ## Step 1: Claim Your Slot
 
-The 13-App Ecosystem Roster is protocol-ordered:
+The 14-App Ecosystem Roster is protocol-ordered:
 
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / help
 ```
 
 To add a new app, it must be appended to this roster by the hub maintainer. Each app has:
@@ -87,7 +87,7 @@ This produces two files:
 
 | File | Layer | Description |
 |:---|:---|:---|
-| `_ecosystem_bar.html` | Layer 0 | Fixed top nav bar with all 11 app links |
+| `_ecosystem_bar.html` | Layer 0 | Fixed top nav bar with all 14 app links |
 | `_standard_header.html` | Layer 1 | App header with accent color, auth state, sign in/out |
 
 **Do not edit these files manually.** They are regenerated from the canonical source in `omni_social`. Manual edits will be overwritten on next sync.
@@ -237,7 +237,7 @@ Before marking your app as operational, verify every item:
 - [ ] `_ecosystem_bar.html` exists in your `templates/includes/` directory
 - [ ] Generated via `generate_templates.py` (not manually edited)
 - [ ] Correct accent color renders on the bar border
-- [ ] All 13 app links present in protocol order
+- [ ] All 14 app links present in protocol order
 - [ ] Bar is fixed to top, auto-hides, reveals on hover
 
 ### Layer 1 — Standard Header

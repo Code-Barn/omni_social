@@ -1,6 +1,6 @@
 # Master TODO — omni_social Ecosystem Hub
 
-**Last synced:** 2026-07-16
+**Last synced:** 2026-08-14
 
 ---
 
@@ -144,6 +144,7 @@
 | iyou_talk | cyan | ✅ | ✅ | ⏳ Pending alignment | — |
 | iyou_clar | emerald | ✅ | ✅ | ⏳ Pending alignment | — |
 | iyou_play | amber | ✅ | ✅ | — | Reference implementation (no auth overlay) |
+| iyou_draw | fuchsia | ✅ | ✅ | ⏳ PKCE integration pending | Onboarding (Layer 0/1 verified). Client ID: `iyou-draw-satellite-client`. Dev port: 8011. |
 | iyou_home | — | — | ✅ | — | SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
 | **Supporting** | | | | | |
 | did_rust | — | — | — | — | SEC-003: Submodule alignment enforcement |

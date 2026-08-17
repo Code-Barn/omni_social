@@ -383,6 +383,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | iyou_idp | 8000 | HTTP | OpenID Provider |
 | iyou_wun | 8001 | HTTP | Feed + social |
 | iyou_poly | 8002 | HTTP | Governance engine |
+| iyou_draw | 8011 | HTTP | Visual Creation Studio |
 
 ## Appendix B: Nostr Event Kind Registry
 

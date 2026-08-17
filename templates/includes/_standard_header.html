@@ -1,23 +1,22 @@
-<header class="w-full border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-4 sm:px-6 py-3 flex items-center justify-between font-mono shadow-sm pt-5">
-    <div class="flex items-center space-x-2 text-xs sm:text-sm min-w-0">
-        <span class="hidden xs:inline font-bold tracking-tight text-__COLOR__-600 dark:text-__COLOR__-400">iyou_</span>
-        <span class="text-[10px] sm:text-xs text-neutral-400 dark:text-neutral-500 font-semibold truncate">__APP_PREFIX__</span>
+<header class="w-full border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-6 py-3 flex items-center justify-between font-mono text-sm shadow-sm">
+    <div class="flex items-center space-x-2">
+        <span class="font-bold tracking-tight text-fuchsia-600 dark:text-fuchsia-400">iyou_</span>
+        <span class="text-slate-500 font-semibold">draw</span>
     </div>
 
-    <div class="flex items-center space-x-3 sm:space-x-4 shrink-0">
+    <div class="flex items-center space-x-4 text-xs">
         {% if request.user.is_authenticated %}
             <div class="flex items-center space-x-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded border border-slate-200 dark:border-slate-700">
                 <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-[10px] sm:text-xs text-slate-600 dark:text-slate-300 max-w-[240px] truncate" title="{{ request.user.username }}">{{ request.user.username }}</span>
+                <span class="text-slate-600 dark:text-slate-300 max-w-[240px] truncate" title="{{ request.user.username }}">{{ request.user.username }}</span>
             </div>
-            <a href="{% url 'oidc_logout' %}" class="text-[10px] sm:text-xs text-slate-400 hover:text-rose-500 transition-colors duration-150">Sign Out</a>
+            <a href="{% url 'oidc_logout' %}" class="text-slate-400 hover:text-rose-500 transition-colors duration-150">Sign Out</a>
         {% else %}
-            <div class="flex items-center space-x-1.5 sm:space-x-2">
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-                <span class="text-base leading-none">🔑</span>
-                <span class="hidden sm:inline text-[10px] sm:text-xs text-neutral-400 italic">Sovereign Key Required</span>
+            <div class="flex items-center space-x-2">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span class="text-slate-400 italic">Sovereign Key Required</span>
             </div>
-            <a href="{% url 'oidc_authentication_init' %}" class="bg-__COLOR__-600 hover:bg-__COLOR__-500 text-white font-bold text-[10px] sm:text-xs px-3 py-1 rounded transition-colors duration-150 shadow-sm">Sign In</a>
+            <a href="{% url 'oidc_authentication_init' %}" class="bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold px-3 py-1 rounded transition-colors duration-150 shadow-sm">Sign In</a>
         {% endif %}
     </div>
 </header>

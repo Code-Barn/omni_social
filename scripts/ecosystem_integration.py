@@ -134,6 +134,18 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _has_module(repo_dir: Path, module: str) -> bool:
+    """True if `module` is importable in the repo's venv (or system python)."""
+    python = repo_dir / ".venv" / "bin" / "python"
+    if not python.exists():
+        python = repo_dir / "venv" / "bin" / "python"
+    cmd = [str(python), "-c", f"import {module}"]
+    try:
+        return subprocess.run(cmd, capture_output=True, timeout=30).returncode == 0
+    except Exception:
+        return False
+
+
 def _write(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
@@ -199,9 +211,9 @@ def step1_register_generate(slug: str, color: str) -> bool:
 
     # Update roster line in docstring
     content = _read(path)
-    roster_re = re.compile(r"((?:idp|wun|poly|name|hive|ride|dctech|safe|talk|clar|play|blog|help)(?:\s*/\s*(?:idp|wun|poly|name|hive|ride|dctech|safe|talk|clar|play|blog|help))*)")
+    roster_re = re.compile(r"((?:[a-z]+\s*/\s*)+[a-z]+)")
     m = roster_re.search(content)
-    if m:
+    if m and m.group(1).startswith("idp /"):
         old_roster = m.group(1)
         slugs = [s.strip() for s in old_roster.split("/")]
         # Insert new slug before 'help' (last)
@@ -294,6 +306,7 @@ def step4_sync_specs() -> bool:
 def step5_update_coordination(slug: str, color: str, repo_dir: Path, description: str) -> bool:
     _step(5, "Update satellite-coordination.md")
     path = HUB_ROOT / "docs" / "satellite-coordination.md"
+    repo_name = repo_dir.name
     content = _read(path)
 
     # 5a: Update roster count (only if slug not already present)
@@ -306,20 +319,20 @@ def step5_update_coordination(slug: str, color: str, repo_dir: Path, description
             _replace(path, f"{old_count}-App Ecosystem Roster", f"{new_count}-App Ecosystem Roster")
 
     # 5b: Add table row after iyou_blog (or after the last ecosystem bar app)
-    repo_name = repo_dir.name
     todo_link = f"[TODO.md](../../../{repo_name}/TODO.md)"
     new_row = (
         f"| {repo_name} | `~/{repo_dir.parent.name}/{repo_name}/` | {todo_link} "
         f"| \U0001f7e1 Onboarding | {description} |"
     )
 
-    # Find the last ecosystem bar app row and insert after
+    # Find the last ecosystem bar app row and insert after (stop at Supporting Projects table)
     content = _read(path)
-    # Insert after the last row that starts with | iyou_ or | dc_
     lines = content.split("\n")
     insert_idx = None
     already_present = False
     for i, line in enumerate(lines):
+        if line.strip().startswith("### Supporting Projects"):
+            break
         if re.match(r"\| (iyou_|dc_)", line):
             insert_idx = i + 1
             if f"| {repo_name} |" in line:
@@ -359,18 +372,20 @@ def step6_update_agent(slug: str, color: str, repo_dir: Path, description: str) 
     content = _read(path)
     repo_name = repo_dir.name
 
-    # 6a: Update roster count
-    m = re.search(r"(\d+)-App Ecosystem Roster", content)
-    if m:
-        old_count = m.group(1)
-        new_count = str(int(old_count) + 1)
-        _replace(path, f"{old_count}-App Ecosystem Roster", f"{new_count}-App Ecosystem Roster")
+    # 6a: Update roster count (only if slug not already present)
+    content = _read(path)
+    if f"| {repo_name} |" not in content:
+        m = re.search(r"(\d+)-App Ecosystem Roster", content)
+        if m:
+            old_count = m.group(1)
+            new_count = str(int(old_count) + 1)
+            _replace(path, f"{old_count}-App Ecosystem Roster", f"{new_count}-App Ecosystem Roster")
 
     # 6b: Update roster line
     content = _read(path)
-    roster_re = re.compile(r"((?:idp|wun|poly|name|hive|ride|dctech|safe|talk|clar|play|blog|help)(?:\s*/\s*(?:idp|wun|poly|name|hive|ride|dctech|safe|talk|clar|play|blog|help))*)")
+    roster_re = re.compile(r"((?:[a-z]+\s*/\s*)+[a-z]+)")
     m = roster_re.search(content)
-    if m:
+    if m and m.group(1).startswith("idp /"):
         old_roster = m.group(1)
         slugs = [s.strip() for s in old_roster.split("/")]
         if slug not in slugs:
@@ -402,12 +417,10 @@ def step6_update_agent(slug: str, color: str, repo_dir: Path, description: str) 
 
     # 6e: Remove the assigned color from "Available colors" list
     content = _read(path)
-    avail_pattern = re.compile(r"### Available colors for new apps\n`( [^`]+)`")
+    avail_pattern = re.compile(r"(?:### Available colors for new apps\n)((?:`\w+`\s*)+)")
     m = avail_pattern.search(content)
     if m:
-        colors_str = m.group(1)
-        colors = colors_str.split("` `")
-        colors = [c.strip("` ") for c in colors]
+        colors = re.findall(r"`(\w+)`", m.group(1))
         if color in colors:
             colors.remove(color)
             new_colors_str = " ".join(f"`{c}`" for c in colors)
@@ -439,7 +452,7 @@ def step6_update_agent(slug: str, color: str, repo_dir: Path, description: str) 
 
 def step7_update_devguide(slug: str, color: str, repo_dir: Path, description: str) -> bool:
     _step(7, "Update DEVELOPER_GUIDE.md")
-    path = HUB_ROOT / "OMNI_SOCIAL_DEVELOPER_GUIDE.md"
+    path = HUB_ROOT / "docs" / "OMNI_SOCIAL_DEVELOPER_GUIDE.md"
     content = _read(path)
     repo_name = repo_dir.name
 
@@ -490,7 +503,7 @@ def step7_update_devguide(slug: str, color: str, repo_dir: Path, description: st
 
     # 7e: Add to template output paths table
     content = _read(path)
-    last_output_row = re.search(r"\| (iyou_\w+|dc_\w+) \| `[^`]+`\s*\n(?!\|)", content)
+    last_output_row = re.search(r"\| (iyou_\w+|dc_\w+) \| `[^`]+` \|\n", content)
     if last_output_row and f"| {repo_name} |" not in content:
         insert_pos = last_output_row.end()
         new_row = f"| {repo_name} | `~/{repo_dir.parent.name}/{repo_name}/{includes_relpath(detect_layout(repo_dir))}/` |\n"
@@ -508,12 +521,10 @@ def step7_update_devguide(slug: str, color: str, repo_dir: Path, description: st
 
     # 7g: Remove assigned color from "Available colors"
     content = _read(path)
-    avail_pattern = re.compile(r"1\. Pick an unused color from: `( [^`]+)`")
+    avail_pattern = re.compile(r"(?:1\. Pick an unused color from: )((?:`\w+`\s*)+)")
     m = avail_pattern.search(content)
     if m:
-        colors_str = m.group(1)
-        colors = colors_str.split("` `")
-        colors = [c.strip("` ") for c in colors]
+        colors = re.findall(r"`(\w+)`", m.group(1))
         if color in colors:
             colors.remove(color)
             new_colors_str = " ".join(f"`{c}`" for c in colors)
@@ -529,18 +540,21 @@ def step7_update_devguide(slug: str, color: str, repo_dir: Path, description: st
             last_url = m
         if last_url:
             insert_pos = last_url.end()
-            new_url = f"https://{slug}.iyou.me{' ' * (22 - len(slug))}— {slug}\n"
+            url = f"https://{slug}.iyou.me"
+            new_url = f"{url}{' ' * max(1, 25 - len(url))}— {slug}\n"
             content = content[:insert_pos] + new_url + content[insert_pos:]
             _write(path, content)
 
-    # 7i: Update ecosystem bar order line
+    # 7i: Update ecosystem bar order line (anchored on the roster line starting with 'idp /')
     content = _read(path)
-    bar_order_re = re.compile(r"((?:idp|wun|poly|name|hive|ride|dctech|safe|talk|clar|play|blog|help)(?:\s*/\s*(?:idp|wun|poly|name|hive|ride|dctech|safe|talk|clar|play|blog|help))*)")
+    bar_order_re = re.compile(r"((?:[a-z]+\s*/\s*)+[a-z]+)")
     # Find the one in the "Ecosystem bar order" section
     for m in bar_order_re.finditer(content):
         old_roster = m.group(1)
+        if not old_roster.startswith("idp /"):
+            continue
         slugs = [s.strip() for s in old_roster.split("/")]
-        if slug not in slugs and len(slugs) > 5:
+        if slug not in slugs:
             slugs.insert(-1, slug)
             new_roster = " / ".join(slugs)
             _replace(path, old_roster, new_roster)
@@ -710,8 +724,10 @@ def step9_patch_settings(slug: str, repo_dir: Path) -> bool:
 
     # 9a: Add SECURE_PROXY_SSL_HEADER if missing
     if "SECURE_PROXY_SSL_HEADER" not in content:
-        # Insert after ALLOWED_HOSTS or after the env vars block
-        anchor = "ALLOWED_HOSTS"
+        # Insert after the ALLOWED_HOSTS assignment (not inside environ.Env())
+        anchor = 'ALLOWED_HOSTS = env("ALLOWED_HOSTS")'
+        if anchor not in content:
+            anchor = "ALLOWED_HOSTS"
         if anchor in content:
             _insert_after(
                 settings_path,
@@ -787,6 +803,10 @@ def step10_patch_urls(slug: str, repo_dir: Path) -> bool:
         _warn("config/urls.py not found, skipping")
         return False
 
+    if not _has_module(repo_dir, "mozilla_django_oidc"):
+        _warn("mozilla-django-oidc not installed in repo venv; skipping OIDC urls patch")
+        return True
+
     content = _read(urls_path)
     changed = False
 
@@ -801,7 +821,6 @@ def step10_patch_urls(slug: str, repo_dir: Path) -> bool:
             _ok("Added OIDCLogoutView import")
 
     # 10b: Add explicit logout path if missing
-    content = _read(urls_path)
     if 'name="oidc_logout"' not in content:
         # Find the last urlpatterns entry
         if "urlpatterns" in content:
@@ -884,6 +903,21 @@ def generate_todo(slug: str, color: str, repo_dir: Path, layout: str) -> None:
     _ok(f"Wrote TODO.md to {repo_dir.name}/")
 
 
+def _safe_read(path: Path) -> str:
+    """Read a file, returning '' if it does not exist."""
+    try:
+        return _read(path)
+    except FileNotFoundError:
+        return ""
+
+
+def _exists_contains(path: Path, needle: str) -> str:
+    """Return '✓' if file exists and contains needle, '⚠' if file exists but lacks it, '✗' if missing."""
+    if not path.exists():
+        return "✗"
+    return "✓" if needle in _safe_read(path) else "⚠"
+
+
 # ── Compliance report ──────────────────────────────────────────────────
 
 def print_report(slug: str, color: str, repo_dir: Path, layout: str) -> None:
@@ -896,12 +930,12 @@ def print_report(slug: str, color: str, repo_dir: Path, layout: str) -> None:
         ("Hub: sync_ecosystem_specs.py", "✓" if str(repo_dir.resolve()) in _read(HUB_ROOT / "scripts" / "sync_ecosystem_specs.py") else "✗"),
         ("Hub: satellite-coordination.md", "✓" if slug in _read(HUB_ROOT / "docs" / "satellite-coordination.md") else "✗"),
         ("Hub: AGENT.md", "✓" if slug in _read(HUB_ROOT / "AGENT.md") else "✗"),
-        ("Hub: DEVELOPER_GUIDE.md", "✓" if slug in _read(HUB_ROOT / "OMNI_SOCIAL_DEVELOPER_GUIDE.md") else "✗"),
+        ("Hub: DEVELOPER_GUIDE.md", "✓" if slug in _read(HUB_ROOT / "docs" / "OMNI_SOCIAL_DEVELOPER_GUIDE.md") else "✗"),
         (f"Repo: {includes_relpath(layout)}/_ecosystem_bar.html", "✓" if (repo_dir / includes_relpath(layout) / "_ecosystem_bar.html").exists() else "✗"),
         (f"Repo: {includes_relpath(layout)}/_standard_header.html", "✓" if (repo_dir / includes_relpath(layout) / "_standard_header.html").exists() else "✗"),
-        (f"Repo: base.html patched", "✓" if "_ecosystem_bar.html" in _read(repo_dir / base_html_path(layout)) else "⚠"),
-        (f"Repo: settings.py patched", "✓" if "SECURE_PROXY_SSL_HEADER" in _read(repo_dir / "config" / "settings.py") else "⚠"),
-        (f"Repo: urls.py patched", "✓" if 'name="oidc_logout"' in _read(repo_dir / "config" / "urls.py") else "⚠"),
+        (f"Repo: base.html patched", _exists_contains(repo_dir / base_html_path(layout), "_ecosystem_bar.html")),
+        (f"Repo: settings.py patched", "✓" if "SECURE_PROXY_SSL_HEADER" in _safe_read(repo_dir / "config" / "settings.py") else "⚠"),
+        (f"Repo: urls.py patched", "✓" if 'name="oidc_logout"' in _safe_read(repo_dir / "config" / "urls.py") else "⚠"),
         (f"Repo: TODO.md created", "✓" if (repo_dir / "TODO.md").exists() else "✗"),
     ]
 

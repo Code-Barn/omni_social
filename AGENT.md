@@ -15,7 +15,7 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ### 14-App Ecosystem Roster (protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / help
 ```
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
@@ -52,7 +52,7 @@ python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_
 ```
 
 ### Template locations vary by repo structure
-- **Flat:** `templates/includes/` — play, wun, hive, name, safe, talk
+- **Flat:** `templates/includes/` — play, wun, hive, name, safe, talk, draw
 - **Django project:** `apps/core/templates/includes/` — poly, ride
 - **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website, blog
 - **Tauri/Rust:** No templates — iyou_home, iyou_mobile (desktop/mobile enclaves)
@@ -71,6 +71,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 |:---|:---|:---|:---|
 | iyou_idp | — | idp | System root. No accent color. |
 | iyou_wun | violet | wun | Social Hub |
+| iyou_draw | fuchsia | draw | Visual Creation Studio. Client ID: `iyou-draw-satellite-client`. Auth: PKCE Secretless. |
 | iyou_poly | purple | poly | Ecosystem Core |
 | iyou_name | teal | name | Genealogy Registry |
 | iyou_hive | orange | hive | Legal Vault |
@@ -83,7 +84,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_blog | sky | blog | Sovereign Publishing on Nostr |
 
 ### Available colors for new apps
-`amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia`
+`amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet`
 
 ### Color rules
 - No two apps share the same color
@@ -107,7 +108,7 @@ Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Laye
 
 ### `_ecosystem_bar.html`
 - Fixed top bar that slides down on hover (shows 4px hint by default)
-- Lists all 13 ecosystem apps with `/` separators
+- Lists all 14 ecosystem apps with `/` separators
 - Current app is bolded: `text-white font-bold tracking-normal`
 - All other links: `hover:text-white transition-colors duration-150`
 - Label text uses the app's accent color
@@ -157,6 +158,7 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 3. **iyou_clar** — Uses inline CSS instead of Tailwind classes. Needs conversion.
 4. **dc_tech_website** — ✅ Resigned. Header regenerated via `generate_templates.py` (indigo).
 5. **iyou_blog** — 🟡 Onboarding. CDN tailwind (Rule 7), secret present (Rule 2), generic OIDC backend (needs PKCE migration).
+6. **iyou_draw** — 🟡 Onboarding. Needs PKCE migration, static Tailwind CSS, secret stripping.
 
 ### Security (see `docs/strategy/SECURITY_HARDENING.md`)
 - **SEC-001 [Critical]** — Tier 3 emergency bypass lockdown (iyou_idp)

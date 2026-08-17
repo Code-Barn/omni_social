@@ -6,11 +6,16 @@ if (typeof tailwind !== 'undefined') {
         theme: { 
             extend: { 
                 colors: { 
-                    // App-specific accent colors will be added here by the generator
-                    // Format: 'accent': '#color-value'
+                    // App accent color for dynamic theming
+                    'accent': 'var(--color-accent)'
                 } 
             } 
         } 
-</script>    };
+    };
 }
 </script>
+<style>
+    :root {
+        --color-accent: #c026d3;
+    }
+</style>
