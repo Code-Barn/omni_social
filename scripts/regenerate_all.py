@@ -43,6 +43,7 @@ APPS = {
     "play":    ("amber",   "iyou_play",        "flat"),
     "blog":    ("sky",     "iyou_blog",        "deep"),
     "draw":    ("fuchsia", "iyou_draw",        "flat"),
+    "life":    ("sky",     "iyou_life",        "flat"),
     "help":    ("",        "iyou_help",        "skip"),
 }
 

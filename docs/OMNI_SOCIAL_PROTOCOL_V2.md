@@ -261,6 +261,9 @@ Every new app follows the same deployment pipeline:
 | talk.iyou.me | iyou_talk | iyou-talk | Django |
 | clar.iyou.me | iyou_clar | iyou-clar | Django |
 | play.iyou.me | iyou_play | iyou-play | Django |
+| blog.iyou.me | iyou_blog | iyou-blog | Django |
+| draw.iyou.me | iyou_draw | iyou-draw | Django |
+| life.iyou.me | iyou_life | iyou-life | Django |
 | home.iyou.me | iyou_home | — | Tauri/Rust (local) |
 | relay.iyou.me | Nostr Relay | nostr-relay | Rust |
 | chat.iyou.me | Prosody XMPP | prosody | Prosody |
@@ -308,6 +311,9 @@ Each app gets a unique Tailwind color used in:
 | iyou_ride | lime | Transit Auction |
 | dc_tech_website | indigo | Corporate Hardening |
 | iyou_idp | — | Identity Provider (no accent — system root) |
+| iyou_blog | sky | Sovereign Publishing on Nostr |
+| iyou_draw | fuchsia | Visual Creation Studio |
+| iyou_life | sky | Life Stories & Legacy |
 
 **Available colors:** `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
 
@@ -398,7 +404,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | 30023 | Long-form / Poll | `iyou_wun` + Poly | Articles + poll definitions |
 | 9112 | Trust attestation | `iyou_safe` | Web-of-Trust graph sync |
 
-## Appendix C: Ecosystem App Links (11-App Absolute Roster)
+## Appendix C: Ecosystem App Links (15-App Absolute Roster)
 
 | Label | URL |
 |-------|-----|
@@ -413,3 +419,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | talk | https://talk.iyou.me |
 | clar | https://clar.iyou.me |
 | play | https://play.iyou.me |
+| blog | https://blog.iyou.me |
+| draw | https://draw.iyou.me |
+| life | https://life.iyou.me |
+| help | https://help.iyou.me |

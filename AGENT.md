@@ -13,9 +13,9 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ## Ecosystem Architecture
 
-### 14-App Ecosystem Roster (protocol order)
+### 15-App Ecosystem Roster (protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / help
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / life / help
 ```
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
@@ -52,7 +52,7 @@ python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_
 ```
 
 ### Template locations vary by repo structure
-- **Flat:** `templates/includes/` — play, wun, hive, name, safe, talk, draw
+- **Flat:** `templates/includes/` — play, wun, hive, name, safe, talk, draw, life
 - **Django project:** `apps/core/templates/includes/` — poly, ride
 - **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website, blog
 - **Tauri/Rust:** No templates — iyou_home, iyou_mobile (desktop/mobile enclaves)
@@ -82,6 +82,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_clar | emerald | clar | Directory Ledger |
 | iyou_play | amber | play | Athletics Master (reference implementation) |
 | iyou_blog | sky | blog | Sovereign Publishing on Nostr |
+| iyou_life | sky | life | Life Stories & Legacy. Client ID: `iyou-life-satellite-client`. Auth: PKCE Secretless. |
 
 ### Available colors for new apps
 `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet`
@@ -108,7 +109,7 @@ Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Laye
 
 ### `_ecosystem_bar.html`
 - Fixed top bar that slides down on hover (shows 4px hint by default)
-- Lists all 14 ecosystem apps with `/` separators
+- Lists all 15 ecosystem apps with `/` separators
 - Current app is bolded: `text-white font-bold tracking-normal`
 - All other links: `hover:text-white transition-colors duration-150`
 - Label text uses the app's accent color

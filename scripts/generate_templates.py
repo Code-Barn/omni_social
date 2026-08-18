@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-14-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / help
+15-App Ecosystem Roster (protocol order):
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / life / help
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -32,6 +32,7 @@ ECOSYSTEM_LINKS = [
     ("play", "https://play.iyou.me"),
     ("blog", "https://blog.iyou.me"),
     ("draw", "https://draw.iyou.me"),
+    ("life", "https://life.iyou.me"),
     ("help", "https://help.iyou.me"),
 ]
 
@@ -120,7 +121,7 @@ COLOR_HEX_MAP = {
     "pink": "#db2777",
     "orange": "#ea580c",
     "lime": "#65a30d",
-    "sky": "#0284c7",
+    "sky": "#0ea5e9",
     "violet": "#7c3aed",
     "fuchsia": "#c026d3",
     "red": "#dc2626",
@@ -176,7 +177,7 @@ def generate(slug: str, color: str, output_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, draw, help")
+    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, draw, life, help")
     parser.add_argument("color", help=f"Tailwind color name. Options: {', '.join(VALID_COLORS)}")
     parser.add_argument(
         "--output-dir",

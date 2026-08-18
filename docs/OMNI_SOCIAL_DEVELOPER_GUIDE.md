@@ -1,13 +1,13 @@
 # DEVELOPER_GUIDE.md — iyou_ Ecosystem
 
-**Last updated:** 2026-07-19
-**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 14 satellites operational. Phase 2/3/4 roadmap defined.
+**Last updated:** 2026-08-17
+**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 15 satellites operational. Phase 2/3/4 roadmap defined.
 
 ---
 
 ## 1. Repository Map
 
-### Ecosystem Bar Apps (14 — protocol order)
+### Ecosystem Bar Apps (15 — protocol order)
 | # | Repo | Path | Stack | Slug | Color | Role |
 |:--|:---|:---|:---|:---|:---|:---|
 | 1 | iyou_idp | `~/CODE_BASE/iyou_idp/` | Django | idp | — | Identity Provider. System root. OIDC provider. |
@@ -23,6 +23,7 @@
 | 11 | iyou_play | `~/CODE_BASE/iyou_play/` | Django | play | amber | Athletics Master. Sports/fitness. Reference implementation. |
 | 12 | iyou_blog | `~/CODE_BASE/iyou_blog/` | Django | blog | sky | Sovereign Publishing on Nostr. |
 | 13 | iyou_draw | `~/CODE_BASE/iyou_draw/` | Django | draw | fuchsia | Visual Creation Studio |
+| 14 | iyou_life | `~/CODE_BASE/iyou_life/` | Django | life | sky | Life Stories & Legacy |
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -52,7 +53,7 @@ Layer 0  —  Ecosystem standardization (templates, colors, roster)
 
 **Layer 0** is the foundation. Every app gets standard header templates generated from `omni_social/generate_templates.py`. This is complete.
 
-**Layer 1** is PKCE authentication. All 13 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
+**Layer 1** is PKCE authentication. All 14 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
 
 **Layer 2** is app-specific. Each repo has its own feature work tracked in its `TODO.md`.
 
@@ -95,6 +96,7 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 | dc_tech_website | `~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/` |
 | iyou_blog | `~/CODE_BASE/iyou_blog/apps/core/templates/core/includes/` |
 | iyou_draw | `~/CODE_BASE/iyou_draw/templates/includes/` |
+| iyou_life | `~/CODE_BASE/iyou_life/templates/includes/` |
 
 ### After generating
 In each satellite, include the templates:
@@ -131,6 +133,7 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 | iyou_clar | emerald | Directory Ledger |
 | iyou_play | amber | Athletics Master (reference) |
 | iyou_blog | sky | Sovereign Publishing on Nostr |
+| iyou_life | sky | Life Stories & Legacy |
 
 ### Adding a new app
 1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet`
@@ -273,7 +276,7 @@ Propagates canonical specs to `docs/ecosystem_shared/` in all 16 target repos.
 ## 11. Getting Started
 
 ### New developer checklist
-1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_blog iyou_home did_rust iyou_mobile iyou_name_rust k3s_vm; do git clone <url> ~/CODE_BASE/$repo; done`
+1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_blog iyou_draw iyou_life iyou_home did_rust iyou_mobile iyou_name_rust k3s_vm; do git clone <url> ~/CODE_BASE/$repo; done`
 2. Read this guide
 3. Read `omni_social/AGENT.md`
 4. Read `omni_social/docs/satellite-coordination.md`
@@ -316,16 +319,17 @@ https://clar.iyou.me     — clar
 https://play.iyou.me     — play
 https://blog.iyou.me     — blog
 https://draw.iyou.me     — draw
+https://life.iyou.me     — life
 ```
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / help
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / life / help
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 14 app links
+_ecosystem_bar.html        — top slide-down bar with all 15 app links
 _standard_header.html      — main header with auth state and branding
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```
