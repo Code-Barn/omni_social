@@ -1,13 +1,13 @@
 # DEVELOPER_GUIDE.md — iyou_ Ecosystem
 
-**Last updated:** 2026-08-17
-**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 15 satellites operational. Phase 2/3/4 roadmap defined.
+**Last updated:** 2026-08-19
+**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 19 satellites operational. Phase 2/3/4 roadmap defined.
 
 ---
 
 ## 1. Repository Map
 
-### Ecosystem Bar Apps (15 — protocol order)
+### Ecosystem Bar Apps (19 — protocol order)
 | # | Repo | Path | Stack | Slug | Color | Role |
 |:--|:---|:---|:---|:---|:---|:---|
 | 1 | iyou_idp | `~/CODE_BASE/iyou_idp/` | Django | idp | — | Identity Provider. System root. OIDC provider. |
@@ -17,13 +17,18 @@
 | 5 | iyou_hive | `~/CODE_BASE/iyou_hive/` | Django | hive | orange | Legal Vault. Document management. |
 | 6 | iyou_ride | `~/CODE_BASE/iyou_ride/` | Django | ride | lime | Transit Auction. Ride-sharing marketplace. |
 | 7 | dc_tech_website | `~/CODE_BASE/dc_tech_website/` | Django | dctech | indigo | Corporate Hardening. Public-facing corporate site. |
-| 8 | iyou_safe | `~/CODE_BASE/iyou_safe/` | Django | crisis | rose | Crisis Triage. Emergency support. |
+| 8 | iyou_safe | `~/CODE_BASE/iyou_safe/` | Django | safe | rose | Crisis Triage. Emergency support. |
 | 9 | iyou_talk | `~/CODE_BASE/iyou_talk/` | Django | talk | cyan | Mental Support. Peer counseling. |
 | 10 | iyou_clar | `~/CODE_BASE/iyou_clar/` | Django | clar | emerald | Directory Ledger. Business/community directory. |
 | 11 | iyou_play | `~/CODE_BASE/iyou_play/` | Django | play | amber | Athletics Master. Sports/fitness. Reference implementation. |
 | 12 | iyou_blog | `~/CODE_BASE/iyou_blog/` | Django | blog | sky | Sovereign Publishing on Nostr. |
-| 13 | iyou_draw | `~/CODE_BASE/iyou_draw/` | Django | draw | fuchsia | Visual Creation Studio |
-| 14 | iyou_life | `~/CODE_BASE/iyou_life/` | Django | life | sky | Life Stories & Legacy |
+| 13 | iyou_help | `~/CODE_BASE/iyou_help/` | Django | help | red | Help & Support. |
+| 14 | iyou_draw | `~/CODE_BASE/iyou_draw/` | Django | draw | fuchsia | Visual Creation Studio. |
+| 15 | iyou_life | `~/CODE_BASE/iyou_life/` | Django | life | sky | Life Stories & Legacy. |
+| 16 | iyou_walk | `~/CODE_BASE/iyou_walk/` | Django | walk | green | Pedestrian Mesh & Dog Walking Coordination. |
+| 17 | iyou_stay | `~/CODE_BASE/iyou_stay/` | Django | stay | yellow | Hospitality & Accommodation. |
+| 18 | iyou_dev | `~/CODE_BASE/iyou_dev/` | Django | dev | zinc | Developer Portal & API Docs. |
+| 19 | iyou_spot | `~/CODE_BASE/iyou_spot/` | Django | spot | pink | Local Discovery & Recommendations. |
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -53,7 +58,7 @@ Layer 0  —  Ecosystem standardization (templates, colors, roster)
 
 **Layer 0** is the foundation. Every app gets standard header templates generated from `omni_social/generate_templates.py`. This is complete.
 
-**Layer 1** is PKCE authentication. All 14 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
+**Layer 1** is PKCE authentication. All 18 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
 
 **Layer 2** is app-specific. Each repo has its own feature work tracked in its `TODO.md`.
 
@@ -90,13 +95,18 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 | iyou_name | `~/CODE_BASE/iyou_name/templates/includes/` |
 | iyou_safe | `~/CODE_BASE/iyou_safe/templates/includes/` |
 | iyou_talk | `~/CODE_BASE/iyou_talk/templates/includes/` |
+| iyou_help | `~/CODE_BASE/iyou_help/templates/includes/` |
+| iyou_draw | `~/CODE_BASE/iyou_draw/templates/includes/` |
+| iyou_life | `~/CODE_BASE/iyou_life/templates/includes/` |
+| iyou_walk | `~/CODE_BASE/iyou_walk/templates/includes/` |
+| iyou_stay | `~/CODE_BASE/iyou_stay/templates/includes/` |
+| iyou_dev | `~/CODE_BASE/iyou_dev/templates/includes/` |
+| iyou_spot | `~/CODE_BASE/iyou_spot/templates/includes/` |
 | iyou_poly | `~/CODE_BASE/iyou_poly/apps/core/templates/includes/` |
 | iyou_ride | `~/CODE_BASE/iyou_ride/apps/core/templates/includes/` |
 | iyou_clar | `~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/` |
 | dc_tech_website | `~/CODE_BASE/dc_tech_website/apps/core/templates/core/includes/` |
 | iyou_blog | `~/CODE_BASE/iyou_blog/apps/core/templates/core/includes/` |
-| iyou_draw | `~/CODE_BASE/iyou_draw/templates/includes/` |
-| iyou_life | `~/CODE_BASE/iyou_life/templates/includes/` |
 
 ### After generating
 In each satellite, include the templates:
@@ -110,6 +120,40 @@ Or in deep-layout repos:
 {% include "core/includes/_ecosystem_bar.html" %}
 {% include "core/includes/_standard_header.html" %}
 ```
+
+### Layer 1 Universal Standard Header
+
+The canonical `_standard_header.html` provides:
+
+- **Sticky positioning** with `backdrop-blur-sm` translucent bar (`bg-white/90` light / `dark:bg-[#0B0F19]/90` dark)
+- **Max-width container** (`max-w-7xl`) with responsive padding
+- **Dual auth check**: `{% if user.is_authenticated or request.user.is_authenticated %}` for framework compatibility
+- **Username display**: `truncatechars:24` with `default` filter fallback
+- **Sovereign Key indicators**: green pulsing dot (authenticated), amber static dot (unauthenticated)
+- **OIDC URLs**: `{% url 'oidc_logout' %}` and `{% url 'oidc_authentication_init' %}`
+
+#### Theme Toggle & Zero-Flash Engine
+
+The header includes a `#theme-toggle` button (sun/moon SVG icons) for light/dark switching.
+
+**Persistence mechanism:**
+- Theme preference stored in `localStorage` under key `{slug}_theme` (e.g., `life_theme`, `draw_theme`)
+- On page load, an anti-flash `<script>` in `<head>` reads the stored value and sets `document.documentElement.classList` before first paint
+- The `#theme-toggle` button toggles the class and persists the new value
+
+**Anti-flash `<head>` script standard:**
+```html
+<script>
+(function() {
+  var t = localStorage.getItem('{slug}_theme');
+  if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  }
+})();
+</script>
+```
+
+This script must appear in `<head>` before any visible content to prevent a white flash on dark-mode users.
 
 ---
 
@@ -133,10 +177,16 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 | iyou_clar | emerald | Directory Ledger |
 | iyou_play | amber | Athletics Master (reference) |
 | iyou_blog | sky | Sovereign Publishing on Nostr |
+| iyou_help | red | Help & Support |
+| iyou_draw | fuchsia | Visual Creation Studio |
 | iyou_life | sky | Life Stories & Legacy |
+| iyou_walk | green | Pedestrian Mesh & Dog Walking Coordination |
+| iyou_stay | yellow | Hospitality & Accommodation |
+| iyou_dev | zinc | Developer Portal & API Docs |
+| iyou_spot | pink | Local Discovery & Recommendations |
 
 ### Adding a new app
-1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet`
+1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
 2. Run the automated onboarding script:
    ```bash
    cd ~/CODE_BASE/omni_social
@@ -269,7 +319,7 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 cd ~/CODE_BASE/omni_social
 python scripts/sync_ecosystem_specs.py
 ```
-Propagates canonical specs to `docs/ecosystem_shared/` in all 16 target repos.
+Propagates canonical specs to `docs/ecosystem_shared/` in all 17 target repos.
 
 ---
 
@@ -318,19 +368,24 @@ https://talk.iyou.me     — talk
 https://clar.iyou.me     — clar
 https://play.iyou.me     — play
 https://blog.iyou.me     — blog
+https://help.iyou.me     — help
 https://draw.iyou.me     — draw
 https://life.iyou.me     — life
+https://walk.iyou.me     — walk
+https://stay.iyou.me     — stay
+https://dev.iyou.me      — dev
+https://spot.iyou.me     — spot
 ```
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / life / help
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 15 app links
-_standard_header.html      — main header with auth state and branding
+_ecosystem_bar.html        — top slide-down bar with all 19 app links
+_standard_header.html      — main header with auth state, branding, and theme toggle
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```
 

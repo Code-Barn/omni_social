@@ -13,9 +13,9 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ## Ecosystem Architecture
 
-### 15-App Ecosystem Roster (protocol order)
+### 19-App Ecosystem Roster (protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / life / help
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot
 ```
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
@@ -71,21 +71,26 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 |:---|:---|:---|:---|
 | iyou_idp | — | idp | System root. No accent color. |
 | iyou_wun | violet | wun | Social Hub |
-| iyou_draw | fuchsia | draw | Visual Creation Studio. Client ID: `iyou-draw-satellite-client`. Auth: PKCE Secretless. |
 | iyou_poly | purple | poly | Ecosystem Core |
 | iyou_name | teal | name | Genealogy Registry |
 | iyou_hive | orange | hive | Legal Vault |
 | iyou_ride | lime | ride | Transit Auction |
 | dc_tech_website | indigo | dctech | Corporate Hardening |
-| iyou_safe | rose | crisis | Crisis Triage |
+| iyou_safe | rose | safe | Crisis Triage |
 | iyou_talk | cyan | talk | Mental Support |
 | iyou_clar | emerald | clar | Directory Ledger |
 | iyou_play | amber | play | Athletics Master (reference implementation) |
 | iyou_blog | sky | blog | Sovereign Publishing on Nostr |
-| iyou_life | sky | life | Life Stories & Legacy. Client ID: `iyou-life-satellite-client`. Auth: PKCE Secretless. |
+| iyou_help | red | help | Help & Support |
+| iyou_draw | fuchsia | draw | Visual Creation Studio |
+| iyou_life | sky | life | Life Stories & Legacy |
+| iyou_walk | green | walk | Pedestrian Mesh & Dog Walking Coordination |
+| iyou_stay | yellow | stay | Hospitality & Accommodation |
+| iyou_dev | zinc | dev | Developer Portal & API Docs |
+| iyou_spot | pink | spot | Local Discovery & Recommendations |
 
 ### Available colors for new apps
-`amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet`
+`amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
 
 ### Color rules
 - No two apps share the same color
@@ -109,18 +114,21 @@ Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Laye
 
 ### `_ecosystem_bar.html`
 - Fixed top bar that slides down on hover (shows 4px hint by default)
-- Lists all 15 ecosystem apps with `/` separators
+- Lists all 19 ecosystem apps with `/` separators
 - Current app is bolded: `text-white font-bold tracking-normal`
 - All other links: `hover:text-white transition-colors duration-150`
 - Label text uses the app's accent color
 - Wrapped in `<div id="sovereign-ecosystem-topbar">`
 
 ### `_standard_header.html`
-- White/dark header with `iyou_` branding + app name
-- Authenticated state: green pulse dot + username + Sign Out
+- Sticky header with `backdrop-blur-sm` translucent bar
+- `iyou_` branding with accent-colored suffix + app name
+- Authenticated state: green pulse dot + username (truncatechars:24) + Sign Out
 - Unauthenticated state: amber dot + "Sovereign Key Required" + Sign In button
 - Sign In button uses the app's accent color
-- Dark mode support via `dark:` Tailwind variants
+- Theme toggle button (`#theme-toggle`) with sun/moon SVG icons
+- Dual auth check: `user.is_authenticated or request.user.is_authenticated`
+- Dark mode via `dark:` Tailwind variants + `{slug}_theme` localStorage persistence
 
 ---
 

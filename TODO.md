@@ -1,6 +1,6 @@
 # Master TODO — omni_social Ecosystem Hub
 
-**Last synced:** 2026-08-14
+**Last synced:** 2026-08-19
 
 ---
 
@@ -92,6 +92,8 @@
 - [x] Ecosystem bar full deployment — 11-app switcher bar verified across all 10 rendering nodes — **Done 2026-07-13**
 - [x] Canonical auth standardization spec (`docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md`) — 4 Uncompromising Rules codified — **Done 2026-07-13**
 - [x] Centralized Push-Propagation Implementation — sourced a python matrix builder to force-sync `docs/ecosystem_shared/` horizontally across all 15 target repositories — **Done 2026-07-16**
+- [x] **Layer 1 Universal Standard Header** — new sticky translucent header with theme toggle, dual auth check, Sovereign Key indicators, and Zero-Flash Theme Engine — **Done 2026-08-19**
+- [x] **19-App Ecosystem Roster** — expanded from 16 to 19 apps (added stay, dev, spot); generator, registry, and all hub docs updated — **Done 2026-08-19**
 
 ---
 
@@ -144,7 +146,14 @@
 | iyou_talk | cyan | ✅ | ✅ | ⏳ Pending alignment | — |
 | iyou_clar | emerald | ✅ | ✅ | ⏳ Pending alignment | — |
 | iyou_play | amber | ✅ | ✅ | — | Reference implementation (no auth overlay) |
+| iyou_blog | sky | ✅ | ✅ | 🟡 Onboarding | CDN tailwind, secret present, needs PKCE |
+| iyou_help | red | ✅ | ✅ | ✅ Operational | — |
 | iyou_draw | fuchsia | ✅ | ✅ | ⏳ PKCE integration pending | Onboarding (Layer 0/1 verified). Client ID: `iyou-draw-satellite-client`. Dev port: 8011. |
+| iyou_life | sky | ✅ | ✅ | 🟢 Operational | PKCE Secretless. Client ID: `iyou-life-satellite-client`. Dev port: 8013. |
+| iyou_walk | green | 🟡 | 🟡 | 🟡 Onboarding | Pedestrian Mesh. Dev port: 8015. |
+| iyou_stay | yellow | 🟡 | 🟡 | 🟡 Onboarding | Hospitality & Accommodation. |
+| iyou_dev | zinc | 🟡 | 🟡 | 🟡 Onboarding | Developer Portal & API Docs. |
+| iyou_spot | pink | 🟡 | 🟡 | 🟡 Onboarding | Local Discovery & Recommendations. |
 | iyou_home | — | — | ✅ | — | SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
 | **Supporting** | | | | | |
 | did_rust | — | — | — | — | SEC-003: Submodule alignment enforcement |

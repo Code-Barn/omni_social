@@ -262,8 +262,13 @@ Every new app follows the same deployment pipeline:
 | clar.iyou.me | iyou_clar | iyou-clar | Django |
 | play.iyou.me | iyou_play | iyou-play | Django |
 | blog.iyou.me | iyou_blog | iyou-blog | Django |
+| help.iyou.me | iyou_help | iyou-help | Django |
 | draw.iyou.me | iyou_draw | iyou-draw | Django |
 | life.iyou.me | iyou_life | iyou-life | Django |
+| walk.iyou.me | iyou_walk | iyou-walk | Django |
+| stay.iyou.me | iyou_stay | iyou-stay | Django |
+| dev.iyou.me | iyou_dev | iyou-dev | Django |
+| spot.iyou.me | iyou_spot | iyou-spot | Django |
 | home.iyou.me | iyou_home | — | Tauri/Rust (local) |
 | relay.iyou.me | Nostr Relay | nostr-relay | Rust |
 | chat.iyou.me | Prosody XMPP | prosody | Prosody |
@@ -312,10 +317,15 @@ Each app gets a unique Tailwind color used in:
 | dc_tech_website | indigo | Corporate Hardening |
 | iyou_idp | — | Identity Provider (no accent — system root) |
 | iyou_blog | sky | Sovereign Publishing on Nostr |
+| iyou_help | red | Help & Support |
 | iyou_draw | fuchsia | Visual Creation Studio |
 | iyou_life | sky | Life Stories & Legacy |
+| iyou_walk | green | Pedestrian Mesh & Dog Walking Coordination |
+| iyou_stay | yellow | Hospitality & Accommodation |
+| iyou_dev | zinc | Developer Portal & API Docs |
+| iyou_spot | pink | Local Discovery & Recommendations |
 
-**Available colors:** `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia`
+**Available colors:** `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia` `red` `green` `yellow` `zinc`
 
 **Static generation required:** Django template variables like `{{ accent_color }}` do NOT work because Tailwind needs static class strings at build time. Each app gets its own copy with the color hardcoded, generated via `generate_templates.py`.
 
@@ -404,7 +414,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | 30023 | Long-form / Poll | `iyou_wun` + Poly | Articles + poll definitions |
 | 9112 | Trust attestation | `iyou_safe` | Web-of-Trust graph sync |
 
-## Appendix C: Ecosystem App Links (15-App Absolute Roster)
+## Appendix C: Ecosystem App Links (19-App Absolute Roster)
 
 | Label | URL |
 |-------|-----|
@@ -420,6 +430,10 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | clar | https://clar.iyou.me |
 | play | https://play.iyou.me |
 | blog | https://blog.iyou.me |
+| help | https://help.iyou.me |
 | draw | https://draw.iyou.me |
 | life | https://life.iyou.me |
-| help | https://help.iyou.me |
+| walk | https://walk.iyou.me |
+| stay | https://stay.iyou.me |
+| dev | https://dev.iyou.me |
+| spot | https://spot.iyou.me |

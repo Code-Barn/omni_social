@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-15-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / draw / life / help
+19-App Ecosystem Roster (protocol order):
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -31,9 +31,13 @@ ECOSYSTEM_LINKS = [
     ("clar", "https://clar.iyou.me"),
     ("play", "https://play.iyou.me"),
     ("blog", "https://blog.iyou.me"),
+    ("help", "https://help.iyou.me"),
     ("draw", "https://draw.iyou.me"),
     ("life", "https://life.iyou.me"),
-    ("help", "https://help.iyou.me"),
+    ("walk", "https://walk.iyou.me"),
+    ("stay", "https://stay.iyou.me"),
+    ("dev", "https://dev.iyou.me"),
+    ("spot", "https://spot.iyou.me"),
 ]
 
 ECOSYSTEM_BAR_TEMPLATE = '''\
@@ -77,27 +81,46 @@ if (typeof tailwind !== 'undefined') {
 '''
 
 STANDARD_HEADER = '''\
-<header class="w-full border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-6 py-3 flex items-center justify-between font-mono text-sm shadow-sm">
-    <div class="flex items-center space-x-2">
-        <span class="font-bold tracking-tight text-__COLOR__-600 dark:text-__COLOR__-400">iyou_</span>
-        <span class="text-slate-500 font-semibold">__APP_PREFIX__</span>
+{% load static %}
+<header class="sticky top-0 z-50 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+    
+    <a href="/" class="flex items-center gap-2 group transition-transform active:scale-95">
+      <span class="text-xl font-bold tracking-tight">
+        <span class="text-slate-400 dark:text-gray-400 group-hover:text-slate-600 dark:group-hover:text-gray-200 transition-colors">iyou</span><span class="text-__COLOR__-400">___APP_PREFIX__</span>
+      </span>
+    </a>
+
+    <div class="flex items-center gap-4">
+      {% if user.is_authenticated or request.user.is_authenticated %}
+        <span class="flex items-center gap-1.5 text-xs font-mono text-slate-600 dark:text-gray-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block" title="Sovereign Key Active"></span>
+          <span class="max-w-[140px] sm:max-w-[220px] truncate" title="{{ user.username|default:request.user.username }}">
+            {{ user.username|default:request.user.username|truncatechars:24 }}
+          </span>
+        </span>
+        <a href="{% url 'oidc_logout' %}" class="text-sm text-slate-400 hover:text-__COLOR__-400 dark:text-gray-400 dark:hover:text-__COLOR__-400 transition">Sign Out</a>
+      {% else %}
+        <span class="flex items-center gap-1.5 text-xs text-slate-400 dark:text-gray-500">
+          <span class="w-2 h-2 rounded-full bg-amber-500 inline-block" title="Sovereign Key Required"></span>
+          <span class="hidden sm:inline italic">Sovereign Key Required</span>
+        </span>
+        <a href="{% url 'oidc_authentication_init' %}" class="text-sm text-__COLOR__-400 hover:text-__COLOR__-300 font-medium transition">Sign In</a>
+      {% endif %}
+
+      <button id="theme-toggle" type="button" class="text-slate-400 hover:text-__COLOR__-400 dark:text-gray-400 dark:hover:text-__COLOR__-400 transition focus:outline-none" aria-label="Toggle theme">
+        <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+      </button>
     </div>
 
-    <div class="flex items-center space-x-4 text-xs">
-        {% if request.user.is_authenticated %}
-            <div class="flex items-center space-x-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded border border-slate-200 dark:border-slate-700">
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="text-slate-600 dark:text-slate-300 max-w-[240px] truncate" title="{{ request.user.username }}">{{ request.user.username }}</span>
-            </div>
-            <a href="{% url 'oidc_logout' %}" class="text-slate-400 hover:text-rose-500 transition-colors duration-150">Sign Out</a>
-        {% else %}
-            <div class="flex items-center space-x-2">
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span class="text-slate-400 italic">Sovereign Key Required</span>
-            </div>
-            <a href="{% url 'oidc_authentication_init' %}" class="bg-__COLOR__-600 hover:bg-__COLOR__-500 text-white font-bold px-3 py-1 rounded transition-colors duration-150 shadow-sm">Sign In</a>
-        {% endif %}
-    </div>
+  </div>
 </header>
 '''
 
@@ -105,28 +128,29 @@ STANDARD_HEADER = '''\
 VALID_COLORS = [
     "amber", "purple", "emerald", "rose", "cyan", "teal",
     "indigo", "blue", "pink", "orange", "lime", "sky",
-    "violet", "fuchsia", "red", "green", "yellow",
+    "violet", "fuchsia", "red", "green", "yellow", "zinc",
 ]
 
 # Tailwind color to hex mapping for CSS variables
 COLOR_HEX_MAP = {
-    "amber": "#d97706",
-    "purple": "#9333ea",
-    "emerald": "#059669",
-    "rose": "#e11d48",
-    "cyan": "#06b6d4",
-    "teal": "#0d9488",
-    "indigo": "#6366f1",
+    "amber": "#F59E0B",
+    "purple": "#A855F7",
+    "emerald": "#10B981",
+    "rose": "#F43F5E",
+    "cyan": "#06B6D4",
+    "teal": "#14B8A6",
+    "indigo": "#6366F1",
     "blue": "#2563eb",
-    "pink": "#db2777",
-    "orange": "#ea580c",
-    "lime": "#65a30d",
-    "sky": "#0ea5e9",
-    "violet": "#7c3aed",
-    "fuchsia": "#c026d3",
-    "red": "#dc2626",
-    "green": "#16a34a",
-    "yellow": "#ca8a04",
+    "pink": "#EC4899",
+    "orange": "#F97316",
+    "lime": "#84CC16",
+    "sky": "#0EA5E9",
+    "violet": "#8B5CF6",
+    "fuchsia": "#D946EF",
+    "red": "#EF4444",
+    "green": "#22C55E",
+    "yellow": "#EAB308",
+    "zinc": "#71717A",
 }
 
 
@@ -177,7 +201,7 @@ def generate(slug: str, color: str, output_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, draw, life, help")
+    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot")
     parser.add_argument("color", help=f"Tailwind color name. Options: {', '.join(VALID_COLORS)}")
     parser.add_argument(
         "--output-dir",
