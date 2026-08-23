@@ -1,6 +1,6 @@
 # Master TODO — omni_social Ecosystem Hub
 
-**Last synced:** 2026-08-19
+**Last synced:** 2026-08-22
 
 ---
 
@@ -91,9 +91,10 @@
 - [x] Ingress Lifecycle Hardening — login reload loops and HTTP 500 crashes resolved across 6 satellites — **Done 2026-07-13**
 - [x] Ecosystem bar full deployment — 11-app switcher bar verified across all 10 rendering nodes — **Done 2026-07-13**
 - [x] Canonical auth standardization spec (`docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md`) — 4 Uncompromising Rules codified — **Done 2026-07-13**
-- [x] Centralized Push-Propagation Implementation — sourced a python matrix builder to force-sync `docs/ecosystem_shared/` horizontally across all 15 target repositories — **Done 2026-07-16**
+- [x] Centralized Push-Propagation Implementation — sourced a python matrix builder to force-sync `docs/ecosystem_shared/` horizontally across all 21 target repositories — **Done 2026-07-16**
 - [x] **Layer 1 Universal Standard Header** — new sticky translucent header with theme toggle, dual auth check, Sovereign Key indicators, and Zero-Flash Theme Engine — **Done 2026-08-19**
 - [x] **19-App Ecosystem Roster** — expanded from 16 to 19 apps (added stay, dev, spot); generator, registry, and all hub docs updated — **Done 2026-08-19**
+- [x] **Project Zero Hub Canonicalization** — canonical `docs/PROJECT_ZERO_SPEC.md` (tiered derivation, trust tiers, port 9001 wire contract); V2 protocol doc dual-bootstrap + POLY wire cutover; topology doc Trust Lens pattern; spec added to sync matrix with `--dry-run` support — **Done 2026-08-22**
 
 ---
 

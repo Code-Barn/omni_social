@@ -238,8 +238,18 @@ Tauri 2 desktop app. The local sovereign counterpart to the web ecosystem.
 
 ### Role
 - OIDC consumer (authenticates via iyou_idp)
-- DID orchestrator (manages local keys)
+- DID orchestrator (Project Zero vault: L0 Anchor / L1 Public Persona / L2+ Burners)
+- Contact Enclave (local trust tiers + selective disclosure cards)
 - WebSocket server on `wss://home.iyou.me:9001`
+
+### Bridge pre-gate entries (port 9001)
+| Message | Gate | Returns |
+|:---|:---|:---|
+| `ping` | Pre-gate | `{"type":"pong"}` |
+| `get_profile` | Pre-gate | `profile_sync` — Level 1 Public Persona only, never the Anchor |
+| `RESOLVE_PEER_ALIASES` | Pre-gate | `peer_aliases_resolved` — exact-match `{nickname, trust_level, badge}` projection, ≤256 keys |
+
+Full wire contract: `PROJECT_ZERO_SPEC.md`.
 
 ### Key files
 - `src-tauri/` — Rust backend

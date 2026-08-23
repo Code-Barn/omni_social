@@ -16,6 +16,8 @@ Raw decentralized identity strings — specifically `did:key:z6Mk...` — contai
 
 All applications must map the user's raw, unadorned `nostr_pubkey_hex` character string as the XMPP JID localpart. The DID is **never** used directly as an XMPP identifier.
 
+By default the **Level 1 Public Persona** key is used (`derivation_index = 1` per `PROJECT_ZERO_SPEC.md` §3). Level 0 Anchor keys MUST NOT be mapped to JIDs (air-gap invariant); Level 2+ burner keys MAY be used for contextual rooms only.
+
 **Identity resolution chain:**
 
 ```

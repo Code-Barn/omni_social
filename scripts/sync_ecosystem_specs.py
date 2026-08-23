@@ -7,9 +7,11 @@ Mirrors designated master files into each target repo's docs/ecosystem_shared/
 directory, overwriting old copies to eliminate manual drift.
 
 Usage:
-    python scripts/sync_ecosystem_specs.py
+    python scripts/sync_ecosystem_specs.py            # live sync
+    python scripts/sync_ecosystem_specs.py --dry-run  # preview operations only
 """
 
+import argparse
 import shutil
 import sys
 from pathlib import Path
@@ -21,6 +23,7 @@ from pathlib import Path
 SPEC_FILES = [
     ("docs/AUTH_FLOW_SPECIFICATION.md", "AUTH_FLOW_SPECIFICATION.md"),
     ("docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md", "OMNI_SOCIAL_AUTH_STANDARDIZATION.md"),
+    ("docs/PROJECT_ZERO_SPEC.md", "PROJECT_ZERO_SPEC.md"),
     ("docs/satellite-coordination.md", "satellite-coordination.md"),
     ("docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md", "LONG_TERM_AUTH_TOPOLOGY.md"),
     ("templates/utils/auth_pkce.py", "auth_pkce.py"),
@@ -81,7 +84,7 @@ def _c(code: str, text: str) -> str:
 
 # ── Core logic ──────────────────────────────────────────────────────────
 
-def sync(root: Path) -> None:
+def sync(root: Path, dry_run: bool = False) -> None:
     repo_root = root.resolve()
 
     # Validate source files exist
@@ -92,7 +95,10 @@ def sync(root: Path) -> None:
         sys.exit(1)
 
     print(_c("bold", "═" * 60))
-    print(_c("bold", "  omni_social — Ecosystem Spec Propagation"))
+    print(
+        _c("bold", "  omni_social — Ecosystem Spec Propagation")
+        + (_c("yellow", "  [DRY RUN]") if dry_run else "")
+    )
     print(_c("bold", "═" * 60))
     print()
 
@@ -117,32 +123,45 @@ def sync(root: Path) -> None:
         for part in parts:
             blocker = blocker / part
             if blocker.exists() and not blocker.is_dir():
-                blocker.unlink()
-                print(
-                    _c("yellow",
-                       f"  ⚠ {repo_name:24s} — removed stale file at "
-                       f"{'/'.join(blocker.relative_to(repo).parts)}")
-                )
+                if dry_run:
+                    print(
+                        _c("yellow",
+                           f"  ⚠ {repo_name:24s} — would remove stale file at "
+                           f"{'/'.join(blocker.relative_to(repo).parts)}")
+                    )
+                else:
+                    blocker.unlink()
+                    print(
+                        _c("yellow",
+                           f"  ⚠ {repo_name:24s} — removed stale file at "
+                           f"{'/'.join(blocker.relative_to(repo).parts)}")
+                    )
 
-        dest.mkdir(parents=True, exist_ok=True)
+        if not dry_run:
+            dest.mkdir(parents=True, exist_ok=True)
 
         repo_copied = 0
         for src_rel, dest_name in SPEC_FILES:
             src = repo_root / src_rel
             dst = dest / dest_name
-            shutil.copy2(src, dst)
+            if dry_run:
+                print(_c("cyan", f"    → {dst}"))
+            else:
+                shutil.copy2(src, dst)
             repo_copied += 1
             copied += 1
 
-        print(
-            _c("green", f"  ✓ {repo_name:24s}")
-            + _c("cyan", f" {repo_copied} files → {DEST_DIR}/")
-        )
+        suffix = f"{repo_copied} files → {DEST_DIR}/"
+        if dry_run:
+            print(_c("green", f"  ✓ {repo_name:24s}") + _c("cyan", f" {suffix} (dry run)"))
+        else:
+            print(_c("green", f"  ✓ {repo_name:24s}") + _c("cyan", f" {suffix}"))
 
     print()
     print(_c("bold", "─" * 60))
+    label = "Would copy:" if dry_run else "Copied:"
     print(
-        _c("green", f"  Copied: {copied} files")
+        _c("green", f"  {label} {copied} files")
         + "  |  "
         + (_c("yellow", f"Skipped: {warned} repos") if warned else "Skipped: 0 repos")
     )
@@ -152,4 +171,13 @@ def sync(root: Path) -> None:
 # ── Entry point ─────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    sync(Path(__file__).resolve().parent.parent)
+    parser = argparse.ArgumentParser(
+        description="Propagate canonical specs from omni_social to satellite repos."
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Preview source/destination targets without writing any files.",
+    )
+    args = parser.parse_args()
+    sync(Path(__file__).resolve().parent.parent, dry_run=args.dry_run)

@@ -31,7 +31,7 @@
   secp256k1 keypair = SHA-256("secp256k1-nostr" || root_seed || LE(derivation_index))
   ```
 - Private keys **never** leave the Rust enclave. The frontend receives only `did:key:` strings and `nostr_pubkey_hex` values.
-- Multi-persona support: each profile at `derivation_index N` yields a unique keypair. The Primary Identity is always index 0.
+- Multi-persona support: each profile at `derivation_index N` yields a unique keypair. **Dual bootstrap:** Index 0 is the Level 0 **Anchor** (immutable, air-gapped from bridge signing) and Index 1 is the Level 1 **Public Persona** (default active signer). Contextual burner personas occupy Index 2..n. See `PROJECT_ZERO_SPEC.md` §3.
 
 ### 2.2 Decentralized Identifiers (DID)
 
@@ -64,13 +64,17 @@ The Signature Bridge (`ws://127.0.0.1:9001`) runs via the Rust background enclav
 
 **Supported message types:**
 
-| Type | Action | Description |
-|------|--------|-------------|
-| `sign` | OIDC/VP challenge | Returns a Verifiable Presentation signed with the derived Ed25519 key |
-| `sign_event` | Nostr event signing | Returns `id` and `sig` (secp256k1 BIP-340 Schnorr) |
-| `sign_credential` | W3C VC issuance | Returns a signed Verifiable Credential |
-| `OMNI_SIGN_REQUEST` | Polly V2 poll vote | Headless auto-signing, returns a Nostr Kind 1112 envelope |
-| `POLLY_CREDENTIAL_REQUEST` | Credential sharing | User-gated VP presentation via React popup |
+| Type | Gate | Action | Description |
+|------|------|--------|-------------|
+| `get_profile` → `profile_sync` | Pre-gate | Public metadata | Returns Level 1 Public Persona only (`did`, `nostr_pubkey_hex`, `derivation_index`) — never the Level 0 Anchor |
+| `RESOLVE_PEER_ALIASES` → `peer_aliases_resolved` | Pre-gate | Peer resolution | Exact-match batch lookup (≤256 keys, `MAX_RESOLVE_KEYS`) projecting minimal `{nickname, trust_level, badge}` from the contact enclave |
+| `sign` | User-gated | OIDC/VP challenge | Returns a Verifiable Presentation signed with the derived Ed25519 key |
+| `sign_event` | User-gated | Nostr event signing | Returns `id` and `sig` (secp256k1 BIP-340 Schnorr) |
+| `sign_credential` | User-gated | W3C VC issuance | Returns a signed Verifiable Credential |
+| `OMNI_SIGN_REQUEST` (`POLY_V2`) | Headless | Poly V2 poll vote | Auto-signing, returns a Nostr Kind 1112 envelope |
+| `POLY_CREDENTIAL_REQUEST` → `POLY_CREDENTIAL_PRESENTATION` | User-gated | Credential sharing | User-gated VP presentation via React popup; legacy `POLLY_CREDENTIAL_*` inbound tolerance remains |
+
+Wire contract details (frame schemas, trust tiers, normalization register): see **`PROJECT_ZERO_SPEC.md`**.
 | `ping` | Smoke test | Returns `{"type":"pong"}` |
 
 **Wire protocol:** TLS-terminated via `tokio_rustls` with a Let's Encrypt certificate for `home.iyou.me`. PNA (Private Network Access) pre-flight handled at the TLS layer via content-based routing of the first 4 KiB.
