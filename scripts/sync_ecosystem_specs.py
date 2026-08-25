@@ -26,6 +26,8 @@ SPEC_FILES = [
     ("docs/PROJECT_ZERO_SPEC.md", "PROJECT_ZERO_SPEC.md"),
     ("docs/satellite-coordination.md", "satellite-coordination.md"),
     ("docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md", "LONG_TERM_AUTH_TOPOLOGY.md"),
+    ("docs/strategy/PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md", "PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md"),
+    ("docs/strategy/IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md", "IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md"),
     ("templates/utils/auth_pkce.py", "auth_pkce.py"),
 ]
 

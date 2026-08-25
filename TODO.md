@@ -1,11 +1,14 @@
 # Master TODO — omni_social Ecosystem Hub
 
-**Last synced:** 2026-08-22
+**Last synced:** 2026-08-24
 
 ---
 
 ## Sprint Queue
 
+- [ ] **Phase 1 Integrity Track 1:** Standardize `INVARIANT_ALERT_PUSH` wire schema in `docs/ecosystem_shared/` alongside `PROJECT_ZERO_SPEC.md` and implement client HUD listeners across satellites.
+- [ ] **Phase 1 Integrity Track 2:** Audit all 19 satellite admin interfaces (`admin.py`) to enforce strict `readonly_fields`, `editable=False`, and immutable database constraints on raw DIDs, signatures, and cryptographic payloads.
+- [ ] **Phase 1 Integrity Track 3:** Audit `iyou_home` signature bridge (`src-tauri/src/bridge.rs`) for strict fail-closed gating, Level 0 Air-Gap enforcement, and ±900s crypto-temporal drift validation.
 - [ ] **Phase 2 Track 1:** Deploy the Multi-Stage Maturin Rust compilation workflow inside `iyou_name` to unlock low-latency chart layouts.
 
 ---
@@ -95,6 +98,7 @@
 - [x] **Layer 1 Universal Standard Header** — new sticky translucent header with theme toggle, dual auth check, Sovereign Key indicators, and Zero-Flash Theme Engine — **Done 2026-08-19**
 - [x] **19-App Ecosystem Roster** — expanded from 16 to 19 apps (added stay, dev, spot); generator, registry, and all hub docs updated — **Done 2026-08-19**
 - [x] **Project Zero Hub Canonicalization** — canonical `docs/PROJECT_ZERO_SPEC.md` (tiered derivation, trust tiers, port 9001 wire contract); V2 protocol doc dual-bootstrap + POLY wire cutover; topology doc Trust Lens pattern; spec added to sync matrix with `--dry-run` support — **Done 2026-08-22**
+- [x] **Protocol Integrity & Post-Mortem Governance Specifications** — authored canonical `docs/strategy/PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md` (existential risk mitigation, Purpose Trust / EFF / SFC poison pills, client-side invariant verification engine, Merkle vote root domain separation, temporal drift guards, dead-man decay) and `docs/strategy/IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md` (Phase 1/2/3 tactical rollout, `INVARIANT_ALERT_PUSH` wire contract, read-only DB guards) — **Done 2026-08-24**
 
 ---
 
