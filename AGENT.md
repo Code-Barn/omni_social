@@ -147,6 +147,8 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 - `ONBOARD_APP.md` — step-by-step onboarding reference
 - `docs/satellite-coordination.md` — ticketing index and active coordinations
 - `TODO.md` — master bird's-eye tracker
+- `docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md` — canonical open peer federation & storage protocol spec
+- `docs/DEVELOPER_TRANSLATION_MANUAL.md` — developer translation manual & onboarding guide
 - `docs/strategy/SWOT.md` — information security SWOT analysis
 - `docs/strategy/SECURITY_HARDENING.md` — prioritized security roadmap (SEC-001 through SEC-008)
 - `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` — PKCE Phase 2 audit

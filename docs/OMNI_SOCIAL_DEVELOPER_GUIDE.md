@@ -321,7 +321,8 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 | SWOT | `docs/strategy/SWOT.md` | Security analysis |
 | Hardening roadmap | `docs/strategy/SECURITY_HARDENING.md` | SEC-001 through SEC-008 |
 | PKCE audit | `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` | Phase 2 sign-off |
-| Sprint ledger | `docs/sprints/2026_LAYER0_STANDARDIZATION.md` | Layer 0 completion log |
+| Peer federation spec | `docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md` | Canonical open peer federation & storage protocol spec |
+| Developer translation manual | `docs/DEVELOPER_TRANSLATION_MANUAL.md` | Authoritative developer translation manual & onboarding guide |
 | Protocol spec | `docs/OMNI_SOCIAL_PROTOCOL_V2.md` | Canonical ecosystem spec |
 
 ### Sync mechanism
