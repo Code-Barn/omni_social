@@ -230,6 +230,14 @@ Features: `http-resolver` (default), `wasm` (for browser targets).
 ### Critical rule
 All copies of did_rust MUST be at the same commit. Different versions cause silent `serde_json` serialization drift. SEC-003 is the CI enforcement ticket.
 
+### Core Identity Protocols
+| Document | Path | Purpose |
+|:---|:---|:---|
+| Peer Federation Spec | `docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md` | Canonical open peer federation & storage protocol spec |
+| Dependent Identity & Graduation Spec | `docs/specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md` | Parent-stewarded dependents, age-bracket attestations, sovereign graduation ceremony, and restorative intervention lifecycle |
+
+The **Dependent Identity & Graduation Spec** defines the roadmap for minor-stewarded identifiers across the ecosystem. It introduces the `DependentTokenSlot` OIDC claim namespace (age-bracket VCs signed by a parent DID) and the 3-stage 5-year Trust Ladder that culminates in the Sovereign Graduation Ceremony.
+
 ---
 
 ## 7. iyou_home (Desktop Enclave)
@@ -260,6 +268,41 @@ Full wire contract: `PROJECT_ZERO_SPEC.md`.
 - SEC-002: Remove bundled `production.key` (Let's Encrypt private key embedded in binary)
 - SEC-005: Replace 1-second HTTP polling with WebSocket/SSE push
 - SEC-006: Certificate pinning for WebSocket connection
+
+---
+
+## 7a. Dependent Identity & Graduation — Cross-Satellite Implementation Checklist
+
+The following tasks are the satellite-division roadmap for `OMNI-DEP-GRAD-SPEC-V1` (`docs/specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md`). Each satellite implements its slice of the dependent identity and sovereign graduation lifecycle.
+
+### `iyou_home` — Dependent key derivation & export ceremony
+- [ ] Implement child subkey derivation at deterministic path `m/iyou/dependent/<index>` (Ed25519, LE32 index encoding)
+- [ ] Enforce isolation boundaries: child enclave holds leaf keypair only; parent enclave holds root seed, all derivation paths, and revocation authority
+- [ ] Add RevocationTicket (`kind:9112`) issuance and DelegationToken (NIP-26) management in the parent vault
+- [ ] Implement the Sovereign Graduation Ceremony: zero-loss key export (L1 primary + L2 burners) to a standalone child `iyou_home` instance
+- [ ] Provision new root seed for graduated DIDs; republish DID document with `controller` flipped from parent to self
+- [ ] Emit immutable graduation audit record (timestamp, new DID, export manifest)
+
+### `iyou_idp` — OIDC claims schema
+- [ ] Add `dep.*` claim namespace to the OIDC ID token and UserInfo payloads (the `DependentTokenSlot`): `bracket`, `wot_distance`, `parent_did`, `attestation_vc`, `issued_at`, `expires_at`, `revoked`
+- [ ] Validate parent-DID-signed age-bracket VCs during token exchange; reject expired (`expires_at`) or revoked (`revoked: true`) attestations
+- [ ] Enforce no-cleartext-DoB rule: never emit `birthDate` or equivalent PII in `dep.*` claims
+
+### `iyou_wun` — Circle feed defaults & inbound DM WoT filters
+- [ ] Apply `dep.wot_distance` inbound DM filter: WoT distance ≤ 1 for `U14`, ≤ 2 for `U14-U18`, no restriction for `ADULT`
+- [ ] Apply `dep.bracket` feed defaults to the satellite circle feed (restricted to approved contacts for younger brackets)
+- [ ] Implement Stage 2 peer-circle formation gated on age bracket
+- [ ] Deliver NIP-04 encrypted DMs with an optional parent-visible connection audit log (DID + timestamp only, never content)
+
+### `iyou_safe` & `iyou_talk` — Friction signaling & restorative routing
+- [ ] Implement friction flag taxonomy (`FRIC-001` through `FRIC-005`) surfaced as `kind:9112` events from `iyou_safe`
+- [ ] Map `iyou_safe` friction flags to `iyou_talk` COGS/POGS peer-support routing (never silent algorithmic shadowbanning)
+- [ ] Enforce age-appropriate routing: `U14` → COGS (licensed) only; `U14-U18` → POGS or COGS based on severity
+- [ ] Enforce parent transparency tiers: full reports for `U14`, severity-weighted summaries for `U14-U18`
+- [ ] Archive (never silently delete) intervention records; support post-graduation purge on request
+
+### `iyou_play` — (age-gated companion tasks)
+- [ ] Read `dep.bracket` to assign age-appropriate team formation and competition categories
 
 ---
 
@@ -322,6 +365,7 @@ Rust crate with Python bridge via PyO3. Generates family tree charts.
 | Hardening roadmap | `docs/strategy/SECURITY_HARDENING.md` | SEC-001 through SEC-008 |
 | PKCE audit | `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` | Phase 2 sign-off |
 | Peer federation spec | `docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md` | Canonical open peer federation & storage protocol spec |
+| Dependent identity & graduation spec | `docs/specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md` | Parent-stewarded dependents, age-bracket attestations, sovereign graduation, restorative intervention |
 | Developer translation manual | `docs/DEVELOPER_TRANSLATION_MANUAL.md` | Authoritative developer translation manual & onboarding guide |
 | Protocol spec | `docs/OMNI_SOCIAL_PROTOCOL_V2.md` | Canonical ecosystem spec |
 
