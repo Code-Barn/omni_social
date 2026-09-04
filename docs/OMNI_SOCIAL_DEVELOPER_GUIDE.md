@@ -36,7 +36,6 @@
 | iyou_home | `~/CODE_BASE/iyou_home/` | Tauri 2 / TypeScript | Local desktop enclave. OIDC consumer. DID orchestrator. |
 | did_rust | `~/CODE_BASE/did_rust/` | Rust crate | Core DID library. Shared by iyou_idp and iyou_home. |
 | iyou_mobile | `~/CODE_BASE/iyou_mobile/` | Tauri 2 / React 19 | Mobile counterpart. Barcode scanner, deep-link, secure storage. |
-| iyou_name_rust | `~/CODE_BASE/iyou_name_rust/` | Rust + PyO3 | `iyou_chart_kernel`. Family tree chart engine. Python bridge. |
 | k3s_vm | `~/CODE_BASE/k3s_vm/` | Infrastructure | Deployment hub. k3s cluster management. Spec propagation target. |
 
 ### Hub
@@ -322,24 +321,7 @@ The following tasks are the satellite-division roadmap for `OMNI-DEP-GRAD-SPEC-V
 
 ---
 
-## 9. iyou_name_rust (Chart Kernel)
-
-Rust crate with Python bridge via PyO3. Generates family tree charts.
-
-### Package name
-`iyou_chart_kernel` (in `Cargo.toml`)
-
-### Features
-- ImageMagick-based rendering (`magick_rust`)
-- Python integration via PyO3 (`pyo3 = "0.22"`)
-- JSON serialization for chart data
-
-### Consumers
-- **iyou_name** — Django app that calls the chart kernel from Python
-
----
-
-## 10. Coordination Protocol
+## 9. Coordination Protocol
 
 ### How cross-repo work flows
 1. **Hub edits** `docs/satellite-coordination.md` first (ticketing index)
@@ -378,10 +360,10 @@ Propagates canonical specs to `docs/ecosystem_shared/` in all 17 target repos.
 
 ---
 
-## 11. Getting Started
+## 10. Getting Started
 
 ### New developer checklist
-1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_blog iyou_draw iyou_life iyou_home did_rust iyou_mobile iyou_name_rust k3s_vm; do git clone <url> ~/CODE_BASE/$repo; done`
+1. Clone all repos: `for repo in omni_social iyou_idp iyou_wun iyou_poly iyou_name iyou_hive iyou_ride dc_tech_website iyou_safe iyou_talk iyou_clar iyou_play iyou_blog iyou_draw iyou_life iyou_home did_rust iyou_mobile k3s_vm; do git clone <url> ~/CODE_BASE/$repo; done`
 2. Read this guide
 3. Read `omni_social/AGENT.md`
 4. Read `omni_social/docs/satellite-coordination.md`
@@ -403,11 +385,11 @@ Propagates canonical specs to `docs/ecosystem_shared/` in all 17 target repos.
 4. Update the SEC ticket status when done
 
 ### Gitignore
-- `*/iyou_name_rust/target/` — Rust build artifacts (excluded from tracking)
+- `*/did_rust/target/` — Rust build artifacts (excluded from tracking)
 
 ---
 
-## 12. Quick Reference
+## 11. Quick Reference
 
 ### Ecosystem URLs
 ```
