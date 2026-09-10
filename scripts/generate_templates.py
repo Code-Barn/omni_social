@@ -194,9 +194,16 @@ STANDARD_HEADER = '''\
 <header class="relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
 
-    <a href="/" class="flex items-center gap-2 group transition-transform active:scale-95">
+    <a href="/" class="flex items-center gap-2.5 group transition-transform active:scale-95" title="iyou___SLUG__">
+      <!-- Compact Brand Squircle Stamp -->
+      <img
+        src="{% static 'img/logo_square_sm.png' %}"
+        onerror="this.onerror=null;this.src='{% static 'img/logo_square.png' %}';"
+        alt="__SLUG__"
+        class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-cover shadow-sm border border-slate-200 dark:border-slate-800 group-hover:scale-105 transition-transform duration-150"
+      />
       <span class="text-xl font-bold tracking-tight">
-        <span class="text-slate-400 dark:text-gray-400 group-hover:text-slate-600 dark:group-hover:text-gray-200 transition-colors">iyou</span><span class="text-__COLOR__-400">___APP_PREFIX__</span>
+        <span class="text-slate-400 dark:text-gray-400 group-hover:text-slate-600 dark:group-hover:text-gray-200 transition-colors">iyou</span><span class="text-__COLOR__-400">___SLUG__</span>
       </span>
     </a>
 
@@ -310,9 +317,14 @@ def generate(slug: str, color: str, output_dir: Path, skip_header: bool = False)
     # Standard Header (skipped if preserving custom layout)
     if not skip_header:
         header_path = output_dir / "_standard_header.html"
-        header_path.write_text(
-            STANDARD_HEADER.replace("__COLOR__", color).replace("___APP_PREFIX__", f"_{slug}")
+        header_content = (
+            STANDARD_HEADER
+            .replace("__COLOR__", color)
+            .replace("___SLUG__", f"_{slug}")
+            .replace("__SLUG__", slug)
+            .replace("___APP_PREFIX__", f"_{slug}")
         )
+        header_path.write_text(header_content)
         print(f"Wrote {header_path}")
     else:
         print(f"  ↳ SKIPPED _standard_header.html for '{slug}' (Preserving Custom Layout)")
