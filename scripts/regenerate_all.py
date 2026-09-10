@@ -23,6 +23,8 @@ HUB_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_DIR = HUB_ROOT / "scripts"
 BASE_DIR = Path("/Users/macuser/CODE_BASE")
 
+PRESERVE_LAYER_1_APPS = {"poly", "name"}
+
 # ── App Registry ────────────────────────────────────────────────────────
 # slug: (color, repo_name, layout)
 # layout: "flat" | "django" | "deep" | "skip" (no local repo)
@@ -32,7 +34,7 @@ BASE_DIR = Path("/Users/macuser/CODE_BASE")
 APPS = {
     "idp":     ("",          "iyou_idp",         "skip"),
     "wun":     ("violet",    "iyou_wun",         "flat"),
-    "poly":    ("purple",    "iyou_poly",        "django"),
+    "poly":    ("purple",    "iyou_poly",        "flat"),
     "name":    ("teal",      "iyou_name",        "flat"),
     "hive":    ("orange",    "iyou_hive",        "flat"),
     "ride":    ("lime",      "iyou_ride",        "django"),
@@ -128,15 +130,21 @@ def regenerate_app(
     if not color:
         return False, "no color assigned (provider/root app)"
 
+    skip_header = slug in PRESERVE_LAYER_1_APPS
+    if skip_header:
+        print(f"  ↳ SKIPPED _standard_header.html for '{slug}' (Preserving Custom Layout)")
+
     cmd = [
         sys.executable,
         str(SCRIPT_DIR / "generate_templates.py"),
         slug, color,
         "--output-dir", str(output_dir),
     ]
+    if skip_header:
+        cmd.append("--skip-header")
 
     if dry_run:
-        return False, f"would run: python scripts/generate_templates.py {slug} {color} --output-dir {output_dir}"
+        return False, f"would run: {' '.join(cmd)}"
 
     # Snapshot existing files for comparison
     existing = set()
@@ -146,6 +154,13 @@ def regenerate_app(
     result = _run(cmd)
     if result.returncode != 0:
         return False, f"generate failed: {result.stderr.strip()}"
+
+    # Always ensure _persona_enclave.html is copied into <repo>/templates/includes/_persona_enclave.html
+    canonical_includes = repo_dir / "templates/includes"
+    if canonical_includes != output_dir and (output_dir / "_persona_enclave.html").is_file():
+        canonical_includes.mkdir(parents=True, exist_ok=True)
+        import shutil
+        shutil.copy2(output_dir / "_persona_enclave.html", canonical_includes / "_persona_enclave.html")
 
     # Check what changed
     new_files = set()

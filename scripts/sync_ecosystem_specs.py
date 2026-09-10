@@ -29,9 +29,11 @@ SPEC_FILES = [
     ("docs/DEVELOPER_TRANSLATION_MANUAL.md", "DEVELOPER_TRANSLATION_MANUAL.md"),
     ("docs/satellite-coordination.md", "satellite-coordination.md"),
     ("docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md", "LONG_TERM_AUTH_TOPOLOGY.md"),
+    ("docs/ecosystem_shared/STANDARD_UI_SPECIFICATION.md", "STANDARD_UI_SPECIFICATION.md"),
     ("docs/strategy/PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md", "PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md"),
     ("docs/strategy/IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md", "IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md"),
     ("templates/utils/auth_pkce.py", "auth_pkce.py"),
+    ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
 ]
 
 # Target repos — absolute paths.  The script skips any that don't exist
