@@ -32,7 +32,7 @@ from generate_templates import APP_METADATA  # noqa: E402
 
 # ── App Registry ────────────────────────────────────────────────────────
 # slug: (color, repo_name, layout)
-# layout: "flat" | "django" | "deep" | "skip" (no local repo)
+# layout: "flat" | "django" | "deep" | "react_spa" | "skip" (no local repo)
 #
 # To add a new app: add one line here. The script handles the rest.
 
@@ -41,7 +41,7 @@ APPS = {
     "wun":     ("violet",    "iyou_wun",         "flat"),
     "poly":    ("purple",    "iyou_poly",        "flat"),
     "name":    ("teal",      "iyou_name",        "flat"),
-    "hive":    ("orange",    "iyou_hive",        "flat"),
+    "hive":    ("orange",    "iyou_hive",        "react_spa"),
     "ride":    ("lime",      "iyou_ride",        "django"),
     "dctech":  ("indigo",    "dc_tech_website",  "deep"),
     "safe":    ("rose",      "iyou_safe",        "flat"),
@@ -246,6 +246,18 @@ def main() -> None:
             continue
 
         repo_dir = BASE_DIR / repo_name
+
+        if layout == "react_spa":
+            results.append(
+                (
+                    slug,
+                    "skipped",
+                    "skipped: React 19 SPA (Layer 0/1 implemented as TSX "
+                    "in frontend/src/components/layout/)",
+                )
+            )
+            continue
+
         includes_path = INCLUDES_PATH[layout]
 
         changed, msg = regenerate_app(slug, color, repo_dir, includes_path, dry_run=args.dry_run)

@@ -7,8 +7,9 @@ Mirrors designated master files into each target repo's docs/ecosystem_shared/
 directory, overwriting old copies to eliminate manual drift.
 
 Usage:
-    python scripts/sync_ecosystem_specs.py            # live sync
-    python scripts/sync_ecosystem_specs.py --dry-run  # preview operations only
+    python scripts/sync_ecosystem_specs.py                    # live sync all repos
+    python scripts/sync_ecosystem_specs.py --dry-run          # preview operations only
+    python scripts/sync_ecosystem_specs.py --repo iyou_hive   # sync a specific repo
 """
 
 import argparse
@@ -93,7 +94,7 @@ def _c(code: str, text: str) -> str:
 
 # ── Core logic ──────────────────────────────────────────────────────────
 
-def sync(root: Path, dry_run: bool = False) -> None:
+def sync(root: Path, dry_run: bool = False, target_filter: str | None = None) -> None:
     repo_root = root.resolve()
 
     # Validate source files exist
@@ -114,14 +115,34 @@ def sync(root: Path, dry_run: bool = False) -> None:
     copied = 0
     warned = 0
 
-    for repo_path in TARGET_REPOS:
-        repo = Path(repo_path)
-        repo_name = repo.name
+    repos_to_sync = TARGET_REPOS
+    if target_filter:
+        filter_path = Path(target_filter)
+        filter_name = filter_path.name
+        filtered = [
+            r for r in TARGET_REPOS
+            if Path(r).name == filter_name or (filter_path.is_absolute() and Path(r).resolve() == filter_path.resolve())
+        ]
+        if not filtered:
+            resolved_candidate = (repo_root.parent / target_filter).resolve() if not filter_path.is_absolute() else filter_path.resolve()
+            if resolved_candidate.is_dir():
+                filtered = [str(resolved_candidate)]
+            else:
+                print(_c("red", f"  ✗ Target repo not found in TARGET_REPOS or filesystem: {target_filter}"))
+                sys.exit(1)
+        repos_to_sync = filtered
 
+    for repo_path in repos_to_sync:
+        repo = Path(repo_path)
         if not repo.is_dir():
-            print(_c("yellow", f"  ⚠ {repo_name:24s} — path not found, skipping"))
-            warned += 1
-            continue
+            alt_repo = repo_root.parent / repo.name
+            if alt_repo.is_dir():
+                repo = alt_repo
+            else:
+                print(_c("yellow", f"  ⚠ {repo.name:24s} — path not found, skipping"))
+                warned += 1
+                continue
+        repo_name = repo.name
 
         dest = repo / DEST_DIR
 
@@ -188,5 +209,14 @@ if __name__ == "__main__":
         action="store_true",
         help="Preview source/destination targets without writing any files.",
     )
+    parser.add_argument(
+        "--repo",
+        "--only",
+        dest="repo",
+        type=str,
+        default=None,
+        help="Target a specific repo by name (e.g. iyou_hive) or path (e.g. ../iyou_hive).",
+    )
     args = parser.parse_args()
-    sync(Path(__file__).resolve().parent.parent, dry_run=args.dry_run)
+    sync(Path(__file__).resolve().parent.parent, dry_run=args.dry_run, target_filter=args.repo)
+

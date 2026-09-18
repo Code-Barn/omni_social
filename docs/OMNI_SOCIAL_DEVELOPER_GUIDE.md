@@ -14,7 +14,7 @@
 | 2 | iyou_wun | `~/CODE_BASE/iyou_wun/` | Django | wun | violet | Social Hub. User feeds, connections. |
 | 3 | iyou_poly | `~/CODE_BASE/iyou_poly/` | Django | poly | purple | Ecosystem Core. Cross-app orchestration. |
 | 4 | iyou_name | `~/CODE_BASE/iyou_name/` | Django+Bootstrap | name | teal | Genealogy Registry. Family trees. Hybrid framework. |
-| 5 | iyou_hive | `~/CODE_BASE/iyou_hive/` | Django | hive | orange | Legal Vault. Document management. |
+| 5 | iyou_hive | `~/CODE_BASE/iyou_hive/` | React 19 SPA / Django 5.2 DRF | hive | orange | Legal Vault. **Flagship React headless SPA reference implementation** (Omni-Canvas). Layer 0/1 as TSX, no Django SSR templates. |
 | 6 | iyou_ride | `~/CODE_BASE/iyou_ride/` | Django | ride | lime | Transit Auction. Ride-sharing marketplace. |
 | 7 | dc_tech_website | `~/CODE_BASE/dc_tech_website/` | Django | dctech | indigo | Corporate Hardening. Public-facing corporate site. |
 | 8 | iyou_safe | `~/CODE_BASE/iyou_safe/` | Django | safe | rose | Crisis Triage. Emergency support. |
@@ -70,6 +70,9 @@ Layer 0  —  Ecosystem standardization (templates, colors, roster)
 ### The rule
 Templates are generated, not hand-edited. The canonical source is `omni_social/generate_templates.py`. Any manual edit in a satellite repo will be overwritten on next regeneration.
 
+### React SPA exception (`iyou_hive`)
+`iyou_hive` is the flagship **React 19 + TypeScript headless SPA** reference (Vite + Django 5.2 DRF). Its Layer 0 / Layer 1 / Layer 2 chrome is implemented as canonical TSX components in `frontend/src/components/layout/` (`EcosystemBar.tsx`, `StandardHeader.tsx`, `CaseCockpitBar.tsx`, `OmniLayout.tsx`), matching the exact Tailwind classes, IDs, and contrast inversion rules in `STANDARD_UI_SPECIFICATION.md`. `regenerate_all.py` marks it `react_spa` and never writes Django `.html` partials into the repo.
+
 ### Generating
 ```bash
 cd ~/CODE_BASE/omni_social
@@ -90,7 +93,7 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 |:---|:---|
 | iyou_play | `~/CODE_BASE/iyou_play/templates/includes/` |
 | iyou_wun | `~/CODE_BASE/iyou_wun/templates/includes/` |
-| iyou_hive | `~/CODE_BASE/iyou_hive/templates/includes/` |
+| iyou_hive | *(none — React 19 SPA; Layer 0/1 as TSX in `frontend/src/components/layout/`)* |
 | iyou_name | `~/CODE_BASE/iyou_name/templates/includes/` |
 | iyou_safe | `~/CODE_BASE/iyou_safe/templates/includes/` |
 | iyou_talk | `~/CODE_BASE/iyou_talk/templates/includes/` |
@@ -429,10 +432,12 @@ _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime va
 ### Regenerating all satellites
 ```bash
 cd ~/CODE_BASE/omni_social
-for app in play:wun:hive:name:safe:talk; do
+for app in play:wun:name:safe:talk; do
   IFS=: read slug color <<< "$app"
    python scripts/generate_templates.py $slug $color --output-dir ~/CODE_BASE/iyou_$slug/templates/includes/
 done
+
+# React SPA (iyou_hive) — NOT generated; Layer 0/1 are TSX in frontend/src/components/layout/
 
 # Django project repos
 python scripts/generate_templates.py poly purple --output-dir ~/CODE_BASE/iyou_poly/apps/core/templates/includes/
