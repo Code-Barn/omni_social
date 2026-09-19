@@ -27,6 +27,7 @@ SPEC_FILES = [
     ("docs/PROJECT_ZERO_SPEC.md", "PROJECT_ZERO_SPEC.md"),
     ("docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md", "OMNI_SOCIAL_PEER_FEDERATION_SPEC.md"),
     ("docs/specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md", "DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md"),
+    ("docs/specs/RFC-006-universal-profile-metadata.md", "RFC-006-universal-profile-metadata.md"),
     ("docs/DEVELOPER_TRANSLATION_MANUAL.md", "DEVELOPER_TRANSLATION_MANUAL.md"),
     ("docs/satellite-coordination.md", "satellite-coordination.md"),
     ("docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md", "LONG_TERM_AUTH_TOPOLOGY.md"),
