@@ -1,6 +1,6 @@
 # Master TODO — omni_social Ecosystem Hub
 
-**Last synced:** 2026-09-19
+**Last synced:** 2026-09-23
 
 ---
 
@@ -103,6 +103,7 @@
 - [x] **Project Zero Hub Canonicalization** — canonical `docs/PROJECT_ZERO_SPEC.md` (tiered derivation, trust tiers, port 9001 wire contract); V2 protocol doc dual-bootstrap + POLY wire cutover; topology doc Trust Lens pattern; spec added to sync matrix with `--dry-run` support — **Done 2026-08-22**
 - [x] **Protocol Integrity & Post-Mortem Governance Specifications** — authored canonical `docs/strategy/PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md` (existential risk mitigation, Purpose Trust / EFF / SFC poison pills, client-side invariant verification engine, Merkle vote root domain separation, temporal drift guards, dead-man decay) and `docs/strategy/IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md` (Phase 1/2/3 tactical rollout, `INVARIANT_ALERT_PUSH` wire contract, read-only DB guards) — **Done 2026-08-24**
 - [x] **RFC-006 Universal Profile Metadata & Reactive Header Hydration** — canonical spec adopted; `_standard_header.html` and `_persona_enclave.html` updated with `.mesh-user-handle`, `.mesh-user-avatar`, and reactive `meshProfileSync` listener; `scripts/generate_templates.py` and `scripts/sync_ecosystem_specs.py` matrix updated; `iyou_home` v0.2.2 released (RFC-001 through RFC-006 implemented) — **Done 2026-09-19**
+- [x] **Universal Geographic Subdomain Navigation System** — Layer 0 geographic scope preservation (`initEcosystemScopePreservation()` + `data-app-slug` anchor tagging) and Layer 1 auth-gated brand lockup (`#geo-scope-trigger-btn` + hierarchical ladder modal `#geo-scope-modal`); propagated fleet-wide across all 19 applications via `scripts/regenerate_all.py` — **Done 2026-09-23**
 
 ---
 
