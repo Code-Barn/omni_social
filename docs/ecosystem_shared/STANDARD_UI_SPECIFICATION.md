@@ -16,7 +16,7 @@ The iYou ecosystem presentation tier is structured into strict horizontal layers
 │          Light: deep #0B0F19 / Dark: crisp slate-100 (inverted)            │
 ├────────────────────────────────────────────────────────────────────────────┤
 │ Layer 1: Application Brand & Sovereign Identity Header                      │
-│   ├── Left: Brand Lockup (squircle stamp + iyou_{slug} + DOMAIN BADGE)     │
+│   ├── Left: Brand Lockup (squircle stamp + iyou_{slug} + DESCRIPTOR / GEO) │
 │   └── Right:                                                               │
 │       ├── Notification Bell (#notification-bell-btn)                       │
 │       ├── Modular Persona Enclave Partial (_persona_enclave.html)          │
@@ -156,7 +156,9 @@ All Layer 1 headers across the ecosystem share one mandatory width and spacing c
 - **Outer `<header>`**: `relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100`.
 - **Inner flex row**: `w-full max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between` — responsive padding floor (`px-2 sm:px-4`) providing maximum horizontal breathing room for micro-screens (320px–375px), with fixed 64px (`h-16`) header height floor and items vertically centered.
 - **Enlarged Brand Logo**: Responsive squircle brand stamp `class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150"` (44px–48px rendering slot, matching `logo_square_sm.png` dual-asset hierarchy, scaled up from previous 32-36px).
-- **Responsive Geo-Scope Capsule**: Compact pill button (`#geo-scope-trigger-btn`) using `px-1.5 sm:px-2.5 py-0.5 sm:py-1`, pulsing status dot (`shrink-0`), responsive label `<span id="geo-scope-display-label" class="hidden sm:inline">` (label hidden on mobile to prevent overflow, showing only icon and pulse indicator), and interactive popover ladder modal.
+- **Responsive Geo-Scope Capsule vs. Brandmark Descriptor Pill Interchange**:
+  - When **Authenticated** (`{% if user.is_authenticated or request.user.is_authenticated %}`): Renders the interactive Geographic Scope Capsule wrapped in `<div class="relative inline-block text-left shrink-0" id="geo-scope-container">`, with compact pill button (`#geo-scope-trigger-btn`), pulsing status dot (`shrink-0`), responsive label `<span id="geo-scope-display-label" class="hidden sm:inline font-bold uppercase tracking-wider text-[10px]">` (label hidden on micro-screens to prevent overflow, showing only icon and pulse indicator), and interactive popover ladder modal.
+  - When **Unauthenticated** (`{% else %}`): Renders the static Brandmark Descriptor Pill (`<div id="brand-descriptor-pill" class="hidden xs:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">__APP_DESCRIPTOR__</div>`).
 - **Mobile Action Pruning**: Direct action links `[ ⚙️ Edit ]` and `Sign Out` use `hidden md:inline-flex` so they are pruned from the primary header on smaller screens (below `md:` / 768px). Mobile users access profile editing and session termination via the Persona Enclave dropdown flyout or mobile bottom navigation dock.
 - **Persona Micro-Truncation**: Active persona handle (`#active-persona-display-name`) incorporates granular breakpoint clamps: `truncate max-w-[68px] xs:max-w-[90px] sm:max-w-[140px]`.
 - Data-visualization viewports (`name`, `draw`, `spot`) may permit full-bleed `<main class="w-full">`, but headers and footers **MUST** strictly remain `max-w-7xl mx-auto`.
@@ -169,10 +171,10 @@ The canonical `_standard_header.html` provides (all slots visible in both authen
    window.CURRENT_SESSION_DID = "{{ current_session_did|default:user.username|escapejs }}";
    ```
 
-2. **Left Brand Lockup (Squircle + Name + Domain Badge)**:
+2. **Left Brand Lockup (Squircle + Name + Auth-Interchange Pill/Capsule)**:
    ```html
-   <div class="flex items-center gap-2 sm:gap-3">
-     <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity" title="iyou_{app_slug}">
+   <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+     <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou_{app_slug}">
        <img src="{% static 'img/logo_square_sm.png' %}"
             onerror="this.onerror=null;this.src='{% static 'img/logo_square.png' %}';"
             alt="{app_slug}"
@@ -182,9 +184,32 @@ The canonical `_standard_header.html` provides (all slots visible in both authen
          <span class="text-{color}-600 dark:text-{color}-400 font-extrabold">_{slug}</span>
        </span>
      </a>
-     <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
-       __BADGE__
-     </span>
+
+     {% if user.is_authenticated or request.user.is_authenticated %}
+       <!-- Geo-Scope Capsule (Authenticated Session) -->
+       <div class="relative inline-block text-left shrink-0" id="geo-scope-container">
+         <button type="button"
+                 id="geo-scope-trigger-btn"
+                 class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-{color}-300 dark:border-{color}-800/60 bg-{color}-50/70 dark:bg-{color}-950/30 text-{color}-700 dark:text-{color}-300 hover:bg-{color}-100 dark:hover:bg-{color}-900/40 transition select-none focus:outline-none"
+                 aria-expanded="false"
+                 aria-haspopup="dialog"
+                 onclick="toggleGeoScopeModal(event)">
+           <span class="w-1.5 h-1.5 rounded-full bg-{color}-500 animate-pulse shrink-0"></span>
+           <span id="geo-scope-display-label" class="hidden sm:inline font-bold uppercase tracking-wider text-[10px]">
+             {% if request.geographic_scope %}{{ request.geographic_scope|upper }}{% else %}GLOBAL MESH{% endif %}
+           </span>
+           <svg class="w-3 h-3 text-{color}-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+           </svg>
+         </button>
+       </div>
+     {% else %}
+       <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->
+       <div id="brand-descriptor-pill"
+            class="hidden xs:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
+         __APP_DESCRIPTOR__
+       </div>
+     {% endif %}
    </div>
    ```
    Brand text renders at `text-2xl font-bold tracking-tight` with `iyou` in `font-medium text-slate-400` and `_{slug}` in `font-extrabold text-{color}-600`.
@@ -226,38 +251,39 @@ The canonical `_standard_header.html` provides (all slots visible in both authen
 
 8. **Outline Theme Toggle**: Sun in light mode, Moon in dark mode (Section 3.5), with `shrink-0`.
 
-### 3.3 Domain Badge
-A rectangular monospace label rendered inline in the brand lockup, providing immediate semantic classification for every satellite app:
+### 3.3 Brandmark Descriptor Registry
+A rounded monospace pill (`#brand-descriptor-pill`) rendered inline in the unauthenticated brand lockup, providing immediate semantic domain classification for visitors before login. Upon authentication, this descriptor swaps dynamically to the interactive Geographic Scope Capsule (`#geo-scope-container`).
 
 ```html
-<span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60">
-  __BADGE__
-</span>
+<div id="brand-descriptor-pill"
+     class="hidden xs:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
+  __APP_DESCRIPTOR__
+</div>
 ```
 
-| App | Badge Label |
-|:---|:---|
-| `idp` | `IDENTITY ROOT` |
-| `wun` | `SOCIAL HUB` |
-| `poly` | `CONSENSUS ENGINE` |
-| `name` | `SOVEREIGN` |
-| `hive` | `EVIDENCE VAULT` |
-| `ride` | `TRANSIT` |
-| `dctech` | `HARDENING` |
-| `safe` | `CRISIS TRIAGE` |
-| `talk` | `SUPPORT` |
-| `clar` | `DIRECTORY` |
-| `play` | `ATHLETICS` |
-| `blog` | `PUBLISHING` |
-| `help` | `COMMUNITY` |
-| `draw` | `CANVAS` |
-| `life` | `MEMORIAL` |
-| `walk` | `TRANSIT` |
-| `stay` | `HOSPITALITY` |
-| `dev` | `OPERATIONS` |
-| `spot` | `EXPLORER` |
+| App | Descriptor Label | Semantic Domain |
+|:---|:---|:---|
+| `idp` | `IDENTITY PROVIDER` | Root Identity Provider |
+| `wun` | `SOCIAL HUB` | Profile & Sovereign Space |
+| `poly` | `CONSENSUS ENGINE` | Consensus & Governance |
+| `name` | `GENEALOGY REGISTRY` | Decentralized Naming & Registry |
+| `hive` | `LEGAL VAULT` | Communal Vaults & Legal Proofs |
+| `ride` | `TRANSIT AUCTION` | Sovereign Transport & Dispatch |
+| `dctech` | `CORPORATE SITE` | Developer Portal & Hardening |
+| `safe` | `CRISIS TRIAGE` | Key Escrow & Emergency Recovery |
+| `talk` | `PEER SUPPORT` | P2P Encrypted Comms & Support |
+| `clar` | `DIRECTORY LEDGER` | Verification & Auditing Ledger |
+| `play` | `ATHLETICS MASTER` | Athletics, Media & Events |
+| `blog` | `SOVEREIGN PUBLISHING` | Censorship-Resistant Publishing |
+| `help` | `HELP & SUPPORT` | Documentation & User Guidance |
+| `draw` | `CANVAS` | Collaborative Canvas & Visual Mesh |
+| `life` | `LEGACY ARCHIVE` | Memorial & Legacy Archive |
+| `walk` | `PEDESTRIAN MESH` | Navigation & Pedestrian Mesh |
+| `stay` | `HOSPITALITY` | Sovereign Hospitality & Spaces |
+| `dev` | `DEVELOPER PORTAL` | Mesh Operations & Developer Tools |
+| `spot` | `LOCAL DISCOVERY` | Geolocation & Local Discovery |
 
-The badge is sourced from `APP_METADATA` in `scripts/generate_templates.py` and is templated via `__BADGE__` → `{badge}` in the standard header generator.
+The descriptor is sourced from `APP_DESCRIPTORS` in `scripts/generate_templates.py` and is templated via `__APP_DESCRIPTOR__` in the standard header generator.
 
 ### 3.4 Logged-Out Authentication Block (The Poly Standard)
 When no active session exists, the standard header renders a two-part authenticated gate matching `iyou_poly` production screenshots:

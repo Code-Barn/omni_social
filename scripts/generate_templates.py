@@ -43,28 +43,42 @@ ECOSYSTEM_APPS = [
     ("spot", "https://spot.iyou.me", "text-pink-400 hover:text-pink-300 dark:text-pink-700 dark:hover:text-pink-600"),
 ]
 
+# Canonical Brand Descriptors for Layer 1 unauthenticated brand cluster pill
+APP_DESCRIPTORS = {
+    "idp": "IDENTITY PROVIDER",
+    "wun": "SOCIAL HUB",
+    "poly": "CONSENSUS ENGINE",
+    "name": "GENEALOGY REGISTRY",
+    "hive": "LEGAL VAULT",
+    "ride": "TRANSIT AUCTION",
+    "dctech": "CORPORATE SITE",
+    "safe": "CRISIS TRIAGE",
+    "talk": "PEER SUPPORT",
+    "clar": "DIRECTORY LEDGER",
+    "play": "ATHLETICS MASTER",
+    "blog": "SOVEREIGN PUBLISHING",
+    "help": "HELP & SUPPORT",
+    "draw": "CANVAS",
+    "life": "LEGACY ARCHIVE",
+    "walk": "PEDESTRIAN MESH",
+    "stay": "HOSPITALITY",
+    "dev": "DEVELOPER PORTAL",
+    "spot": "LOCAL DISCOVERY",
+}
+
+APP_COLORS = {
+    "idp": "purple", "wun": "violet", "poly": "purple", "name": "teal",
+    "hive": "orange", "ride": "lime", "dctech": "indigo", "safe": "rose",
+    "talk": "cyan", "clar": "emerald", "play": "amber", "blog": "sky",
+    "help": "red", "draw": "fuchsia", "life": "sky", "walk": "green",
+    "stay": "yellow", "dev": "zinc", "spot": "pink"
+}
+
 # App Domain Badge Registry — rectangular monospace domain badges for Layer 1.
 # slug -> {name, color, badge}
 APP_METADATA = {
-    "idp": {"name": "idp", "color": "purple", "badge": "IDENTITY ROOT"},
-    "wun": {"name": "wun", "color": "violet", "badge": "SOCIAL HUB"},
-    "poly": {"name": "poly", "color": "purple", "badge": "CONSENSUS ENGINE"},
-    "name": {"name": "name", "color": "teal", "badge": "SOVEREIGN"},
-    "hive": {"name": "hive", "color": "orange", "badge": "EVIDENCE VAULT"},
-    "ride": {"name": "ride", "color": "lime", "badge": "TRANSIT"},
-    "dctech": {"name": "dctech", "color": "indigo", "badge": "HARDENING"},
-    "safe": {"name": "safe", "color": "rose", "badge": "CRISIS TRIAGE"},
-    "talk": {"name": "talk", "color": "cyan", "badge": "SUPPORT"},
-    "clar": {"name": "clar", "color": "emerald", "badge": "DIRECTORY"},
-    "play": {"name": "play", "color": "amber", "badge": "ATHLETICS"},
-    "blog": {"name": "blog", "color": "sky", "badge": "PUBLISHING"},
-    "help": {"name": "help", "color": "red", "badge": "COMMUNITY"},
-    "draw": {"name": "draw", "color": "fuchsia", "badge": "CANVAS"},
-    "life": {"name": "life", "color": "sky", "badge": "MEMORIAL"},
-    "walk": {"name": "walk", "color": "green", "badge": "TRANSIT"},
-    "stay": {"name": "stay", "color": "yellow", "badge": "HOSPITALITY"},
-    "dev": {"name": "dev", "color": "zinc", "badge": "OPERATIONS"},
-    "spot": {"name": "spot", "color": "pink", "badge": "EXPLORER"},
+    slug: {"name": slug, "color": color, "badge": APP_DESCRIPTORS.get(slug, slug.upper())}
+    for slug, color in APP_COLORS.items()
 }
 
 # PRESERVE_LAYER_1_APPS is emptied: all apps receive canonical Layer 1 header
@@ -330,8 +344,8 @@ STANDARD_HEADER = '''\
   <div class="w-full max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between">
 
     <!-- Left: Brand Lockup & Sibling Domain Badge / Geographic Scope Capsule -->
-    <div class="flex items-center gap-2 sm:gap-3">
-      <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity" title="iyou___SLUG__">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou___SLUG__">
         <img
           src="{% static 'img/logo_square_sm.png' %}"
           onerror="this.onerror=null;this.src='{% static 'img/logo_square.png' %}';"
@@ -342,26 +356,29 @@ STANDARD_HEADER = '''\
       </a>
 
       {% if user.is_authenticated or request.user.is_authenticated %}
-        <!-- LOGGED IN: Interactive Geographic Scope Capsule -->
-        <button type="button"
-                id="geo-scope-trigger-btn"
-                class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/70 dark:bg-__COLOR__-950/30 text-__COLOR__-700 dark:text-__COLOR__-300 hover:bg-__COLOR__-100 dark:hover:bg-__COLOR__-900/40 transition select-none focus:outline-none"
-                aria-expanded="false"
-                aria-haspopup="dialog"
-                onclick="toggleGeoScopeModal(event)">
-          <span class="w-1.5 h-1.5 rounded-full bg-__COLOR__-500 animate-pulse shrink-0"></span>
-          <span id="geo-scope-display-label" class="hidden sm:inline">
-            {% if request.geographic_scope %}{{ request.geographic_scope|upper }}{% else %}GLOBAL MESH{% endif %}
-          </span>
-          <svg class="w-3 h-3 text-__COLOR__-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-          </svg>
-        </button>
+        <!-- Geo-Scope Capsule (Authenticated Session) -->
+        <div class="relative inline-block text-left shrink-0" id="geo-scope-container">
+          <button type="button"
+                  id="geo-scope-trigger-btn"
+                  class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/70 dark:bg-__COLOR__-950/30 text-__COLOR__-700 dark:text-__COLOR__-300 hover:bg-__COLOR__-100 dark:hover:bg-__COLOR__-900/40 transition select-none focus:outline-none"
+                  aria-expanded="false"
+                  aria-haspopup="dialog"
+                  onclick="toggleGeoScopeModal(event)">
+            <span class="w-1.5 h-1.5 rounded-full bg-__COLOR__-500 animate-pulse shrink-0"></span>
+            <span id="geo-scope-display-label" class="hidden sm:inline font-bold uppercase tracking-wider text-[10px]">
+              {% if request.geographic_scope %}{{ request.geographic_scope|upper }}{% else %}GLOBAL MESH{% endif %}
+            </span>
+            <svg class="w-3 h-3 text-__COLOR__-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+        </div>
       {% else %}
-        <!-- LOGGED OUT: Preserved Static Descriptor Badge (Exact existing markup & styling) -->
-        <span class="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700/60 select-none">
-          __BADGE__
-        </span>
+        <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->
+        <div id="brand-descriptor-pill"
+             class="hidden xs:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
+          __APP_DESCRIPTOR__
+        </div>
       {% endif %}
     </div>
 
@@ -676,7 +693,7 @@ def generate(
         output_dir.mkdir(parents=True, exist_ok=True)
 
     if badge is None:
-        badge = APP_METADATA.get(slug, {}).get("badge", "")
+        badge = APP_DESCRIPTORS.get(slug, APP_METADATA.get(slug, {}).get("badge", slug.upper()))
 
     # 19-App Multi-Colored Stream (DOC.md)
     link_items = []
@@ -724,6 +741,7 @@ def generate(
             .replace("__SLUG__", slug)
             .replace("___APP_PREFIX__", f"_{slug}")
             .replace("__BADGE__", badge)
+            .replace("__APP_DESCRIPTOR__", badge)
             .replace("__L2_LABEL__", l2_label)
         )
         if dry_run:
