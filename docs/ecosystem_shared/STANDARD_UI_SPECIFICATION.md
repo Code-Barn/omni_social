@@ -1,7 +1,7 @@
 # Standard UI Specification: Sovereign Mesh Navigation & Persona Enclave
 
 **Canonical Reference for Layer 0 Ecosystem Bar, Layer 1 Standard Header, Modular Persona Enclave, Mascot Footer, and PWA Standards**  
-**Version:** 3.0.0  
+**Version:** 2.1.0  
 **Status:** Authoritative Ecosystem Specification  
 
 ---
@@ -146,15 +146,19 @@ All Layer 1 headers across the ecosystem share one mandatory width and spacing c
 
 ```html
 <header class="relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-    <!-- Left: Brand Lockup -->
+  <div class="w-full max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between">
+    <!-- Left: Brand Lockup & Geo-Scope Capsule -->
     <!-- Right: Action & Identity Controls -->
   </div>
 </header>
 ```
 
 - **Outer `<header>`**: `relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100`.
-- **Inner flex row**: `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between` — fixed 64px (h-16) header height floor with items vertically centered.
+- **Inner flex row**: `w-full max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between` — responsive padding floor (`px-2 sm:px-4`) providing maximum horizontal breathing room for micro-screens (320px–375px), with fixed 64px (`h-16`) header height floor and items vertically centered.
+- **Enlarged Brand Logo**: Responsive squircle brand stamp `class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150"` (44px–48px rendering slot, matching `logo_square_sm.png` dual-asset hierarchy, scaled up from previous 32-36px).
+- **Responsive Geo-Scope Capsule**: Compact pill button (`#geo-scope-trigger-btn`) using `px-1.5 sm:px-2.5 py-0.5 sm:py-1`, pulsing status dot (`shrink-0`), responsive label `<span id="geo-scope-display-label" class="hidden sm:inline">` (label hidden on mobile to prevent overflow, showing only icon and pulse indicator), and interactive popover ladder modal.
+- **Mobile Action Pruning**: Direct action links `[ ⚙️ Edit ]` and `Sign Out` use `hidden md:inline-flex` so they are pruned from the primary header on smaller screens (below `md:` / 768px). Mobile users access profile editing and session termination via the Persona Enclave dropdown flyout or mobile bottom navigation dock.
+- **Persona Micro-Truncation**: Active persona handle (`#active-persona-display-name`) incorporates granular breakpoint clamps: `truncate max-w-[68px] xs:max-w-[90px] sm:max-w-[140px]`.
 - Data-visualization viewports (`name`, `draw`, `spot`) may permit full-bleed `<main class="w-full">`, but headers and footers **MUST** strictly remain `max-w-7xl mx-auto`.
 
 ### 3.2 Standard Header Components
@@ -167,12 +171,12 @@ The canonical `_standard_header.html` provides (all slots visible in both authen
 
 2. **Left Brand Lockup (Squircle + Name + Domain Badge)**:
    ```html
-   <div class="flex items-center gap-3">
+   <div class="flex items-center gap-2 sm:gap-3">
      <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity" title="iyou_{app_slug}">
        <img src="{% static 'img/logo_square_sm.png' %}"
             onerror="this.onerror=null;this.src='{% static 'img/logo_square.png' %}';"
             alt="{app_slug}"
-            class="h-8 w-8 aspect-square rounded-lg object-cover shadow-sm border border-slate-200 dark:border-slate-800 group-hover:scale-105 transition-transform duration-150" />
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150" />
        <span class="flex items-center">
          <span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span>
          <span class="text-{color}-600 dark:text-{color}-400 font-extrabold">_{slug}</span>
@@ -185,23 +189,42 @@ The canonical `_standard_header.html` provides (all slots visible in both authen
    ```
    Brand text renders at `text-2xl font-bold tracking-tight` with `iyou` in `font-medium text-slate-400` and `_{slug}` in `font-extrabold text-{color}-600`.
 
-3. **Notification Bell**: Button `#notification-bell-btn` with safe function guard:
+3. **Notification Bell**: Button `#notification-bell-btn` (`shrink-0`) with safe function guard:
    ```html
    onclick="typeof toggleNotificationDrawer === 'function' && toggleNotificationDrawer()"
    ```
    Unread badge ping: `#notification-unread-dot` using the app accent color.
 
-4. **Modular Persona Enclave Partial**: `{% include "includes/_persona_enclave.html" %}` — renders `@handle` and level chips (`L1` violet, `L2+` amber) via the canonical context processor (Section 6).
+4. **Modular Persona Enclave Partial**: `{% include "includes/_persona_enclave.html" %}` — renders `@handle` with responsive micro-truncation (`truncate max-w-[68px] xs:max-w-[90px] sm:max-w-[140px]`) and level chips (`L1` violet, `L2+` amber) via the canonical context processor (Section 6).
 
-5. **Direct Actions** (authenticated only):
-   - `[ ⚙️ Edit ]` linking to `{% url 'dashboard' %}`
-   - `Sign Out` linking to `{% url 'oidc_logout' %}`
+5. **Direct Actions** (authenticated only, mobile-pruned):
+   - `[ ⚙️ Edit ]` (`hidden md:inline-flex`) linking to `{% url 'dashboard' %}`
+   - `Sign Out` (`hidden md:inline-flex`) linking to `{% url 'oidc_logout' %}`
 
 6. **Logged-Out Canonical Poly Flow** (Section 3.4):
    - Soft capsule pill for "Sovereign Key Required"
    - Solid vibrant accent button for "Authenticate"
 
-7. **Outline Theme Toggle**: Sun in light mode, Moon in dark mode (Section 3.5).
+7. **Feature-Gated Persistent L2 Collapser (`#l2-toggle-header-btn`)**:
+   Positioned directly preceding `#theme-toggle`, gated by `{% if SHOW_L2_TOGGLE %}`:
+   ```html
+   {% if SHOW_L2_TOGGLE %}
+   <button id="l2-toggle-header-btn" type="button"
+           onclick="toggleL2Header()"
+           title="Toggle __L2_LABEL__ (L2)"
+           aria-label="Toggle __L2_LABEL__"
+           class="flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition text-xs shrink-0">
+     <svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewBox="0 0 24 24">
+       <path d="M4 6h16M4 12h16M4 18h7"/>
+     </svg>
+   </button>
+   {% endif %}
+   ```
+   - **Feature Flag Contract**: Server setting `SHOW_L2_TOGGLE = env.bool("SHOW_L2_TOGGLE", default=False)` in general satellites, overridden to `True` where Layer 2 ribbons exist (e.g. `iyou_wun`).
+   - **Client DOM Check Rule**: In addition to template feature-gating, `theme.js` implements a DOM check rule that auto-hides `#l2-toggle-header-btn` (`btn.style.display = 'none'`) if `#app-l2-ribbon` is absent on the rendered page, preventing inert toggles.
+   - **State Persistence**: Toggling adds/removes `.l2-collapsed` on both `document.body` and `document.documentElement`, persisted in `localStorage.setItem('{slug}_l2_collapsed', ...)`.
+
+8. **Outline Theme Toggle**: Sun in light mode, Moon in dark mode (Section 3.5), with `shrink-0`.
 
 ### 3.3 Domain Badge
 A rectangular monospace label rendered inline in the brand lockup, providing immediate semantic classification for every satellite app:
@@ -275,7 +298,7 @@ The `#theme-toggle` button uses the `block dark:hidden` / `hidden dark:block` pa
 ```
 
 ### 3.6 Dual-Asset Logo Hierarchy
-To optimize performance and eliminate loading high-res square master assets (~512–768px) for the 36–40px (`w-9 h-9 sm:w-10 sm:h-10`) rendering slot, satellites implement a dual-asset logo hierarchy:
+To optimize performance and eliminate loading high-res square master assets (~512–768px) for the 44–48px (`w-11 h-11 sm:w-12 sm:h-12 rounded-xl`) rendering slot, satellites implement a dual-asset logo hierarchy:
 - **`static/img/logo_square_sm.png`**: 64×64 or 96×96 px — dedicated for the Layer 1 header squircle stamp. Minimizes network payload and ensures sharp rasterization on standard and Retina displays.
 - **`static/img/logo_square.png`**: High-res square master — dedicated for `_footer.html`, favicons, Apple Touch icons, and PWA icon generation.
 - **Graceful Fallback Invariant**: Standard headers must implement the `onerror` fallback:
@@ -284,17 +307,20 @@ To optimize performance and eliminate loading high-res square master assets (~51
   ```
   This ensures satellites that haven't generated `logo_square_sm.png` yet safely resolve to `logo_square.png` without displaying a broken image box.
 
-### 3.7 Unified Standard Header — No Custom Exceptions
-All 19 satellite applications now receive the standardized canonical `_standard_header.html` from `generate_templates.py` — no exceptions. The domain badge (`APP_METADATA.badge`) provides the per-app differentiation previously handled by custom layouts:
+### 3.7 Unified Standard Header — Deprecation of PRESERVE_LAYER_1_APPS
+All 19 satellite applications now receive the standardized canonical `_standard_header.html` from `generate_templates.py` — no custom exceptions are preserved. The domain badge (`APP_METADATA.badge`) provides the per-app semantic classification.
+
+`PRESERVE_LAYER_1_APPS` is formally deprecated and cleared across all generator and synchronization tooling:
 
 ```python
-PRESERVE_LAYER_1_APPS = set()  # All apps use the canonical header
+# PRESERVE_LAYER_1_APPS is emptied: all apps receive canonical Layer 1 header
+PRESERVE_LAYER_1_APPS = set()
 ```
 
-- **`iyou_poly`**: Now renders `CONSENSUS ENGINE` badge via the canonical header — no custom governance layout.
-- **`iyou_name`**: Now renders `SOVEREIGN` badge via the canonical header — no custom registry styling.
+- **`iyou_poly`**: Removed from preserve set; now renders the `CONSENSUS ENGINE` badge via the canonical header.
+- **`iyou_name`**: Removed from preserve set; now renders the `SOVEREIGN` badge via the canonical header.
 
-The `--skip-header` flag and `PRESERVE_LAYER_1_APPS` guard are retained for future use but no longer activated for any satellite.
+The `--skip-header` flag is retained only for local debugging/development workflows, but all 19 satellite applications in the sovereign mesh strictly adhere to this universal Layer 1 header contract.
 
 ---
 

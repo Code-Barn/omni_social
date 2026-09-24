@@ -67,6 +67,9 @@ APP_METADATA = {
     "spot": {"name": "spot", "color": "pink", "badge": "EXPLORER"},
 }
 
+# PRESERVE_LAYER_1_APPS is emptied: all apps receive canonical Layer 1 header
+PRESERVE_LAYER_1_APPS: set[str] = set()
+
 # Legacy tuple alias
 ECOSYSTEM_LINKS = [(slug, url) for slug, url, _ in ECOSYSTEM_APPS]
 
@@ -202,7 +205,7 @@ PERSONA_ENCLAVE_PARTIAL = '''\
       onload="this.classList.remove('hidden')"
     />
     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block" id="active-persona-dot" title="Sovereign Key Active"></span>
-    <span id="active-persona-display-name" class="mesh-user-handle truncate max-w-[140px] font-mono text-xs font-medium text-slate-700 dark:text-slate-200">
+    <span id="active-persona-display-name" class="mesh-user-handle truncate max-w-[68px] xs:max-w-[90px] sm:max-w-[140px] font-mono text-xs font-medium text-slate-700 dark:text-slate-200">
       {{ user_display_label|default:user.username|truncatechars:18 }}
     </span>
     <span class="text-[10px] px-1 py-0.5 rounded font-bold transition-colors duration-150 {% if active_persona_level == 1 or not active_persona_level %}bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300{% else %}bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300{% endif %}" id="active-persona-level">
@@ -324,10 +327,10 @@ STANDARD_HEADER = '''\
   }
 </script>
 <header class="relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+  <div class="w-full max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between">
 
     <!-- Left: Brand Lockup & Sibling Domain Badge / Geographic Scope Capsule -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
       <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity" title="iyou___SLUG__">
         <img
           src="{% static 'img/logo_square_sm.png' %}"
@@ -342,15 +345,15 @@ STANDARD_HEADER = '''\
         <!-- LOGGED IN: Interactive Geographic Scope Capsule -->
         <button type="button"
                 id="geo-scope-trigger-btn"
-                class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/70 dark:bg-__COLOR__-950/30 text-__COLOR__-700 dark:text-__COLOR__-300 hover:bg-__COLOR__-100 dark:hover:bg-__COLOR__-900/40 transition select-none focus:outline-none"
+                class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/70 dark:bg-__COLOR__-950/30 text-__COLOR__-700 dark:text-__COLOR__-300 hover:bg-__COLOR__-100 dark:hover:bg-__COLOR__-900/40 transition select-none focus:outline-none"
                 aria-expanded="false"
                 aria-haspopup="dialog"
                 onclick="toggleGeoScopeModal(event)">
-          <span class="w-1.5 h-1.5 rounded-full bg-__COLOR__-500 animate-pulse"></span>
-          <span id="geo-scope-display-label">
+          <span class="w-1.5 h-1.5 rounded-full bg-__COLOR__-500 animate-pulse shrink-0"></span>
+          <span id="geo-scope-display-label" class="hidden sm:inline">
             {% if request.geographic_scope %}{{ request.geographic_scope|upper }}{% else %}GLOBAL MESH{% endif %}
           </span>
-          <svg class="w-3 h-3 text-__COLOR__-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-3 h-3 text-__COLOR__-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
           </svg>
         </button>
@@ -363,10 +366,10 @@ STANDARD_HEADER = '''\
     </div>
 
     <!-- Right: Identity & Utility Controls -->
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-1 sm:gap-2">
       {% if user.is_authenticated or request.user.is_authenticated %}
         <!-- Notification Bell -->
-        <button id="notification-bell-btn" type="button" class="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none" onclick="typeof toggleNotificationDrawer === 'function' && toggleNotificationDrawer()" title="Activity Notifications">
+        <button id="notification-bell-btn" type="button" class="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none shrink-0" onclick="typeof toggleNotificationDrawer === 'function' && toggleNotificationDrawer()" title="Activity Notifications">
           <span class="text-sm">🔔</span>
           <span id="notification-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-__COLOR__-500 rounded-full animate-pulse"></span>
         </button>
@@ -375,10 +378,10 @@ STANDARD_HEADER = '''\
         {% include "includes/_persona_enclave.html" %}
 
         <!-- Direct Actions -->
-        <a href="{% url 'dashboard' %}" class="text-xs text-slate-400 hover:text-__COLOR__-500 dark:hover:text-__COLOR__-400 hidden sm:inline transition font-mono" title="Edit Profile & Settings">
+        <a href="{% url 'dashboard' %}" class="hidden md:inline-flex text-xs text-slate-400 hover:text-__COLOR__-500 dark:hover:text-__COLOR__-400 transition font-mono" title="Edit Profile & Settings">
           [ ⚙️ Edit ]
         </a>
-        <a href="{% url 'oidc_logout' %}" class="text-xs font-mono text-slate-400 hover:text-rose-400 transition ml-1">
+        <a href="{% url 'oidc_logout' %}" class="hidden md:inline-flex text-xs font-mono text-slate-400 hover:text-rose-400 transition ml-1">
           Sign Out
         </a>
       {% else %}
@@ -397,8 +400,21 @@ STANDARD_HEADER = '''\
         </div>
       {% endif %}
 
+      <!-- Persistent L2 Toggle (__L2_LABEL__ Restore) -->
+      {% if SHOW_L2_TOGGLE %}
+      <button id="l2-toggle-header-btn" type="button"
+              onclick="toggleL2Header()"
+              title="Toggle __L2_LABEL__ (L2)"
+              aria-label="Toggle __L2_LABEL__"
+              class="flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition text-xs shrink-0">
+        <svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewBox="0 0 24 24">
+          <path d="M4 6h16M4 12h16M4 18h7"/>
+        </svg>
+      </button>
+      {% endif %}
+
       <!-- Grey Outline Theme Switcher (Strictly Neutral Slate) -->
-      <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors focus:outline-none" aria-label="Toggle theme">
+      <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors focus:outline-none shrink-0" aria-label="Toggle theme">
         <svg id="icon-sun" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
         </svg>
@@ -651,11 +667,13 @@ def generate(
     output_dir: Path,
     skip_header: bool = False,
     badge: str | None = None,
+    dry_run: bool = False,
 ) -> None:
     if color not in VALID_COLORS:
         print(f"Warning: '{color}' is not a standard Tailwind color. Proceeding anyway.", file=sys.stderr)
 
-    output_dir.mkdir(parents=True, exist_ok=True)
+    if not dry_run:
+        output_dir.mkdir(parents=True, exist_ok=True)
 
     if badge is None:
         badge = APP_METADATA.get(slug, {}).get("badge", "")
@@ -676,21 +694,29 @@ def generate(
     ).join(link_items)
 
     eco_path = output_dir / "_ecosystem_bar.html"
-    eco_path.write_text(
+    eco_content = (
         ECOSYSTEM_BAR_TEMPLATE
         .replace("__COLOR__", color)
         .replace("<!--ECOSYSTEM_LINKS-->", eco_links_block)
     )
-    print(f"Wrote {eco_path}")
+    if dry_run:
+        print(f"[dry-run] Would write {eco_path}")
+    else:
+        eco_path.write_text(eco_content)
+        print(f"Wrote {eco_path}")
 
     # Modular Persona Enclave Partial
     enclave_path = output_dir / "_persona_enclave.html"
-    enclave_path.write_text(PERSONA_ENCLAVE_PARTIAL)
-    print(f"Wrote {enclave_path}")
+    if dry_run:
+        print(f"[dry-run] Would write {enclave_path}")
+    else:
+        enclave_path.write_text(PERSONA_ENCLAVE_PARTIAL)
+        print(f"Wrote {enclave_path}")
 
     # Standard Header (skipped if preserving custom layout)
     if not skip_header:
         header_path = output_dir / "_standard_header.html"
+        l2_label = "Circles & App Toolbar" if slug == "wun" else "App Ribbon"
         header_content = (
             STANDARD_HEADER
             .replace("__COLOR__", color)
@@ -698,19 +724,25 @@ def generate(
             .replace("__SLUG__", slug)
             .replace("___APP_PREFIX__", f"_{slug}")
             .replace("__BADGE__", badge)
+            .replace("__L2_LABEL__", l2_label)
         )
-        header_path.write_text(header_content)
-        print(f"Wrote {header_path} (badge: {badge!r})")
+        if dry_run:
+            print(f"[dry-run] Would write {header_path} (badge: {badge!r})")
+        else:
+            header_path.write_text(header_content)
+            print(f"Wrote {header_path} (badge: {badge!r})")
     else:
         print(f"  ↳ SKIPPED _standard_header.html for '{slug}' (Preserving Custom Layout)")
 
     # Generate safe Tailwind initialization script
     color_hex = COLOR_HEX_MAP.get(color, "#6366f1")
     init_path = output_dir / "_tailwind_safe_init.html"
-    init_path.write_text(
-        TAILWIND_SAFE_INIT_TEMPLATE.replace("#__COLOR_HEX__", color_hex)
-    )
-    print(f"Wrote {init_path}")
+    init_content = TAILWIND_SAFE_INIT_TEMPLATE.replace("#__COLOR_HEX__", color_hex)
+    if dry_run:
+        print(f"[dry-run] Would write {init_path}")
+    else:
+        init_path.write_text(init_content)
+        print(f"Wrote {init_path}")
 
 
 def main() -> None:
@@ -733,10 +765,22 @@ def main() -> None:
         default=None,
         help="Domain badge label (e.g., 'SOCIAL HUB'). Defaults to APP_METADATA lookup.",
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Simulate template generation without writing to disk",
+    )
     args = parser.parse_args()
 
     output_dir = args.output_dir or Path("templates/includes")
-    generate(args.slug, args.color, output_dir, skip_header=args.skip_header, badge=args.badge)
+    generate(
+        args.slug,
+        args.color,
+        output_dir,
+        skip_header=args.skip_header,
+        badge=args.badge,
+        dry_run=args.dry_run,
+    )
 
 
 if __name__ == "__main__":
