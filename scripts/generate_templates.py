@@ -833,6 +833,13 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
         class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 hidden dark:block group-hover:scale-105 transition-transform duration-200" 
       />
     </div>'''
+    elif slug in APP_GLYPHS:
+        glyph = APP_GLYPHS[slug]
+        mascot_block = f'''    <div class="relative group mb-4">
+      <div class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-{color}-500/10 dark:bg-{color}-500/20 border border-{color}-500/20 dark:border-{color}-500/40 flex items-center justify-center text-3xl sm:text-4xl shadow-md group-hover:scale-105 transition-transform duration-200 select-none">
+        <span>{glyph}</span>
+      </div>
+    </div>'''
     else:
         mascot_block = f"""    <div class="relative group mb-4">
       <img 
