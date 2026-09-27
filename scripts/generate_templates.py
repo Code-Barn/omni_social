@@ -420,14 +420,14 @@ STANDARD_HEADER = '''\
     });
   }
 </script>
-<header class="relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/95 border-slate-200 text-slate-900 shadow-sm">
+<header class="relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100">
   <div class="w-full max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between">
 
     <!-- Left: Brand Lockup & Sibling Domain Badge / Geographic Scope Capsule -->
     <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou___SLUG__">
 __BRAND_LOGO__
-        <span class="flex items-center"><span class="text-slate-400 font-medium">iyou</span><span class="text-__COLOR__-600 font-extrabold">___SLUG__</span></span>
+        <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-__COLOR__-600 dark:text-__COLOR__-400 font-extrabold">___SLUG__</span></span>
       </a>
 
       {% if user.is_authenticated or request.user.is_authenticated %}
@@ -435,7 +435,7 @@ __BRAND_LOGO__
         <div class="relative inline-block text-left shrink-0" id="geo-scope-container">
           <button type="button"
                   id="geo-scope-trigger-btn"
-                  class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-__COLOR__-300 bg-__COLOR__-50/70 text-__COLOR__-700 hover:bg-__COLOR__-100 transition select-none focus:outline-none"
+                  class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/70 dark:bg-__COLOR__-950/30 text-__COLOR__-700 dark:text-__COLOR__-300 hover:bg-__COLOR__-100 dark:hover:bg-__COLOR__-900/40 transition select-none focus:outline-none"
                   aria-expanded="false"
                   aria-haspopup="dialog"
                   onclick="toggleGeoScopeModal(event)">
@@ -451,7 +451,7 @@ __BRAND_LOGO__
       {% else %}
         <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->
         <div id="brand-descriptor-pill"
-             class="inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 bg-slate-100/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-600 shrink-0 select-none">
+             class="inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
           __APP_DESCRIPTOR__
         </div>
       {% endif %}
@@ -461,7 +461,7 @@ __BRAND_LOGO__
     <div class="flex items-center gap-1 sm:gap-2">
       {% if user.is_authenticated or request.user.is_authenticated %}
         <!-- Notification Bell -->
-        <button id="notification-bell-btn" type="button" class="relative p-1.5 text-slate-500 hover:text-__COLOR__-600 transition rounded-lg hover:bg-slate-100 focus:outline-none shrink-0" onclick="typeof toggleNotificationDrawer === 'function' && toggleNotificationDrawer()" title="Activity Notifications">
+        <button id="notification-bell-btn" type="button" class="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none shrink-0" onclick="typeof toggleNotificationDrawer === 'function' && toggleNotificationDrawer()" title="Activity Notifications">
           <span class="text-sm">🔔</span>
           <span id="notification-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-__COLOR__-500 rounded-full animate-pulse"></span>
         </button>
@@ -471,18 +471,18 @@ __BRAND_LOGO__
 
         <!-- Direct Actions -->
         {% url 'dashboard' as local_dashboard_url %}
-        <a href="{% if local_dashboard_url %}{{ local_dashboard_url }}{% else %}https://wun.iyou.me/dashboard{% endif %}" class="hidden md:inline-flex text-xs text-slate-400 hover:text-__COLOR__-500 transition font-mono" title="Edit Profile & Settings">
+        <a href="{% if local_dashboard_url %}{{ local_dashboard_url }}{% else %}https://wun.iyou.me/dashboard{% endif %}" class="hidden md:inline-flex text-xs text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition font-mono" title="Edit Profile & Settings">
           [ ⚙️ Edit ]
         </a>
-        <a href="{% url 'oidc_logout' %}" class="hidden md:inline-flex text-xs font-mono text-slate-400 hover:text-rose-600 transition ml-1">
+        <a href="{% url 'oidc_logout' %}" class="hidden md:inline-flex text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition ml-1">
           Sign Out
         </a>
       {% else %}
         <!-- Logged-Out Block: Live Poly Structure -->
         <div class="flex items-center gap-2 text-xs">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/20 bg-amber-50/80 text-amber-900">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/20 bg-amber-50/50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-            <span class="italic text-xs text-slate-600">Sovereign Key Required</span>
+            <span class="italic text-xs text-slate-600 dark:text-slate-400">Sovereign Key Required</span>
           </div>
           <a href="{% url 'oidc_authentication_init' %}" class="px-3 py-1.5 rounded-lg bg-__COLOR__-600 hover:bg-__COLOR__-700 text-white font-medium text-xs shadow-sm transition-all flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -499,7 +499,7 @@ __BRAND_LOGO__
               onclick="toggleL2Header()"
               title="Toggle __L2_LABEL__ (L2)"
               aria-label="Toggle __L2_LABEL__"
-              class="flex items-center justify-center p-1.5 rounded-lg border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-slate-500 transition text-xs shrink-0">
+              class="flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition text-xs shrink-0">
         <svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewBox="0 0 24 24">
           <path d="M4 6h16M4 12h16M4 18h7"/>
         </svg>
@@ -507,7 +507,7 @@ __BRAND_LOGO__
       {% endif %}
 
       <!-- Grey Outline Theme Switcher (Strictly Neutral Slate) -->
-      <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors focus:outline-none shrink-0" aria-label="Toggle theme">
+      <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors focus:outline-none shrink-0" aria-label="Toggle theme">
         <svg id="icon-sun" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
         </svg>
@@ -761,7 +761,7 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
         if link_slug == slug:
             link_html = (
                 f'<a href="{href}" data-app-slug="{link_slug}" '
-                f'class="text-{color}-400 dark:text-{color}-700 font-bold underline">{link_slug}</a>'
+                f'class="text-{color}-400 hover:text-{color}-300 dark:text-{color}-700 dark:hover:text-{color}-600 font-bold underline">{link_slug}</a>'
             )
         else:
             link_html = f'<a href="{href}" data-app-slug="{link_slug}" class="{default_classes}">{link_slug}</a>'
@@ -784,7 +784,7 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
 
     if slug in APP_GLYPHS:
         glyph = APP_GLYPHS[slug]
-        logo_markup = f'''        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-{color}-500/10 border border-{color}-500/30 flex items-center justify-center text-{color}-600 font-extrabold text-xl sm:text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform duration-150 select-none">
+        logo_markup = f'''        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-{color}-500/10 dark:bg-{color}-500/20 border border-{color}-500/30 dark:border-{color}-500/50 flex items-center justify-center text-{color}-600 dark:text-{color}-400 font-extrabold text-xl sm:text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform duration-150 select-none">
           <span>{glyph}</span>
         </div>'''
     else:
@@ -792,7 +792,7 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
           src="{{% static 'img/logo_square_sm.png' %}}"
           onerror="this.onerror=null;this.src='{{% static \\'img/logo_square.png\\' %}}';"
           alt="{slug}"
-          class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 shrink-0 group-hover:scale-105 transition-transform duration-150"
+          class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150"
         />'''
 
     l2_label = "Circles & App Toolbar" if slug == "wun" else "App Ribbon"
