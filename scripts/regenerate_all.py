@@ -56,6 +56,7 @@ APPS = {
     "stay":    ("yellow",    "iyou_stay",        "flat"),
     "dev":     ("zinc",      "iyou_dev",         "flat"),
     "spot":    ("pink",      "iyou_spot",        "flat"),
+    "baba":    ("blue",      "iyou_baba",        "flat"),
 }
 
 # ── Layout → include path mapping ──────────────────────────────────────

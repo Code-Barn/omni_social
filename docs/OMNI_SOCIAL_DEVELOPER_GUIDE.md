@@ -1,13 +1,13 @@
 # DEVELOPER_GUIDE.md — iyou_ Ecosystem
 
 **Last updated:** 2026-08-19
-**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 19 satellites operational. Phase 2/3/4 roadmap defined.
+**Status:** Layer 0 complete. Layer 1 (PKCE) complete. All 20 satellites operational. Phase 2/3/4 roadmap defined.
 
 ---
 
 ## 1. Repository Map
 
-### Ecosystem Bar Apps (19 — protocol order)
+### Ecosystem Bar Apps (20 — protocol order)
 | # | Repo | Path | Stack | Slug | Color | Role |
 |:--|:---|:---|:---|:---|:---|:---|
 | 1 | iyou_idp | `~/CODE_BASE/iyou_idp/` | Django | idp | — | Identity Provider. System root. OIDC provider. |
@@ -29,6 +29,7 @@
 | 17 | iyou_stay | `~/CODE_BASE/iyou_stay/` | Django | stay | yellow | Hospitality & Accommodation. |
 | 18 | iyou_dev | `~/CODE_BASE/iyou_dev/` | Django | dev | zinc | Developer Portal & API Docs. |
 | 19 | iyou_spot | `~/CODE_BASE/iyou_spot/` | Django | spot | pink | Local Discovery & Recommendations. |
+| 20 | iyou_baba | `~/CODE_BASE/iyou_baba/` | Django | baba | blue | Sovereign Sticker Vault, Discovery Index & Curation Foundry. |
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -57,7 +58,7 @@ Layer 0  —  Ecosystem standardization (templates, colors, roster)
 
 **Layer 0** is the foundation. Every app gets standard header templates generated from `omni_social/generate_templates.py`. This is complete.
 
-**Layer 1** is PKCE authentication. All 18 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
+**Layer 1** is PKCE authentication. All 19 satellite apps (excluding iyou_idp, which is the provider) are verified secretless. This is complete.
 
 **Layer 2** is app-specific. Each repo has its own feature work tracked in its `TODO.md`.
 
@@ -104,6 +105,7 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 | iyou_stay | `~/CODE_BASE/iyou_stay/templates/includes/` |
 | iyou_dev | `~/CODE_BASE/iyou_dev/templates/includes/` |
 | iyou_spot | `~/CODE_BASE/iyou_spot/templates/includes/` |
+| iyou_baba | `~/CODE_BASE/iyou_baba/templates/includes/` |
 | iyou_poly | `~/CODE_BASE/iyou_poly/apps/core/templates/includes/` |
 | iyou_ride | `~/CODE_BASE/iyou_ride/apps/core/templates/includes/` |
 | iyou_clar | `~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/` |
@@ -415,16 +417,17 @@ https://walk.iyou.me     — walk
 https://stay.iyou.me     — stay
 https://dev.iyou.me      — dev
 https://spot.iyou.me     — spot
+https://baba.iyou.me     — baba
 ```
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 19 app links
+_ecosystem_bar.html        — top slide-down bar with all 20 app links
 _standard_header.html      — main header with auth state, branding, and theme toggle
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```

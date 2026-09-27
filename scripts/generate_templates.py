@@ -2,7 +2,7 @@
 """Generate ecosystem header templates for an iyou_ app.
 
 19-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -18,7 +18,7 @@ import argparse
 import sys
 from pathlib import Path
 
-# 19-App Canonical Roster with palette colors matching DOC.md.
+# 20-App Canonical Roster with palette colors matching DOC.md.
 # Default classes include dark-mode variants for the Layer 0 contrast
 # inversion (drawer is crisp white in dark mode).
 ECOSYSTEM_APPS = [
@@ -41,6 +41,7 @@ ECOSYSTEM_APPS = [
     ("stay", "https://stay.iyou.me", "text-yellow-400 hover:text-yellow-300 dark:text-yellow-700 dark:hover:text-yellow-600"),
     ("dev", "https://dev.iyou.me", "text-zinc-400 hover:text-zinc-300 dark:text-zinc-600 dark:hover:text-zinc-900"),
     ("spot", "https://spot.iyou.me", "text-pink-400 hover:text-pink-300 dark:text-pink-700 dark:hover:text-pink-600"),
+    ("baba", "https://baba.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
 ]
 
 # Canonical Brand Descriptors for Layer 1 unauthenticated brand cluster pill
@@ -64,6 +65,7 @@ APP_DESCRIPTORS = {
     "stay": "HOSPITALITY",
     "dev": "DEVELOPER PORTAL",
     "spot": "LOCAL DISCOVERY",
+    "baba": "STICKER VAULT",
 }
 
 APP_COLORS = {
@@ -71,7 +73,7 @@ APP_COLORS = {
     "hive": "orange", "ride": "lime", "dctech": "indigo", "safe": "rose",
     "talk": "cyan", "clar": "emerald", "play": "amber", "blog": "sky",
     "help": "red", "draw": "fuchsia", "life": "sky", "walk": "green",
-    "stay": "yellow", "dev": "zinc", "spot": "pink"
+    "stay": "yellow", "dev": "zinc", "spot": "pink", "baba": "blue"
 }
 
 # App Domain Badge Registry — rectangular monospace domain badges for Layer 1.
@@ -105,7 +107,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       </button>
     </div>
 
-    <!-- 19-App Links Flow -->
+    <!-- 20-App Links Flow -->
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono py-1">
 <!--ECOSYSTEM_LINKS-->
     </div>
@@ -695,7 +697,7 @@ def generate(
     if badge is None:
         badge = APP_DESCRIPTORS.get(slug, APP_METADATA.get(slug, {}).get("badge", slug.upper()))
 
-    # 19-App Multi-Colored Stream (DOC.md)
+    # 20-App Multi-Colored Stream (DOC.md)
     link_items = []
     for link_slug, href, default_classes in ECOSYSTEM_APPS:
         if link_slug == slug:
@@ -765,7 +767,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot")
+    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba")
     parser.add_argument("color", help=f"Tailwind color name. Options: {', '.join(VALID_COLORS)}")
     parser.add_argument(
         "--output-dir",

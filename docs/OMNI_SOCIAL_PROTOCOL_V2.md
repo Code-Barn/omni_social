@@ -273,6 +273,7 @@ Every new app follows the same deployment pipeline:
 | stay.iyou.me | iyou_stay | iyou-stay | Django |
 | dev.iyou.me | iyou_dev | iyou-dev | Django |
 | spot.iyou.me | iyou_spot | iyou-spot | Django |
+| baba.iyou.me | iyou_baba | iyou-baba | Django |
 | home.iyou.me | iyou_home | — | Tauri/Rust (local) |
 | relay.iyou.me | Nostr Relay | nostr-relay | Rust |
 | chat.iyou.me | Prosody XMPP | prosody | Prosody |
@@ -441,3 +442,4 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | stay | https://stay.iyou.me |
 | dev | https://dev.iyou.me |
 | spot | https://spot.iyou.me |
+| baba | https://baba.iyou.me |

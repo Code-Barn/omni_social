@@ -7,7 +7,7 @@
 ## Sprint Queue
 
 - [ ] **Phase 1 Integrity Track 1:** Standardize `INVARIANT_ALERT_PUSH` wire schema in `docs/ecosystem_shared/` alongside `PROJECT_ZERO_SPEC.md` and implement client HUD listeners across satellites.
-- [ ] **Phase 1 Integrity Track 2:** Audit all 19 satellite admin interfaces (`admin.py`) to enforce strict `readonly_fields`, `editable=False`, and immutable database constraints on raw DIDs, signatures, and cryptographic payloads.
+- [ ] **Phase 1 Integrity Track 2:** Audit all 20 satellite admin interfaces (`admin.py`) to enforce strict `readonly_fields`, `editable=False`, and immutable database constraints on raw DIDs, signatures, and cryptographic payloads.
 - [ ] **Phase 1 Integrity Track 3:** Audit `iyou_home` signature bridge (`src-tauri/src/bridge.rs`) for strict fail-closed gating, Level 0 Air-Gap enforcement, and ±900s crypto-temporal drift validation.
 - [ ] **Phase 2 Track 1:** Deploy the Multi-Stage Maturin Rust compilation workflow inside `iyou_name` to unlock low-latency chart layouts.
 - [ ] **RFC-006 Satellite Bridge Client Hydration (iyou_wun):** Wire bridge client to emit `window.dispatchEvent(new CustomEvent("meshProfileSync", { detail: profile }))` on `profile_sync` frames to reactively hydrate `.mesh-user-handle` and `.mesh-user-avatar`.
@@ -104,6 +104,7 @@
 - [x] **Protocol Integrity & Post-Mortem Governance Specifications** — authored canonical `docs/strategy/PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md` (existential risk mitigation, Purpose Trust / EFF / SFC poison pills, client-side invariant verification engine, Merkle vote root domain separation, temporal drift guards, dead-man decay) and `docs/strategy/IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md` (Phase 1/2/3 tactical rollout, `INVARIANT_ALERT_PUSH` wire contract, read-only DB guards) — **Done 2026-08-24**
 - [x] **RFC-006 Universal Profile Metadata & Reactive Header Hydration** — canonical spec adopted; `_standard_header.html` and `_persona_enclave.html` updated with `.mesh-user-handle`, `.mesh-user-avatar`, and reactive `meshProfileSync` listener; `scripts/generate_templates.py` and `scripts/sync_ecosystem_specs.py` matrix updated; `iyou_home` v0.2.2 released (RFC-001 through RFC-006 implemented) — **Done 2026-09-19**
 - [x] **Universal Geographic Subdomain Navigation System** — Layer 0 geographic scope preservation (`initEcosystemScopePreservation()` + `data-app-slug` anchor tagging) and Layer 1 auth-gated brand lockup (`#geo-scope-trigger-btn` + hierarchical ladder modal `#geo-scope-modal`); propagated fleet-wide across all 19 applications via `scripts/regenerate_all.py` — **Done 2026-09-23**
+- [x] **20-App Ecosystem Roster** — onboarded iyou_baba (baba.iyou.me) to canonical roster; Layer 0/1 templates generated; spec propagated — **Done 2026-09-27**
 
 ---
 
@@ -164,6 +165,7 @@
 | iyou_stay | yellow | 🟡 | 🟡 | 🟡 Onboarding | Hospitality & Accommodation. |
 | iyou_dev | zinc | 🟡 | 🟡 | 🟡 Onboarding | Developer Portal & API Docs. |
 | iyou_spot | pink | 🟡 | 🟡 | 🟡 Onboarding | Local Discovery & Recommendations. |
+| iyou_baba | blue | ✅ | ✅ | 🟢 Operational | PKCE Secretless. Client ID: `iyou-baba-satellite-client`. Dev port: 8016. Cookie namespaces: `baba_sessionid`, `baba_csrftoken`. |
 | iyou_home | — | — | ✅ | — | v0.2.2 released (RFC-001 through RFC-006 implemented). SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
 | **Supporting** | | | | | |
 | did_rust | — | — | — | — | SEC-003: Submodule alignment enforcement |
