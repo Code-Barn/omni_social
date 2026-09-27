@@ -788,12 +788,12 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
           <span>{glyph}</span>
         </div>'''
     else:
-        logo_markup = f'''        <img
+        logo_markup = f"""        <img
           src="{{% static 'img/logo_square_sm.png' %}}"
-          onerror="this.onerror=null;this.src='{{% static \\'img/logo_square.png\\' %}}';"
+          onerror="this.onerror=null;this.src='{{% static 'img/logo_square.png' %}}';"
           alt="{slug}"
           class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150"
-        />'''
+        />"""
 
     l2_label = "Circles & App Toolbar" if slug == "wun" else "App Ribbon"
 
