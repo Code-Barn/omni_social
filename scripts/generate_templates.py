@@ -79,9 +79,9 @@ APP_COLORS = {
 # Canonical Satellite Missions for Layer 3 Footer (§8.4)
 APP_MISSIONS = {
     "idp": "Root Identity Provider & Sovereign Authentication",
-    "wun": "Profile & Sovereign Social Graph",
-    "poly": "Stateless Consensus Engine & Merkle-Sealed Democratic Ledger",
-    "name": "Decentralized Naming & Sovereign Registry",
+    "wun": "Social Hub & Sovereign Profile Space",
+    "poly": "Stateless Consensus Engine & Governance Ledger",
+    "name": "Kinship Graph & Lineage Provenance Ledger",
     "hive": "Communal Vaults & Legal Proofs",
     "ride": "Sovereign Transport & Auction Dispatch",
     "dctech": "Corporate Portal & Security Hardening",
@@ -91,13 +91,13 @@ APP_MISSIONS = {
     "play": "Athletics Master & Sovereign Events",
     "blog": "Censorship-Resistant Sovereign Publishing",
     "help": "Help, Documentation & User Guidance",
-    "draw": "Collaborative Canvas & Visual Mesh",
+    "draw": "Visual Creation Studio",
     "life": "Memorial & Sovereign Legacy Archive",
     "walk": "Pedestrian Navigation & Sovereign Mesh",
     "stay": "Hospitality & Sovereign Spaces",
     "dev": "Mesh Operations & Developer Portal",
     "spot": "Local Geolocation & Community Discovery",
-    "baba": "Sovereign Sticker Vault, Discovery Index & Curation Foundry",
+    "baba": "Sovereign Sticker Vault & Curation Foundry",
 }
 
 # Companion Mascots (§8.3)
@@ -371,8 +371,8 @@ __MASCOT_BLOCK__
     <div class="space-y-1 max-w-md">
       <div class="flex items-center justify-center gap-1.5 font-bold tracking-tight">
         <span class="text-slate-400 dark:text-slate-500">iyou</span><span class="text-__COLOR__-600 dark:text-__COLOR__-400 font-bold tracking-tight">___SLUG__</span>
-        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-__COLOR__-100 dark:bg-__COLOR__-950/60 text-__COLOR__-700 dark:text-__COLOR__-300 border border-__COLOR__-200 dark:border-__COLOR__-800/60 ml-1">
-          __VERSION_CHIP__
+        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-__COLOR__-50 text-__COLOR__-700 border border-__COLOR__-200 dark:bg-__COLOR__-950/60 dark:text-__COLOR__-300 dark:border-__COLOR__-800/60 ml-1">
+          v1.0
         </span>
       </div>
       <p class="text-xs font-mono text-slate-500 dark:text-slate-400">
@@ -381,14 +381,14 @@ __MASCOT_BLOCK__
     </div>
 
     <!-- Protocol & Network Metadata -->
-    <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-400 dark:text-slate-500">
-      <span>Relay: <span class="text-slate-600 dark:text-slate-400">ws://127.0.0.1:9003</span></span>
+    <div class="mt-6 max-w-xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-400 dark:text-slate-500">
+      <span>Relay: <span class="text-slate-600 dark:text-slate-400 font-semibold">ws://127.0.0.1:9003</span></span>
       <span>•</span>
-      <span>Enclave Bridge: <span class="text-slate-600 dark:text-slate-400">127.0.0.1:9001</span></span>
+      <span>Enclave: <span class="text-slate-600 dark:text-slate-400 font-semibold">127.0.0.1:9001</span></span>
       <span>•</span>
-      <span>License: <span class="text-slate-600 dark:text-slate-400">AGPL-3.0</span></span>
+      <span>License: <span class="text-slate-600 dark:text-slate-400 font-semibold">AGPL-3.0</span></span>
       <span>•</span>
-      <span>Blossom: <span class="text-slate-600 dark:text-slate-400">cdn.iyou.me</span></span>
+      <span>Blossom: <span class="text-slate-600 dark:text-slate-400 font-semibold">cdn.iyou.me</span></span>
     </div>
 
   </div>
@@ -834,21 +834,20 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
       />
     </div>'''
     else:
-        glyph = APP_GLYPHS.get(slug, "🏷️" if slug == "baba" else slug[:2].upper())
-        mascot_block = f'''    <div class="relative group mb-4">
-      <div class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl bg-{color}-500/10 dark:bg-{color}-500/20 border border-{color}-500/20 dark:border-{color}-500/40 flex items-center justify-center text-3xl sm:text-4xl shadow-md group-hover:scale-105 transition-transform duration-200 select-none">
-        <span>{glyph}</span>
-      </div>
-    </div>'''
-
-    version_chip = "v2.0 Greenfield" if slug == "poly" else "v0.1.0 Greenfield"
+        mascot_block = f"""    <div class="relative group mb-4">
+      <img 
+        src="{{% static 'img/logo_square.png' %}}" 
+        alt="{slug}" 
+        class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none"
+        onerror="this.onerror=null;this.src='{{% static 'img/logo_square_sm.png' %}}';"
+      />
+    </div>"""
 
     return (
         FOOTER_TEMPLATE
         .replace("__COLOR__", color)
         .replace("___SLUG__", f"_{slug}")
         .replace("__SLUG__", slug)
-        .replace("__VERSION_CHIP__", version_chip)
         .replace("__MISSION__", mission)
         .replace("__MASCOT_BLOCK__\n", f"{mascot_block}\n")
     )
