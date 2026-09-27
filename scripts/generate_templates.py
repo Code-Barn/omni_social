@@ -397,7 +397,8 @@ STANDARD_HEADER = '''\
         {% include "includes/_persona_enclave.html" %}
 
         <!-- Direct Actions -->
-        <a href="{% url 'dashboard' %}" class="hidden md:inline-flex text-xs text-slate-400 hover:text-__COLOR__-500 dark:hover:text-__COLOR__-400 transition font-mono" title="Edit Profile & Settings">
+        {% url 'dashboard' as local_dashboard_url %}
+        <a href="{% if local_dashboard_url %}{{ local_dashboard_url }}{% else %}https://wun.iyou.me/dashboard{% endif %}" class="hidden md:inline-flex text-xs text-slate-400 hover:text-__COLOR__-500 dark:hover:text-__COLOR__-400 transition font-mono" title="Edit Profile & Settings">
           [ ⚙️ Edit ]
         </a>
         <a href="{% url 'oidc_logout' %}" class="hidden md:inline-flex text-xs font-mono text-slate-400 hover:text-rose-400 transition ml-1">
@@ -767,8 +768,8 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", help="App slug. Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba")
-    parser.add_argument("color", help=f"Tailwind color name. Options: {', '.join(VALID_COLORS)}")
+    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba")
+    parser.add_argument("color", nargs="?", default=None, help=f"Tailwind color name (default: auto from slug). Options: {', '.join(VALID_COLORS)}")
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -792,10 +793,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    slug = args.slug
+    color = args.color or APP_COLORS.get(slug, "violet")
     output_dir = args.output_dir or Path("templates/includes")
     generate(
-        args.slug,
-        args.color,
+        slug,
+        color,
         output_dir,
         skip_header=args.skip_header,
         badge=args.badge,
