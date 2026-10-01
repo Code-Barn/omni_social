@@ -371,7 +371,7 @@ __MASCOT_BLOCK__
     <div class="space-y-1 max-w-md">
       <div class="flex items-center justify-center gap-1.5 font-bold tracking-tight">
         <span class="text-slate-400 dark:text-slate-500">iyou</span><span class="text-__COLOR__-600 dark:text-__COLOR__-400 font-bold tracking-tight">___SLUG__</span>
-        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-__COLOR__-50 text-__COLOR__-700 border border-__COLOR__-200 dark:bg-__COLOR__-950/60 dark:text-__COLOR__-300 dark:border-__COLOR__-800/60 ml-1">
+        <span class="text-xs font-mono font-normal px-2 py-0.5 rounded-full bg-__COLOR__-100 text-__COLOR__-700 border border-__COLOR__-200 dark:bg-__COLOR__-950/60 dark:text-__COLOR__-300 dark:border-__COLOR__-800/60 ml-1">
           v1.0
         </span>
       </div>
@@ -451,7 +451,7 @@ __BRAND_LOGO__
       {% else %}
         <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->
         <div id="brand-descriptor-pill"
-             class="inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
+             class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
           __APP_DESCRIPTOR__
         </div>
       {% endif %}
@@ -479,13 +479,13 @@ __BRAND_LOGO__
         </a>
       {% else %}
         <!-- Logged-Out Block: Live Poly Structure -->
-        <div class="flex items-center gap-2 text-xs">
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/20 bg-amber-50/50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-            <span class="italic text-xs text-slate-600 dark:text-slate-400">Sovereign Key Required</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
+          <div class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border border-amber-500/20 bg-amber-50/50 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 shrink-0">
+            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span class="hidden sm:inline italic text-xs text-slate-600 dark:text-slate-400">Sovereign Key Required</span>
           </div>
-          <a href="{% url 'oidc_authentication_init' %}" class="px-3 py-1.5 rounded-lg bg-__COLOR__-600 hover:bg-__COLOR__-700 text-white font-medium text-xs shadow-sm transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <a href="{% url 'oidc_authentication_init' %}" class="px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-__COLOR__-600 hover:bg-__COLOR__-700 text-white font-medium text-xs shadow-sm transition-all flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
             </svg>
             <span>Authenticate</span>
