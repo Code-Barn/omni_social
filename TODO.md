@@ -105,6 +105,7 @@
 - [x] **RFC-006 Universal Profile Metadata & Reactive Header Hydration** — canonical spec adopted; `_standard_header.html` and `_persona_enclave.html` updated with `.mesh-user-handle`, `.mesh-user-avatar`, and reactive `meshProfileSync` listener; `scripts/generate_templates.py` and `scripts/sync_ecosystem_specs.py` matrix updated; `iyou_home` v0.2.2 released (RFC-001 through RFC-006 implemented) — **Done 2026-09-19**
 - [x] **Universal Geographic Subdomain Navigation System** — Layer 0 geographic scope preservation (`initEcosystemScopePreservation()` + `data-app-slug` anchor tagging) and Layer 1 auth-gated brand lockup (`#geo-scope-trigger-btn` + hierarchical ladder modal `#geo-scope-modal`); propagated fleet-wide across all 19 applications via `scripts/regenerate_all.py` — **Done 2026-09-23**
 - [x] **20-App Ecosystem Roster** — onboarded iyou_baba (baba.iyou.me) to canonical roster; Layer 0/1 templates generated; spec propagated — **Done 2026-09-27**
+- [x] Standardize Multi-SAN HTTP-01 Ingress & RTL Locality Routing across Poly and Wun — **Done 2026-10-01**
 
 ---
 

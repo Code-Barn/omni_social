@@ -280,3 +280,81 @@ Every satellite implementing this specification MUST maintain a test suite match
 11. **`test_invalid_state_raises_404`:** `dkc.zz.us.<app>.iyou.me` $\rightarrow$ raises `Http404`
 12. **`test_localhost_bare_returns_global`:** `localhost:8000` $\rightarrow$ `scope is None`
 13. **`test_localhost_with_geo`:** `us.localhost:8000` $\rightarrow$ `scope == "us"`
+
+---
+
+## 6. Production Ingress & TLS Architecture
+
+### 6.1 The HTTP-01 Wildcard Trap & Order Stalling
+In Kubernetes clusters running cert-manager with Let's Encrypt HTTP-01 solvers (`letsencrypt-prod`), requesting wildcard domains such as `*.app.iyou.me` causes ACME Certificate requests and Challenge orders to **stall indefinitely**.
+
+This occurs because:
+1. **Boulder Protocol Enforcement:** The ACME specification (RFC 8555 §8.4) and Let's Encrypt's Boulder CA implementation strictly reject HTTP-01 challenges for wildcard identifiers (`acme:error:malformed: Cannot issue for wildcard domain: HTTP-01 challenge not supported`). Wildcard domains require DNS-01 verification.
+2. **RFC 6125 Single-Label Limitation:** Even under DNS-01 validation, an x509 wildcard certificate (`*.app.iyou.me`) only validates a single domain label depth (`us.<app>.iyou.me`). It DOES NOT match multi-tier geographic subdomains such as `il.us.<app>.iyou.me` or `dkc.il.us.<app>.iyou.me`.
+3. **Fallback Degrade:** When cert-manager stalls or fails to provision a certificate, Traefik serves its default self-signed certificate (`TRAEFIK DEFAULT CERT`), causing browser TLS warnings and API connection termination.
+
+### 6.2 The Production Standard: Explicit Multi-SAN HTTP-01 Certificates
+To achieve fully automated, trusted TLS across multi-tier geographic subdomains under sovereign network policies (without commercial DNS APIs), all satellite applications MUST use the **Multi-SAN HTTP-01** configuration established in production by `iyou_clar` (`k3s_vm/apps/iyou-clar/values.yaml`).
+
+Helm chart `values.yaml` manifests MUST explicitly declare every tier of the geographic hierarchy under BOTH `ingress.hosts` and `ingress.tls.hosts`:
+
+```yaml
+ingress:
+  enabled: true
+  className: traefik
+  clusterIssuer: letsencrypt-prod
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: <app>.iyou.me
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+    - host: us.<app>.iyou.me
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+    - host: il.us.<app>.iyou.me
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+    - host: dkc.il.us.<app>.iyou.me
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls:
+    - secretName: iyou-<app>-tls-http01
+      hosts:
+        - <app>.iyou.me
+        - us.<app>.iyou.me
+        - il.us.<app>.iyou.me
+        - dkc.il.us.<app>.iyou.me
+```
+
+Because each SAN is a concrete fully qualified domain name (FQDN), cert-manager spins up standard HTTP-01 challenge pods and solves `/.well-known/acme-challenge/` tokens over port 80, obtaining a single valid, multi-SAN production certificate from Let's Encrypt.
+
+### 6.3 Traefik IngressRoute Subdomain Capture
+While standard Ingress resources handle ACME challenge path routing and TLS secret association, routing dynamic locality subdomains through the proxy to the container service MUST be handled via Traefik's `IngressRoute` CRD.
+
+The `IngressRoute` MUST match subdomains using `HostRegexp` with dot-preservation regex:
+
+```yaml
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: {{ include "<app>.fullname" . }}-wildcard
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: HostRegexp(`{subdomain:[a-z0-9.-]+}.<app>.iyou.me`)
+      kind: Rule
+      services:
+        - name: {{ include "<app>.fullname" . }}
+          port: {{ .Values.service.port }}
+  tls:
+    secretName: {{ .Values.ingress.tls[0].secretName }}
+```
+
+This ensures Traefik forwards all nested locality requests to Django with the full hostname intact, enabling `GeographicRoutingMiddleware` to parse and tokenize `request.get_host()` right-to-left.
+
