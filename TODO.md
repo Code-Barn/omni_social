@@ -87,6 +87,8 @@
 
 ## Cross-Repo Infrastructure
 
+- [ ] **DYNAMIC-L2-VOTING — Dynamic Ephemeral L2 Burners:** Hub-side codification complete (`docs/PROJECT_ZERO_SPEC.md` §3.4 — pre-tagged voting personas forbidden, on-demand `derivation_index = max + 1`, nullifier-only double-vote prevention `SHA-256(holder_did || challenge)`, `DERIVE_EPHEMERAL_BURNER` user-gated frame). Tickets DLV-101…DLV-108 tracked in `docs/satellite-coordination.md`; outstanding: iyou_home allocator + frame, iyou_poly nullifier ledger + sensitive-ballot salt rule, iyou_wun ephemeral selection UX.
+- [ ] **NAME-KINSHIP-GATE — Lineage & Kinship Attestation (`KinshipAttestation`):** Hub-side codification complete (`docs/PROJECT_ZERO_SPEC.md` §4.4 — `parent_did` / `root_ancestor_id` / `branch_id` / `generation_depth` VC schema, Branch Anchor issuer model, zero-PII gating over the Port 9001 bridge with decision-only persistence). Tickets NKG-101…NKG-108 tracked in `docs/satellite-coordination.md`; outstanding: iyou_home issuance + bounded chain verification, iyou_name gate predicate + branch management surface.
 - [x] 11-App Absolute Roster enforced across all templates and docs — **Done 2026-07-13**
 - [x] `generate_templates.py` updated: ECOSYSTEM_LINKS to 11 apps, separator fix, snap-start/shrink-0 classes — **Done 2026-07-13**
 - [x] Canonical `_ecosystem_bar.html` — all 11 apps in protocol order — **Done 2026-07-13**
