@@ -13,9 +13,9 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ## Ecosystem Architecture
 
-### 19-App Ecosystem Roster (protocol order)
+### 20-App Ecosystem Roster (protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
 ```
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
@@ -89,6 +89,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_stay | yellow | stay | Hospitality & Accommodation |
 | iyou_dev | zinc | dev | Developer Portal & API Docs |
 | iyou_spot | pink | spot | Local Discovery & Recommendations |
+| iyou_baba | blue | baba | Sovereign Sticker Vault |
 
 ### Available colors for new apps
 `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`

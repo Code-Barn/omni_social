@@ -419,7 +419,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | 30023 | Long-form / Poll | `iyou_wun` + Poly | Articles + poll definitions |
 | 9112 | Trust attestation | `iyou_safe` | Web-of-Trust graph sync |
 
-## Appendix C: Ecosystem App Links (19-App Absolute Roster)
+## Appendix C: Ecosystem App Links (20-App Absolute Roster)
 
 | Label | URL |
 |-------|-----|

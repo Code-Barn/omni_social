@@ -35,7 +35,7 @@ SCRIPT_DIR = HUB_ROOT / "scripts"
 VALID_COLORS = [
     "amber", "purple", "emerald", "rose", "cyan", "teal",
     "indigo", "blue", "pink", "orange", "lime", "sky",
-    "violet", "fuchsia", "red", "green", "yellow",
+    "violet", "fuchsia", "red", "green", "yellow", "zinc",
 ]
 
 PKCE_TICKET_TARGETS = [
