@@ -358,3 +358,76 @@ spec:
 
 This ensures Traefik forwards all nested locality requests to Django with the full hostname intact, enabling `GeographicRoutingMiddleware` to parse and tokenize `request.get_host()` right-to-left.
 
+---
+
+## 7. Cross-Satellite Deep Linking Protocol (Wun <-> Poly)
+
+### 7.1 Canonical Deep Link Formats
+Cross-satellite references between civic deliberation (`iyou_wun`) and decisive voting dockets (`iyou_poly`) MUST strictly preserve the active geographic scope across subdomain hops.
+
+1. **Wun Deliberation $\rightarrow$ Poly Voting Docket:**
+   - **Scoped:** `https://{scope}.poly.iyou.me/dockets/{docket_identifier}/?origin_event={nostr_event_id}`
+   - **Global:** `https://poly.iyou.me/dockets/{docket_identifier}/?origin_event={nostr_event_id}`
+   - *Semantics:* Directs citizens from a Nostr deliberation thread on Wun directly to the corresponding voting docket on Poly. The `origin_event` query parameter anchors the ballot to the original deliberation thread event hash.
+
+2. **Poly Ballot $\rightarrow$ Wun Discussion Thread:**
+   - **Scoped:** `https://{scope}.wun.iyou.me/feed?thread={nostr_event_id}` (fallback: `https://{scope}.wun.iyou.me/feed?docket={docket_id}`)
+   - **Global:** `https://wun.iyou.me/feed?thread={nostr_event_id}` (fallback: `https://wun.iyou.me/feed?docket={docket_id}`)
+   - *Semantics:* Directs voting participants from Poly's voting chambers to the public deliberation feed on Wun. If the primary `nostr_event_id` is unknown, the satellite falls back to querying `?docket={docket_id}` to resolve the thread.
+
+3. **Global Mesh Fallback:**
+   - When `request.geographic_scope` is null, empty, or equals global scope, the `{scope}.` subdomain prefix **MUST BE OMITTED**:
+     - `https://poly.iyou.me/dockets/{docket_identifier}/` $\longleftrightarrow$ `https://wun.iyou.me/feed?thread={nostr_event_id}`
+
+### 7.2 Django Server-Side URL Builder Pattern
+All satellites implementing SPEC-008 MUST provide the standard `build_scoped_url` utility (e.g. inside `apps/core/utils.py` or as a template tag):
+
+```python
+from django.http import HttpRequest
+
+
+def build_scoped_url(target_app: str, path: str, request: HttpRequest) -> str:
+    """Build a cross-satellite URL preserving the active geographic scope."""
+    scope = getattr(request, "geographic_scope", None)
+    base_host = f"{scope}.{target_app}.iyou.me" if scope else f"{target_app}.iyou.me"
+    clean_path = path if path.startswith("/") else f"/{path}"
+    return f"https://{base_host}{clean_path}"
+```
+
+In Django templates, satellites can expose this via a simple template filter or tag:
+```django
+<a href="{% scoped_url 'poly' docket.get_absolute_url %}" class="...">Vote on Ballot ↗</a>
+```
+
+### 7.3 Client-Side Scope Anchor Contract
+For dynamic card rendering, client-side SPA views, and Nostr event renderers where HTML is generated in the browser, anchors targeting sibling satellites MUST include the `data-cross-satellite="{slug}"` attribute:
+
+```html
+<!-- Authored in Wun client card renderer -->
+<a href="/dockets/dkt-2026-chi-042/" data-cross-satellite="poly" class="docket-link">
+  Civic Ballot #42 ↗
+</a>
+```
+
+During DOM hydration, client scripts scan for `[data-cross-satellite]` and dynamically prefix the active hostname scope:
+
+```javascript
+function hydrateCrossSatelliteAnchors() {
+  const host = window.location.hostname.toLowerCase();
+  const match = host.match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)*)\.(?:[a-z0-9_-]+)\.iyou\.me$/);
+  if (!match) return;
+  const scope = match[1];
+  const reserved = ['api', 'admin', 'ws', 'relay', 'localhost', '127.0.0.1', 'auth', 'media', 'static', 'blossom'];
+  if (reserved.includes(scope)) return;
+
+  document.querySelectorAll('a[data-cross-satellite]').forEach(el => {
+    const targetSlug = el.getAttribute('data-cross-satellite');
+    if (!targetSlug || targetSlug === 'idp' || targetSlug === 'dev') return;
+    const path = el.getAttribute('href') || '/';
+    const cleanPath = path.startsWith('/') ? path : '/' + path;
+    el.href = `https://${scope}.${targetSlug}.iyou.me${cleanPath}`;
+  });
+}
+```
+This guarantees that deep links rendered via WebSocket pushes, Nostr event feeds, and asynchronous fetch updates never strip the user's locality jurisdiction.
+
