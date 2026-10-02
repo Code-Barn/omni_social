@@ -52,9 +52,10 @@ python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_
 ```
 
 ### Template locations vary by repo structure
-- **Flat:** `templates/includes/` — play, wun, hive, name, safe, talk, draw, life
-- **Django project:** `apps/core/templates/includes/` — poly, ride
+- **Flat:** `templates/includes/` — play, wun, poly, name, safe, talk, help, draw, life, walk, stay, dev, spot, baba
+- **Django project:** `apps/core/templates/includes/` — ride
 - **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website, blog
+- **React SPA:** `frontend/src/components/layout/` — hive
 - **Tauri/Rust:** No templates — iyou_home, iyou_mobile (desktop/mobile enclaves)
 - **Rust crate:** No templates — did_rust, iyou_name_rust (shared libraries)
 

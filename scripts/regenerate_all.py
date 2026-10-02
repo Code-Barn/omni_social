@@ -23,8 +23,9 @@ HUB_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_DIR = HUB_ROOT / "scripts"
 BASE_DIR = Path("/Users/macuser/CODE_BASE")
 
-# Preserve custom Layer 1 headers for designated satellites
-PRESERVE_LAYER_1_APPS: set[str] = {"poly", "name"}
+# All satellite apps receive the standardized canonical Layer 1 header.
+# No custom exceptions are preserved.
+PRESERVE_LAYER_1_APPS: set[str] = set()
 
 sys.path.insert(0, str(SCRIPT_DIR))
 from generate_templates import APP_METADATA  # noqa: E402
@@ -135,10 +136,6 @@ def regenerate_app(
     if not color:
         return False, "no color assigned (provider/root app)"
 
-    skip_header = slug in PRESERVE_LAYER_1_APPS
-    if skip_header:
-        print(f"  ↳ SKIPPED _standard_header.html for '{slug}' (Preserving Custom Layout)")
-
     badge = APP_METADATA.get(slug, {}).get("badge", "")
 
     cmd = [
@@ -149,8 +146,6 @@ def regenerate_app(
     ]
     if badge:
         cmd.extend(["--badge", badge])
-    if skip_header:
-        cmd.append("--skip-header")
 
     if dry_run:
         return False, f"would run: {' '.join(cmd)}"

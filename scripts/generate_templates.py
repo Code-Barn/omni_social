@@ -182,8 +182,8 @@ APP_METADATA = {
     for slug, color in APP_COLORS.items()
 }
 
-# Preserve custom Layer 1 headers for designated satellites
-PRESERVE_LAYER_1_APPS: set[str] = {"poly", "name"}
+# PRESERVE_LAYER_1_APPS is emptied: all apps receive canonical Layer 1 header
+PRESERVE_LAYER_1_APPS: set[str] = set()
 
 # Legacy tuple alias
 ECOSYSTEM_LINKS = [(slug, url) for slug, url, _ in ECOSYSTEM_APPS]
