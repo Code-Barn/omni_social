@@ -15,6 +15,7 @@ Colors must be valid Tailwind CSS color names (e.g., amber, purple, emerald, ros
 """
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -43,6 +44,63 @@ ECOSYSTEM_APPS = [
     ("spot", "https://spot.iyou.me", "text-pink-400 hover:text-pink-300 dark:text-pink-700 dark:hover:text-pink-600"),
     ("baba", "https://baba.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
 ]
+
+# Application Lifecycle Statuses
+STATUS_ACTIVE = "ACTIVE"
+STATUS_BETA = "BETA"
+STATUS_DEV_WIP = "DEV_WIP"
+STATUS_INCUBATING = "INCUBATING"
+
+APP_STATUS = {
+    "idp": STATUS_ACTIVE,
+    "wun": STATUS_ACTIVE,
+    "poly": STATUS_ACTIVE,
+    "name": STATUS_ACTIVE,
+    "hive": STATUS_BETA,
+    "ride": STATUS_DEV_WIP,
+    "dctech": STATUS_DEV_WIP,
+    "safe": STATUS_DEV_WIP,
+    "talk": STATUS_INCUBATING,
+    "clar": STATUS_INCUBATING,
+    "play": STATUS_INCUBATING,
+    "blog": STATUS_INCUBATING,
+    "help": STATUS_INCUBATING,
+    "draw": STATUS_BETA,
+    "life": STATUS_DEV_WIP,
+    "walk": STATUS_INCUBATING,
+    "stay": STATUS_DEV_WIP,
+    "dev": STATUS_INCUBATING,
+    "spot": STATUS_DEV_WIP,
+    "baba": STATUS_INCUBATING,
+}
+
+APP_REPOS = {
+    slug: f"https://github.com/iyou-mesh/iyou_{slug}" for slug in APP_STATUS
+}
+APP_REPOS["dctech"] = "https://github.com/iyou-mesh/dc_tech_website"
+
+APP_TECH_STACK = {
+    "idp": "Django 6.0 / Rust did_rust / PostgreSQL / Redis",
+    "wun": "Django 5.2 / Nostr NIP-01/10/65 / XMPP",
+    "poly": "Django 6.0 / Pure-Python poly_engine / SSE",
+    "name": "Django 6.0 / PyO3 Rust Chart Kernel / Wand",
+    "hive": "React 18 SPA / Vite / Django REST / LanceDB",
+    "ride": "Django 5.2 / BIP-340 Schnorr / SSE",
+    "dctech": "Django 6.0 / WhiteNoise / Defensive Cyber-Grit",
+    "safe": "Django 5.2 / Ed25519 / Crisis Triage",
+    "talk": "Django 5.2 / Prosody XMPP / Jitsi Meet",
+    "clar": "Django 5.2 / SQLite / Attestation Ledger",
+    "play": "Django 5.2 / Geohash / Athletic Coordination",
+    "blog": "Django 6.0 / Blossom / Kind 30023 Markdown",
+    "help": "Django 6.0 / WhiteNoise / Diagnostic Reports",
+    "draw": "Django 5.2 / Konva Canvas / Blossom Media",
+    "life": "Django 5.2 / Legacy Archive / SQLite",
+    "walk": "Django 5.2 / Pedestrian Mesh / Geohash",
+    "stay": "Django 5.2 / Sovereign Spaces / SQLite",
+    "dev": "Django 5.2 / Developer Portal / API Hub",
+    "spot": "Django 5.2 / Discovery / Geolocation",
+    "baba": "Django 5.2 / Sticker Vault & Foundry",
+}
 
 # Canonical Brand Descriptors for Layer 1 unauthenticated brand cluster pill
 APP_DESCRIPTORS = {
@@ -124,8 +182,8 @@ APP_METADATA = {
     for slug, color in APP_COLORS.items()
 }
 
-# PRESERVE_LAYER_1_APPS is emptied: all apps receive canonical Layer 1 header
-PRESERVE_LAYER_1_APPS: set[str] = set()
+# Preserve custom Layer 1 headers for designated satellites
+PRESERVE_LAYER_1_APPS: set[str] = {"poly", "name"}
 
 # Legacy tuple alias
 ECOSYSTEM_LINKS = [(slug, url) for slug, url, _ in ECOSYSTEM_APPS]
@@ -158,9 +216,176 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   <div class="h-2 w-full bg-__COLOR__-600 dark:bg-__COLOR__-500 cursor-pointer flex justify-center items-center select-none" onclick="toggleEcosystemBar(event)">
     <div class="w-8 h-1 bg-__COLOR__-200 dark:bg-__COLOR__-900 rounded-full opacity-80"></div>
   </div>
+
+  <!-- Sovereign Contributor & Intercept Modal (Layer 0) -->
+  <div id="ecosystem-intercept-modal"
+       class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm transition-opacity duration-200"
+       onclick="handleModalBackdropClick(event)">
+    <div class="relative w-full max-w-md rounded-2xl border border-slate-700/60 dark:border-slate-300/60 bg-[#0B0F19] text-slate-100 dark:bg-white dark:text-slate-900 shadow-2xl p-6 font-mono text-xs"
+         onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 dark:border-slate-200">
+        <div class="flex items-center gap-2">
+          <span id="eco-modal-accent-pip" class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+          <span class="font-bold text-sm tracking-wide text-slate-200 dark:text-slate-900">
+            iyou_<span id="eco-modal-slug" class="font-extrabold text-violet-400">slug</span>
+          </span>
+          <span id="eco-modal-badge" class="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider">
+            STATUS
+          </span>
+        </div>
+        <button type="button"
+                id="close-eco-modal-btn"
+                onclick="closeEcosystemModal(event)"
+                class="text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-slate-900 p-1 transition text-sm">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="py-4 space-y-3">
+        <div id="eco-modal-headline" class="text-xs font-semibold text-violet-400 dark:text-violet-600 uppercase tracking-wider">
+          Under Sovereign Construction
+        </div>
+        <p id="eco-modal-mission" class="text-slate-300 dark:text-slate-600 leading-relaxed font-sans text-xs">
+          Mission statement.
+        </p>
+        <div class="p-2.5 rounded-lg bg-slate-900/80 dark:bg-slate-100 border border-slate-800 dark:border-slate-200 text-[11px] text-slate-400 dark:text-slate-600 font-mono space-y-1">
+          <div><strong class="text-slate-300 dark:text-slate-700">Status:</strong> <span id="eco-modal-status-text">Seeking Co-Developers</span></div>
+          <div><strong class="text-slate-300 dark:text-slate-700">Stack:</strong> <span id="eco-modal-stack-text">Django 5.2 / Rust / SQLite</span></div>
+        </div>
+      </div>
+
+      <!-- Actions Footer -->
+      <div class="pt-3 border-t border-slate-800 dark:border-slate-200 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <a id="eco-modal-repo-link"
+             href="https://github.com/iyou-mesh"
+             target="_blank"
+             rel="noreferrer"
+             class="flex-1 text-center py-2 px-3 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-medium transition text-xs shadow-sm">
+            GitHub Repository ↗
+          </a>
+          <a href="https://github.com/iyou-mesh/omni_social/blob/main/docs/DEVELOPER_TRANSLATION_MANUAL.md"
+             target="_blank"
+             rel="noreferrer"
+             class="py-2 px-3 rounded-lg border border-slate-700 dark:border-slate-300 text-slate-300 dark:text-slate-700 hover:bg-slate-800 dark:hover:bg-slate-100 transition text-xs text-center">
+            Guide
+          </a>
+        </div>
+
+        <!-- Admin Bypass Section -->
+        <div id="eco-modal-admin-container" class="mt-1 pt-2 border-t border-slate-800/60 dark:border-slate-200/60 flex items-center justify-between text-[11px]">
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
+  window.IS_STAFF_ADMIN = {% if user.is_staff or request.user.is_staff %}true{% else %}false{% endif %};
+  const ECOSYSTEM_REGISTRY = /*__ECOSYSTEM_REGISTRY_JSON__*/;
+
+  function openEcosystemModal(slug, e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const meta = ECOSYSTEM_REGISTRY[slug];
+    if (!meta) return;
+
+    const modal = document.getElementById('ecosystem-intercept-modal');
+    if (!modal) return;
+
+    document.getElementById('eco-modal-slug').textContent = slug;
+    document.getElementById('eco-modal-mission').textContent = meta.mission;
+    document.getElementById('eco-modal-repo-link').href = meta.repo;
+    document.getElementById('eco-modal-stack-text').textContent = meta.stack;
+
+    const isIncubating = meta.status === 'INCUBATING';
+    const headline = document.getElementById('eco-modal-headline');
+    const badge = document.getElementById('eco-modal-badge');
+    const statusText = document.getElementById('eco-modal-status-text');
+
+    if (isIncubating) {
+      headline.textContent = 'Seeking Sovereign Co-Developers';
+      badge.textContent = 'INCUBATING';
+      badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-500/20 text-teal-400 dark:bg-teal-500/30 dark:text-teal-600 border border-teal-500/30';
+      statusText.textContent = 'Incubating • Seeking Co-Developers';
+    } else {
+      headline.textContent = 'Under Sovereign Construction';
+      badge.textContent = 'DEV_WIP';
+      badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-400 dark:bg-amber-500/30 dark:text-amber-600 border border-amber-500/30';
+      statusText.textContent = 'Under Active Sovereign Construction';
+    }
+
+    let targetUrl = meta.url;
+    try {
+      const host = window.location.hostname.toLowerCase();
+      const match = host.match(/^([a-z0-9-]+(?:\\.[a-z0-9-]+)*)\\.(?:[a-z0-9_-]+)\\.iyou\\.me$/);
+      if (match) {
+        const scope = match[1];
+        const reserved = ['api', 'admin', 'ws', 'relay', 'localhost', '127.0.0.1', 'auth', 'media', 'static', 'blossom'];
+        if (!reserved.includes(scope) && slug !== 'idp' && slug !== 'dev') {
+          targetUrl = 'https://' + scope + '.' + slug + '.iyou.me/';
+        }
+      }
+    } catch (err) {}
+
+    const adminContainer = document.getElementById('eco-modal-admin-container');
+    if (adminContainer) {
+      if (window.IS_STAFF_ADMIN) {
+        adminContainer.innerHTML = `
+          <span class="text-emerald-500 font-semibold flex items-center gap-1">
+            <span>●</span> Staff / Admin Key Verified
+          </span>
+          <a href="${targetUrl}" class="text-violet-400 hover:text-violet-300 dark:text-violet-600 underline font-bold">
+            Admin Bypass: Enter Node ↗
+          </a>
+        `;
+      } else {
+        adminContainer.innerHTML = `
+          <span class="text-slate-500 dark:text-slate-400 italic">Admin Key required for early access</span>
+          <a href="https://iyou.me/" class="text-slate-400 hover:text-slate-200 dark:text-slate-600 dark:hover:text-slate-900 underline font-bold">
+            Authenticate 🔑
+          </a>
+        `;
+      }
+    }
+
+    const bar = document.getElementById('sovereign-ecosystem-topbar');
+    if (bar) {
+      bar.style.transform = 'none';
+    }
+    modal.classList.remove('hidden');
+  }
+
+  function closeEcosystemModal(e) {
+    if (e) e.stopPropagation();
+    const modal = document.getElementById('ecosystem-intercept-modal');
+    if (modal) modal.classList.add('hidden');
+    const bar = document.getElementById('sovereign-ecosystem-topbar');
+    if (bar) {
+      bar.style.transform = '';
+    }
+  }
+
+  function handleModalBackdropClick(e) {
+    if (e.target.id === 'ecosystem-intercept-modal') {
+      closeEcosystemModal();
+    }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      closeEcosystemModal();
+    }
+  });
+
+  window.openEcosystemModal = openEcosystemModal;
+  window.closeEcosystemModal = closeEcosystemModal;
+  window.handleModalBackdropClick = handleModalBackdropClick;
+
   function openEcosystemBar() {
     const bar = document.getElementById('sovereign-ecosystem-topbar');
     if (!bar) return;
@@ -170,6 +395,8 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
   function closeEcosystemBar(e) {
     if (e) e.stopPropagation();
+    const modal = document.getElementById('ecosystem-intercept-modal');
+    if (modal && !modal.classList.contains('hidden')) return;
     const bar = document.getElementById('sovereign-ecosystem-topbar');
     if (!bar) return;
     bar.classList.remove('translate-y-0');
@@ -755,25 +982,70 @@ COLOR_HEX_MAP = {
 
 
 def generate_ecosystem_bar(slug: str, color: str) -> str:
-    """Generate Layer 0 Sovereign Ecosystem Bar partial matching Section 2.4."""
+    """Generate Layer 0 Sovereign Ecosystem Bar partial with status gating."""
     link_items = []
     for link_slug, href, default_classes in ECOSYSTEM_APPS:
-        if link_slug == slug:
+        status = APP_STATUS.get(link_slug, STATUS_DEV_WIP)
+        link_color = APP_COLORS.get(link_slug, color)
+
+        if status == STATUS_ACTIVE:
+            if link_slug == slug:
+                link_html = (
+                    f'<a href="{href}" data-app-slug="{link_slug}" '
+                    f'class="text-{color}-400 hover:text-{color}-300 dark:text-{color}-700 dark:hover:text-{color}-600 font-bold underline">{link_slug}</a>'
+                )
+            else:
+                link_html = f'<a href="{href}" data-app-slug="{link_slug}" class="{default_classes}">{link_slug}</a>'
+        elif status == STATUS_BETA:
+            active_style = f" text-{color}-400 font-bold underline" if link_slug == slug else ""
             link_html = (
-                f'<a href="{href}" data-app-slug="{link_slug}" '
-                f'class="text-{color}-400 hover:text-{color}-300 dark:text-{color}-700 dark:hover:text-{color}-600 font-bold underline">{link_slug}</a>'
+                f'<a href="{href}" data-app-slug="{link_slug}" class="{default_classes}{active_style} inline-flex items-center">\n'
+                f'            <span>{link_slug}</span>\n'
+                f'            <span class="ml-1 text-[9px] font-sans font-semibold px-1 py-0.2 rounded bg-{link_color}-500/20 text-{link_color}-400 dark:bg-{link_color}-500/30 dark:text-{link_color}-600 border border-{link_color}-500/30 leading-tight">beta</span>\n'
+                f'          </a>'
+            )
+        elif status == STATUS_DEV_WIP:
+            link_html = (
+                f'<button type="button" onclick="openEcosystemModal(\'{link_slug}\', event)" data-app-slug="{link_slug}" class="opacity-50 hover:opacity-90 text-slate-400 hover:text-slate-200 dark:text-slate-500 dark:hover:text-slate-700 transition cursor-pointer select-none inline-flex items-center gap-1 font-mono">\n'
+                f'            <span>{link_slug}</span>\n'
+                f'            <span class="text-[9px] text-slate-500 dark:text-slate-400 font-mono">[wip]</span>\n'
+                f'          </button>'
+            )
+        elif status == STATUS_INCUBATING:
+            link_html = (
+                f'<button type="button" onclick="openEcosystemModal(\'{link_slug}\', event)" data-app-slug="{link_slug}" class="text-{link_color}-400 hover:text-{link_color}-300 dark:text-{link_color}-600 dark:hover:text-{link_color}-500 transition cursor-pointer inline-flex items-center gap-1 group font-mono">\n'
+                f'            <span>{link_slug}</span>\n'
+                f'            <span class="w-1.5 h-1.5 rounded-full bg-{link_color}-400 animate-pulse group-hover:scale-125 transition-transform"></span>\n'
+                f'          </button>'
             )
         else:
             link_html = f'<a href="{href}" data-app-slug="{link_slug}" class="{default_classes}">{link_slug}</a>'
+
         link_items.append(f"          {link_html}")
+
     eco_links_block = (
         '\n          <span class="text-slate-700 dark:text-slate-400">/</span>\n'
     ).join(link_items)
+
+    registry_data = {
+        s: {
+            "slug": s,
+            "url": dict(ECOSYSTEM_LINKS).get(s, f"https://{s}.iyou.me"),
+            "status": APP_STATUS.get(s, STATUS_DEV_WIP),
+            "repo": APP_REPOS.get(s, f"https://github.com/iyou-mesh/iyou_{s}"),
+            "stack": APP_TECH_STACK.get(s, "Django / Python"),
+            "mission": APP_MISSIONS.get(s, f"Sovereign {s.capitalize()} Node"),
+            "color": APP_COLORS.get(s, "violet"),
+        }
+        for s in APP_STATUS
+    }
+    registry_json = json.dumps(registry_data)
 
     return (
         ECOSYSTEM_BAR_TEMPLATE
         .replace("__COLOR__", color)
         .replace("<!--ECOSYSTEM_LINKS-->", eco_links_block)
+        .replace("/*__ECOSYSTEM_REGISTRY_JSON__*/", registry_json)
     )
 
 

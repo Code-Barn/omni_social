@@ -23,9 +23,8 @@ HUB_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_DIR = HUB_ROOT / "scripts"
 BASE_DIR = Path("/Users/macuser/CODE_BASE")
 
-# All satellite apps receive the standardized canonical Layer 1 header.
-# No custom exceptions are preserved.
-PRESERVE_LAYER_1_APPS: set[str] = set()
+# Preserve custom Layer 1 headers for designated satellites
+PRESERVE_LAYER_1_APPS: set[str] = {"poly", "name"}
 
 sys.path.insert(0, str(SCRIPT_DIR))
 from generate_templates import APP_METADATA  # noqa: E402

@@ -34,6 +34,7 @@ SPEC_FILES = [
     ("docs/ecosystem_shared/STANDARD_UI_SPECIFICATION.md", "STANDARD_UI_SPECIFICATION.md"),
     ("docs/strategy/PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md", "PROTOCOL_INTEGRITY_AND_POST_MORTEM_GOVERNANCE.md"),
     ("docs/strategy/IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md", "IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md"),
+    ("docs/strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md", "ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md"),
     ("templates/utils/auth_pkce.py", "auth_pkce.py"),
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
 ]

@@ -106,6 +106,7 @@
 - [x] **Universal Geographic Subdomain Navigation System** — Layer 0 geographic scope preservation (`initEcosystemScopePreservation()` + `data-app-slug` anchor tagging) and Layer 1 auth-gated brand lockup (`#geo-scope-trigger-btn` + hierarchical ladder modal `#geo-scope-modal`); propagated fleet-wide across all 19 applications via `scripts/regenerate_all.py` — **Done 2026-09-23**
 - [x] **20-App Ecosystem Roster** — onboarded iyou_baba (baba.iyou.me) to canonical roster; Layer 0/1 templates generated; spec propagated — **Done 2026-09-27**
 - [x] Standardize Multi-SAN HTTP-01 Ingress & RTL Locality Routing across Poly and Wun — **Done 2026-10-01**
+- [x] **Ecosystem Vision & Dual-Entity Charter** — authored canonical `docs/strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md` (Perpetual Purpose Trust / Code Barn Software Foundation vs. Byers Brands LLC separation, OMNI mythos, moderation posture, launch perimeter roadmap) — **Done 2026-10-01**
 
 ---
 

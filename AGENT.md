@@ -151,6 +151,7 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 - `docs/DEVELOPER_TRANSLATION_MANUAL.md` — developer translation manual & onboarding guide
 - `docs/strategy/SWOT.md` — information security SWOT analysis
 - `docs/strategy/SECURITY_HARDENING.md` — prioritized security roadmap (SEC-001 through SEC-008)
+- `docs/strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md` — ecosystem vision, dual-entity architecture & brand charter
 - `docs/audits/2026_PKCE_IMPLEMENTATION_MATRIX.md` — PKCE Phase 2 audit
 - `docs/sprints/2026_LAYER0_STANDARDIZATION.md` — sprint ledger
 
