@@ -1,13 +1,15 @@
 # Long-Term Authentication Topology
 
 **Hub:** `omni_social`
-**Last updated:** 2026-08-22
+**Last updated:** 2026-10-02
 
 ---
 
 ## 3-Tier Cryptographic Architecture Blueprint
 
 This document defines the long-term sovereign identity network architecture, unifying the core cryptographic library (`did_rust`), the desktop loopback gateway (`iyou_home`), and the native mobile application (`iyou_mobile`) into a cohesive, anti-Sybil identity mesh managed by the central identity provider (`iyou_idp`).
+
+For user account tiers, mobility lifecycle, and ingress invariants across devices (Tier 1 Managed Convenience, Tier 2 Mobile Authenticator, Tier 3 Desktop Enclave), see the canonical companion specification **[`MULTI_TIER_IDENTITY_LIFECYCLE.md`](MULTI_TIER_IDENTITY_LIFECYCLE.md)** (`OMNI-AUTH-TIERS-V2`).
 
 ---
 
@@ -215,6 +217,16 @@ All cross-tier communication uses JSON serialization via `did_rust`:
 | Mobile QR Handshake | `iyou_home` browser loopback | `iyou_idp` DID resolution | Ephemeral session token |
 | Mobile OIDC PKCE | `iyou_mobile` browser | `iyou_idp` token endpoint | Secure Enclave-bound key |
 
+### Identity Lifecycle & Cross-Tier Ingress Invariants
+
+Account authentication tiers, cross-device mobility, and post-graduation transitions are specified canonically in **[`MULTI_TIER_IDENTITY_LIFECYCLE.md`](MULTI_TIER_IDENTITY_LIFECYCLE.md)** (`OMNI-AUTH-TIERS-V2`):
+1. **Tier 3 <-> Tier 2 Parity:** A user holding a self-custodied `did:key` must be able to authenticate seamlessly via Tier 3 (loopback) on desktop or Tier 2 (QR scan) on mobile without database mutations.
+2. **Post-Graduation Ingress:** Graduation shreds the Vault-held private seed and converts the account tier to `sovereign`. Post-graduation ingress MUST support:
+   - Tier 3 WebSocket verification.
+   - Tier 2 Mobile QR verification.
+   - Hardware-bound Passkey assertion (WebAuthn), asserting identity without server-side key escrow.
+3. **Zero Cleartext Passwords:** No tier may persist cleartext or hashed passwords in PostgreSQL. All user records enforce `set_unusable_password()`.
+
 ---
 
 ## Implementation Milestones
@@ -230,6 +242,7 @@ All cross-tier communication uses JSON serialization via `did_rust`:
 
 ## References
 
+- `docs/ecosystem_shared/MULTI_TIER_IDENTITY_LIFECYCLE.md` — Multi-Tier Identity Lifecycle & Cross-Device Mobility Spec (OMNI-AUTH-TIERS-V2)
 - `docs/AUTH_FLOW_SPECIFICATION.md` — Current PKCE flow documentation
 - `docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md` — 4 Federation Rules
 - `docs/strategy/SECURITY_HARDENING.md` — Security hardening roadmap
