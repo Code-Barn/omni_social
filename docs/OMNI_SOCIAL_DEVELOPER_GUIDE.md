@@ -30,6 +30,7 @@
 | 18 | iyou_dev | `~/CODE_BASE/iyou_dev/` | Django | dev | zinc | Developer Portal & API Docs. |
 | 19 | iyou_spot | `~/CODE_BASE/iyou_spot/` | Django | spot | pink | Local Discovery & Recommendations. |
 | 20 | iyou_baba | `~/CODE_BASE/iyou_baba/` | Django | baba | blue | Sovereign Sticker Vault, Discovery Index & Curation Foundry. |
+| 21 | iyou_chat | `~/CODE_BASE/iyou_chat/` | Django / XMPP / WebSockets | chat | blue | Sovereign Messenger Hub, MAM Archive, standalone messenger client & embeddable dock. |
 
 ### Supporting Projects (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -188,6 +189,8 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 | iyou_stay | yellow | Hospitality & Accommodation |
 | iyou_dev | zinc | Developer Portal & API Docs |
 | iyou_spot | pink | Local Discovery & Recommendations |
+| iyou_baba | blue | Sovereign Sticker Vault & Curation Foundry |
+| iyou_chat | blue | Sovereign Messenger Hub & Standalone Dock (claimed for chat) |
 
 ### Adding a new app
 1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
@@ -418,7 +421,10 @@ https://stay.iyou.me     — stay
 https://dev.iyou.me      — dev
 https://spot.iyou.me     — spot
 https://baba.iyou.me     — baba
+https://chat.iyou.me     — chat
 ```
+
+*(Note: Color allocation `blue` is claimed for `chat` — Sovereign Messenger Hub & embeddable dock).*
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
