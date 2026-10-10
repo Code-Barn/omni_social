@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-20-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
+21-App Ecosystem Roster (protocol order):
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -43,6 +43,7 @@ ECOSYSTEM_APPS = [
     ("dev", "https://dev.iyou.me", "text-zinc-400 hover:text-zinc-300 dark:text-zinc-600 dark:hover:text-zinc-900"),
     ("spot", "https://spot.iyou.me", "text-pink-400 hover:text-pink-300 dark:text-pink-700 dark:hover:text-pink-600"),
     ("baba", "https://baba.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
+    ("chat", "https://chat.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
 ]
 
 # Application Lifecycle Statuses
@@ -72,6 +73,7 @@ APP_STATUS = {
     "dev": STATUS_INCUBATING,
     "spot": STATUS_DEV_WIP,
     "baba": STATUS_INCUBATING,
+    "chat": STATUS_INCUBATING,
 }
 
 APP_REPOS = {
@@ -100,6 +102,7 @@ APP_TECH_STACK = {
     "dev": "Django 5.2 / Developer Portal / API Hub",
     "spot": "Django 5.2 / Discovery / Geolocation",
     "baba": "Django 5.2 / Sticker Vault & Foundry",
+    "chat": "Django 5.2 / XMPP WebSocket / MAM Archive",
 }
 
 # Canonical Brand Descriptors for Layer 1 unauthenticated brand cluster pill
@@ -124,6 +127,7 @@ APP_DESCRIPTORS = {
     "dev": "DEVELOPER PORTAL",
     "spot": "LOCAL DISCOVERY",
     "baba": "STICKER VAULT",
+    "chat": "MESSENGER HUB",
 }
 
 APP_COLORS = {
@@ -131,7 +135,8 @@ APP_COLORS = {
     "hive": "orange", "ride": "lime", "dctech": "indigo", "safe": "rose",
     "talk": "cyan", "clar": "emerald", "play": "amber", "blog": "sky",
     "help": "red", "draw": "fuchsia", "life": "sky", "walk": "green",
-    "stay": "yellow", "dev": "zinc", "spot": "pink", "baba": "blue"
+    "stay": "yellow", "dev": "zinc", "spot": "pink", "baba": "blue",
+    "chat": "blue"
 }
 
 # Canonical Satellite Missions for Layer 3 Footer (§8.4)
@@ -156,6 +161,7 @@ APP_MISSIONS = {
     "dev": "Mesh Operations & Developer Portal",
     "spot": "Local Geolocation & Community Discovery",
     "baba": "Sovereign Sticker Vault & Curation Foundry",
+    "chat": "Sovereign Messenger Hub, MAM Archive & Standalone Dock",
 }
 
 # Companion Mascots (§8.3)
@@ -1203,7 +1209,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba")
+    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba, chat")
     parser.add_argument("color", nargs="?", default=None, help=f"Tailwind color name (default: auto from slug). Options: {', '.join(VALID_COLORS)}")
     parser.add_argument(
         "--output-dir",

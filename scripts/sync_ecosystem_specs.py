@@ -68,6 +68,7 @@ TARGET_REPOS = [
     "/Users/macuser/CODE_BASE/iyou_life",
     "/Users/macuser/CODE_BASE/iyou_walk",
     "/Users/macuser/CODE_BASE/iyou_baba",
+    "/Users/macuser/CODE_BASE/iyou_chat",
     "/Users/macuser/CODE_BASE/k3s_vm",
 ]
 

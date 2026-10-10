@@ -428,12 +428,12 @@ https://chat.iyou.me     — chat
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 20 app links
+_ecosystem_bar.html        — top slide-down bar with all 21 app links
 _standard_header.html      — main header with auth state, branding, and theme toggle
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```
@@ -441,7 +441,7 @@ _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime va
 ### Regenerating all satellites
 ```bash
 cd ~/CODE_BASE/omni_social
-for app in play:wun:name:safe:talk; do
+for app in play:wun:name:safe:talk:chat; do
   IFS=: read slug color <<< "$app"
    python scripts/generate_templates.py $slug $color --output-dir ~/CODE_BASE/iyou_$slug/templates/includes/
 done
@@ -451,6 +451,7 @@ done
 # Django project repos
 python scripts/generate_templates.py poly purple --output-dir ~/CODE_BASE/iyou_poly/apps/core/templates/includes/
 python scripts/generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/core/templates/includes/
+python scripts/generate_templates.py chat blue --output-dir ~/CODE_BASE/iyou_chat/templates/includes/
 
 # Deep layout repos
 python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/

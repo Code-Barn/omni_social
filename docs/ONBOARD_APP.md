@@ -54,10 +54,10 @@ The remaining manual steps after running the script are:
 
 ## Step 1: Claim Your Slot
 
-The 20-App Ecosystem Roster is protocol-ordered:
+The 21-App Ecosystem Roster is protocol-ordered:
 
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat
 ```
 
 To add a new app, it must be appended to this roster by the hub maintainer. Each app has:
