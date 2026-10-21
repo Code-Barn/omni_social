@@ -18,13 +18,14 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
 ```
 
-### Supporting Projects (not in ecosystem bar — critical infrastructure)
+### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
 | Repo | Stack | Role |
 |:---|:---|:---|
 | `iyou_home` | Tauri/TypeScript | Local desktop enclave — OIDC consumer, DID orchestrator |
 | `did_rust` | Rust crate | Core DID library — shared by iyou_idp and iyou_home |
 | `iyou_mobile` | Tauri/React 19 | Mobile counterpart — barcode scanner, deep-link, secure storage |
 | `iyou_name_rust` | Rust + PyO3 | `iyou_chart_kernel` — family tree chart engine, Python bridge |
+| `iyou_link` | Django 6.1 / OIDC | Ecosystem micro-satellite — sovereign link & routing service |
 
 ---
 

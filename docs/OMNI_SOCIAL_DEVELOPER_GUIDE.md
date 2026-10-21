@@ -32,12 +32,13 @@
 | 20 | iyou_baba | `~/CODE_BASE/iyou_baba/` | Django | baba | blue | Sovereign Sticker Vault, Discovery Index & Curation Foundry. |
 | 21 | iyou_chat | `~/CODE_BASE/iyou_chat/` | Django / XMPP / WebSockets | chat | blue | Sovereign Messenger Hub, MAM Archive, standalone messenger client & embeddable dock. |
 
-### Supporting Projects (not in ecosystem bar — critical infrastructure)
+### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
 |:---|:---|:---|:---|
 | iyou_home | `~/CODE_BASE/iyou_home/` | Tauri 2 / TypeScript | Local desktop enclave. OIDC consumer. DID orchestrator. |
 | did_rust | `~/CODE_BASE/did_rust/` | Rust crate | Core DID library. Shared by iyou_idp and iyou_home. |
 | iyou_mobile | `~/CODE_BASE/iyou_mobile/` | Tauri 2 / React 19 | Mobile counterpart. Barcode scanner, deep-link, secure storage. |
+| iyou_link | `~/CODE_BASE/iyou_link/` | Django 6.1 / OIDC | Ecosystem micro-satellite. Sovereign link & routing service. |
 | k3s_vm | `~/CODE_BASE/k3s_vm/` | Infrastructure | Deployment hub. k3s cluster management. Spec propagation target. |
 
 ### Hub
