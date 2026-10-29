@@ -274,6 +274,7 @@ Every new app follows the same deployment pipeline:
 | dev.iyou.me | iyou_dev | iyou-dev | Django |
 | spot.iyou.me | iyou_spot | iyou-spot | Django |
 | baba.iyou.me | iyou_baba | iyou-baba | Django |
+| dine.iyou.me | iyou_dine | iyou-dine | Django 6.0 / Restaurant OS |
 | home.iyou.me | iyou_home | — | Tauri/Rust (local) |
 | relay.iyou.me | Nostr Relay | nostr-relay | Rust |
 | chat.iyou.me | Prosody XMPP | prosody | Prosody |
@@ -329,6 +330,9 @@ Each app gets a unique Tailwind color used in:
 | iyou_stay | yellow | Hospitality & Accommodation |
 | iyou_dev | zinc | Developer Portal & API Docs |
 | iyou_spot | pink | Local Discovery & Recommendations |
+| iyou_baba | blue | Sovereign Sticker Vault |
+| iyou_chat | blue | Sovereign Messenger Hub |
+| iyou_dine | amber | Sovereign Restaurant Operating System, 0% Take-Rate Settlement, Line-to-Floor Telemetry |
 
 **Available colors:** `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `sky` `violet` `fuchsia` `red` `green` `yellow` `zinc`
 
@@ -405,6 +409,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | iyou_wun | 8001 | HTTP | Feed + social |
 | iyou_poly | 8002 | HTTP | Governance engine |
 | iyou_draw | 8011 | HTTP | Visual Creation Studio |
+| iyou_dine | 8028 | HTTP | Sovereign Restaurant Operating System |
 
 ## Appendix B: Nostr Event Kind Registry
 
@@ -419,7 +424,7 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | 30023 | Long-form / Poll | `iyou_wun` + Poly | Articles + poll definitions |
 | 9112 | Trust attestation | `iyou_safe` | Web-of-Trust graph sync |
 
-## Appendix C: Ecosystem App Links (20-App Absolute Roster)
+## Appendix C: Ecosystem App Links (22-App Absolute Roster)
 
 | Label | URL |
 |-------|-----|
@@ -443,3 +448,5 @@ We recognize that "Total Sovereignty" is a high bar. We offer three modes of par
 | dev | https://dev.iyou.me |
 | spot | https://spot.iyou.me |
 | baba | https://baba.iyou.me |
+| chat | https://chat.iyou.me |
+| dine | https://dine.iyou.me |

@@ -24,6 +24,7 @@ from pathlib import Path
 SPEC_FILES = [
     ("docs/AUTH_FLOW_SPECIFICATION.md", "AUTH_FLOW_SPECIFICATION.md"),
     ("docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md", "OMNI_SOCIAL_AUTH_STANDARDIZATION.md"),
+    ("docs/OMNI_SOCIAL_PROTOCOL_V2.md", "OMNI_SOCIAL_PROTOCOL_V2.md"),
     ("docs/PROJECT_ZERO_SPEC.md", "PROJECT_ZERO_SPEC.md"),
     ("docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md", "OMNI_SOCIAL_PEER_FEDERATION_SPEC.md"),
     ("docs/specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md", "DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md"),
@@ -69,6 +70,7 @@ TARGET_REPOS = [
     "/Users/macuser/CODE_BASE/iyou_walk",
     "/Users/macuser/CODE_BASE/iyou_baba",
     "/Users/macuser/CODE_BASE/iyou_chat",
+    "/Users/macuser/CODE_BASE/iyou_dine",  # ../iyou_dine
     "/Users/macuser/CODE_BASE/iyou_link",
     "/Users/macuser/CODE_BASE/k3s_vm",
 ]

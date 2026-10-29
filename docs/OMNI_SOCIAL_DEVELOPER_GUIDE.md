@@ -31,6 +31,7 @@
 | 19 | iyou_spot | `~/CODE_BASE/iyou_spot/` | Django | spot | pink | Local Discovery & Recommendations. |
 | 20 | iyou_baba | `~/CODE_BASE/iyou_baba/` | Django | baba | blue | Sovereign Sticker Vault, Discovery Index & Curation Foundry. |
 | 21 | iyou_chat | `~/CODE_BASE/iyou_chat/` | Django / XMPP / WebSockets | chat | blue | Sovereign Messenger Hub, MAM Archive, standalone messenger client & embeddable dock. |
+| 22 | iyou_dine | `~/CODE_BASE/iyou_dine/` | Django 6.0 / OIDC | dine | amber | Sovereign Restaurant Operating System, 0% Take-Rate Settlement, Line-to-Floor Telemetry (`iyou-dine-satellite-client`, port `8028`). |
 
 ### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -108,6 +109,8 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 | iyou_dev | `~/CODE_BASE/iyou_dev/templates/includes/` |
 | iyou_spot | `~/CODE_BASE/iyou_spot/templates/includes/` |
 | iyou_baba | `~/CODE_BASE/iyou_baba/templates/includes/` |
+| iyou_chat | `~/CODE_BASE/iyou_chat/templates/includes/` |
+| iyou_dine | `~/CODE_BASE/iyou_dine/templates/includes/` |
 | iyou_poly | `~/CODE_BASE/iyou_poly/apps/core/templates/includes/` |
 | iyou_ride | `~/CODE_BASE/iyou_ride/apps/core/templates/includes/` |
 | iyou_clar | `~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/` |
@@ -192,6 +195,7 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 | iyou_spot | pink | Local Discovery & Recommendations |
 | iyou_baba | blue | Sovereign Sticker Vault & Curation Foundry |
 | iyou_chat | blue | Sovereign Messenger Hub & Standalone Dock (claimed for chat) |
+| iyou_dine | amber | Sovereign Restaurant Operating System, 0% Take-Rate Settlement, Line-to-Floor Telemetry (`RESTAURANT OS`, port `8028`) |
 
 ### Adding a new app
 1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
@@ -423,18 +427,19 @@ https://dev.iyou.me      — dev
 https://spot.iyou.me     — spot
 https://baba.iyou.me     — baba
 https://chat.iyou.me     — chat
+https://dine.iyou.me     — dine
 ```
 
 *(Note: Color allocation `blue` is claimed for `chat` — Sovereign Messenger Hub & embeddable dock).*
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 21 app links
+_ecosystem_bar.html        — top slide-down bar with all 22 app links
 _standard_header.html      — main header with auth state, branding, and theme toggle
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```
@@ -442,7 +447,7 @@ _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime va
 ### Regenerating all satellites
 ```bash
 cd ~/CODE_BASE/omni_social
-for app in play:wun:name:safe:talk:chat; do
+for app in play:wun:name:safe:talk:chat:dine; do
   IFS=: read slug color <<< "$app"
    python scripts/generate_templates.py $slug $color --output-dir ~/CODE_BASE/iyou_$slug/templates/includes/
 done
@@ -453,6 +458,7 @@ done
 python scripts/generate_templates.py poly purple --output-dir ~/CODE_BASE/iyou_poly/apps/core/templates/includes/
 python scripts/generate_templates.py ride lime --output-dir ~/CODE_BASE/iyou_ride/apps/core/templates/includes/
 python scripts/generate_templates.py chat blue --output-dir ~/CODE_BASE/iyou_chat/templates/includes/
+python scripts/generate_templates.py dine amber --output-dir ~/CODE_BASE/iyou_dine/templates/includes/
 
 # Deep layout repos
 python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/

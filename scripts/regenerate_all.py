@@ -57,7 +57,11 @@ APPS = {
     "dev":     ("zinc",      "iyou_dev",         "flat"),
     "spot":    ("pink",      "iyou_spot",        "flat"),
     "baba":    ("blue",      "iyou_baba",        "flat"),
+    "chat":    ("blue",      "iyou_chat",        "flat", "MESSENGER HUB"),
+    "dine":    ('amber',     'iyou_dine',        'flat', 'RESTAURANT OS'),
 }
+
+APP_REGISTRY = APPS
 
 # ── Layout → include path mapping ──────────────────────────────────────
 
@@ -126,6 +130,7 @@ def regenerate_app(
     repo_dir: Path,
     includes_path: str,
     dry_run: bool = False,
+    badge_override: str = "",
 ) -> tuple[bool, str]:
     """Regenerate templates for one app. Returns (changed, message)."""
     output_dir = repo_dir / includes_path
@@ -136,7 +141,7 @@ def regenerate_app(
     if not color:
         return False, "no color assigned (provider/root app)"
 
-    badge = APP_METADATA.get(slug, {}).get("badge", "")
+    badge = badge_override or APP_METADATA.get(slug, {}).get("badge", "")
 
     cmd = [
         sys.executable,
@@ -233,7 +238,9 @@ def main() -> None:
 
     results = []
 
-    for slug, (color, repo_name, layout) in APPS.items():
+    for slug, entry in APPS.items():
+        color, repo_name, layout = entry[0], entry[1], entry[2]
+        badge_override = entry[3] if len(entry) > 3 else ""
         if filter_slugs and slug not in filter_slugs:
             continue
         if layout == "skip":
@@ -255,7 +262,9 @@ def main() -> None:
 
         includes_path = INCLUDES_PATH[layout]
 
-        changed, msg = regenerate_app(slug, color, repo_dir, includes_path, dry_run=args.dry_run)
+        changed, msg = regenerate_app(
+            slug, color, repo_dir, includes_path, dry_run=args.dry_run, badge_override=badge_override
+        )
         results.append((slug, "changed" if changed else "current", msg))
 
         if changed and args.commit and not args.dry_run:
