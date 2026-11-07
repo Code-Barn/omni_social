@@ -196,6 +196,72 @@ APP_METADATA = {
 # PRESERVE_LAYER_1_APPS is emptied: all apps receive canonical Layer 1 header
 PRESERVE_LAYER_1_APPS: set[str] = set()
 
+# ── Modular Layer 1 Slot Architecture (§3.1, v2.2.0) ─────────────────────
+# Layer 1 is a strict 12-slot sequence (left → right):
+#   1 Left Brand Lockup → 2 Domain Badge → 3 [Search] → 4 [Geo Scope] →
+#   5 [Shopping Cart] → 6 [Notifications] → 7 [Persona Enclave] →
+#   8 [Edit] → 9 [Sign Out] → 10 [L2 Toggle] → 11 [Theme Switcher] →
+#   12 Logged-Out Auth Block (unauthenticated alternative)
+# Slot 12 is the authenticated/unauthenticated alternative state, preserving
+# the total 12-slot contract (11 slots + 1 alternative state).
+#
+# Zero Regressions / Backward Compatibility: DEFAULT_L1_CONFIG reproduces
+# the current exact Layer 1 output for every satellite. App-specific
+# specialization is opt-in via APP_FEATURE_MATRIX (see
+# docs/ecosystem_shared/STANDARD_UI_SPECIFICATION.md §3.1–§3.2).
+DEFAULT_L1_CONFIG = {
+    "domain_badge": None,
+    "show_geo_scope": True,
+    "show_search": False,
+    "show_cart": False,
+    "show_notifications": True,
+    "show_persona": True,
+    "show_profile_edit": True,
+    "show_sign_out": True,
+    "show_l2_toggle": False,
+    "show_theme_toggle": True,
+}
+
+# Opt-in per-app overrides merged over DEFAULT_L1_CONFIG in
+# get_l1_config(). Keys not listed inherit DEFAULT_L1_CONFIG. Satellite
+# templates are customized centrally here in omni_social (no forked headers).
+APP_FEATURE_MATRIX = {
+    "dine": {
+        "domain_badge": "COMMONS",
+        "show_cart": True,
+        "show_notifications": False,
+        "show_profile_edit": False,
+        "show_geo_scope": True,
+    },
+    "wun": {
+        "domain_badge": "SOCIAL HUB",
+        "show_l2_toggle": True,
+    },
+    "poly": {
+        "domain_badge": "CONSENSUS",
+        "show_geo_scope": False,
+        "show_notifications": False,
+    },
+    "chat": {
+        "domain_badge": "MESSENGER",
+        "show_geo_scope": False,
+        "show_profile_edit": False,
+    },
+}
+
+
+def get_l1_config(slug: str) -> dict:
+    """Return the merged Layer 1 slot config for ``slug``.
+
+    Merges DEFAULT_L1_CONFIG with any APP_FEATURE_MATRIX overrides for the
+    slug. Apps with no matrix entry receive the default (backward-compatible)
+    configuration byte-for-byte at the visual level.
+    """
+    config = dict(DEFAULT_L1_CONFIG)
+    config.update(APP_FEATURE_MATRIX.get(slug, {}))
+    return config
+
+
 # Legacy tuple alias
 ECOSYSTEM_LINKS = [(slug, url) for slug, url, _ in ECOSYSTEM_APPS]
 
@@ -676,53 +742,27 @@ __BRAND_LOGO__
         <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-__COLOR__-600 dark:text-__COLOR__-400 font-extrabold">___SLUG__</span></span>
       </a>
 
+__SLOT_DOMAIN_BADGE__
+__SLOT_SEARCH__
       {% if user.is_authenticated or request.user.is_authenticated %}
-        <!-- Geo-Scope Capsule (Authenticated Session) -->
-        <div class="relative inline-block text-left shrink-0" id="geo-scope-container">
-          <button type="button"
-                  id="geo-scope-trigger-btn"
-                  class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/70 dark:bg-__COLOR__-950/30 text-__COLOR__-700 dark:text-__COLOR__-300 hover:bg-__COLOR__-100 dark:hover:bg-__COLOR__-900/40 transition select-none focus:outline-none"
-                  aria-expanded="false"
-                  aria-haspopup="dialog"
-                  onclick="toggleGeoScopeModal(event)">
-            <span class="w-1.5 h-1.5 rounded-full bg-__COLOR__-500 animate-pulse shrink-0"></span>
-            <span id="geo-scope-display-label" class="hidden sm:inline font-bold uppercase tracking-wider text-[10px]">
-              {% if request.geographic_scope %}{{ request.geographic_scope|upper }}{% else %}GLOBAL MESH{% endif %}
-            </span>
-            <svg class="w-3 h-3 text-__COLOR__-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-            </svg>
-          </button>
-        </div>
+__SLOT_GEO_SCOPE__
       {% else %}
-        <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->
-        <div id="brand-descriptor-pill"
-             class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
-          __APP_DESCRIPTOR__
-        </div>
+__SLOT_DESCRIPTOR_PILL__
       {% endif %}
     </div>
 
     <!-- Right: Identity & Utility Controls -->
     <div class="flex items-center gap-1 sm:gap-2">
       {% if user.is_authenticated or request.user.is_authenticated %}
-        <!-- Notification Bell -->
-        <button id="notification-bell-btn" type="button" class="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none shrink-0" onclick="typeof toggleNotificationDrawer === 'function' && toggleNotificationDrawer()" title="Activity Notifications">
-          <span class="text-sm">🔔</span>
-          <span id="notification-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-__COLOR__-500 rounded-full animate-pulse"></span>
-        </button>
+__SLOT_CART__
+__SLOT_NOTIFICATIONS__
 
-        <!-- Persona Enclave Partial -->
-        {% include "includes/_persona_enclave.html" %}
+__SLOT_PERSONA__
 
         <!-- Direct Actions -->
         {% url 'dashboard' as local_dashboard_url %}
-        <a href="{% if local_dashboard_url %}{{ local_dashboard_url }}{% else %}https://wun.iyou.me/dashboard{% endif %}" class="hidden md:inline-flex text-xs text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition font-mono" title="Edit Profile & Settings">
-          [ ⚙️ Edit ]
-        </a>
-        <a href="{% url 'oidc_logout' %}" class="hidden md:inline-flex text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition ml-1">
-          Sign Out
-        </a>
+__SLOT_PROFILE_EDIT__
+__SLOT_SIGN_OUT__
       {% else %}
         <!-- Logged-Out Block: Live Poly Structure -->
         <div class="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
@@ -739,28 +779,9 @@ __BRAND_LOGO__
         </div>
       {% endif %}
 
-      <!-- Persistent L2 Toggle (__L2_LABEL__ Restore) -->
-      {% if SHOW_L2_TOGGLE %}
-      <button id="l2-toggle-header-btn" type="button"
-              onclick="toggleL2Header()"
-              title="Toggle __L2_LABEL__ (L2)"
-              aria-label="Toggle __L2_LABEL__"
-              class="flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition text-xs shrink-0">
-        <svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewBox="0 0 24 24">
-          <path d="M4 6h16M4 12h16M4 18h7"/>
-        </svg>
-      </button>
-      {% endif %}
+__SLOT_L2__
 
-      <!-- Grey Outline Theme Switcher (Strictly Neutral Slate) -->
-      <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors focus:outline-none shrink-0" aria-label="Toggle theme">
-        <svg id="icon-sun" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-        </svg>
-        <svg id="icon-moon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-        </svg>
-      </button>
+__SLOT_THEME__
     </div>
 
   </div>
@@ -1069,9 +1090,26 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
 
 
 def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str:
-    """Generate Layer 1 Standard Header partial matching Section 3.1 & 3.2."""
+    """Generate Layer 1 Standard Header partial matching Section 3.1 & 3.2.
+
+    Implements the Modular Layer 1 Slot Architecture (v2.2.0): merges
+    DEFAULT_L1_CONFIG with APP_FEATURE_MATRIX overrides via get_l1_config()
+    and conditionally renders each slot in strict left→right order:
+      1 Left Brand Lockup → 2 Domain Badge → 3 [Search] → 4 [Geo Scope] →
+      5 [Shopping Cart] → 6 [Notifications] → 7 [Persona Enclave] →
+      8 [Edit] → 9 [Sign Out] → 10 [L2 Toggle] → 11 [Theme Switcher] →
+      12 Logged-Out Auth Block (unauthenticated alternative).
+    Default configuration reproduces the pre-v2.2.0 output exactly.
+    """
     if not descriptor:
         descriptor = APP_DESCRIPTORS.get(slug, APP_METADATA.get(slug, {}).get("badge", slug.upper()))
+
+    config = get_l1_config(slug)
+    domain_badge = config.get("domain_badge")
+    # Matrix domain_badge wins over the descriptor registry for the badge slot.
+    # The unauthenticated descriptor pill is suppressed when a domain badge is
+    # present to avoid duplicate domain classification.
+    domain_badge_text = domain_badge if domain_badge else None
 
     if slug in APP_GLYPHS:
         glyph = APP_GLYPHS[slug]
@@ -1088,8 +1126,183 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
 
     l2_label = "Circles & App Toolbar" if slug == "wun" else "App Ribbon"
 
+    # ── Slot markups (with __COLOR__ / __APP_DESCRIPTOR__ / __L2_LABEL__ placeholders) ──
+    # Domain Badge — rectangular monospace badge, hidden below sm: (§3.1).
+    slot_domain_badge = (
+        f'        <!-- Domain Badge (Modular Slot 2) -->\n'
+        f'        <span id="domain-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/80 dark:bg-__COLOR__-950/40 text-[10px] font-mono font-bold uppercase tracking-widest text-__COLOR__-700 dark:text-__COLOR__-300 shrink-0 select-none">\n'
+        f'          {domain_badge_text}\n'
+        f'        </span>'
+        if domain_badge_text
+        else ""
+    )
+
+    # Search — opt-in trigger (Slot 3), placed before Geo Scope to preserve order.
+    slot_search = (
+        '        <!-- Search Trigger (Modular Slot 3) -->\n'
+        '        <button id="header-search-btn" type="button" class="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-95 shrink-0" title="Search" aria-label="Search">\n'
+        '          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">\n'
+        '            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />\n'
+        '          </svg>\n'
+        '        </button>'
+        if config.get("show_search")
+        else ""
+    )
+
+    slot_geo_scope = (
+        '        <!-- Geo-Scope Capsule (Authenticated Session) -->\n'
+        '        <div class="relative inline-block text-left shrink-0" id="geo-scope-container">\n'
+        '          <button type="button"\n'
+        '                  id="geo-scope-trigger-btn"\n'
+        '                  class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-xs font-mono border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/70 dark:bg-__COLOR__-950/30 text-__COLOR__-700 dark:text-__COLOR__-300 hover:bg-__COLOR__-100 dark:hover:bg-__COLOR__-900/40 transition select-none focus:outline-none"\n'
+        '                  aria-expanded="false"\n'
+        '                  aria-haspopup="dialog"\n'
+        '                  onclick="toggleGeoScopeModal(event)">\n'
+        '            <span class="w-1.5 h-1.5 rounded-full bg-__COLOR__-500 animate-pulse shrink-0"></span>\n'
+        '            <span id="geo-scope-display-label" class="hidden sm:inline font-bold uppercase tracking-wider text-[10px]">\n'
+        '              {% if request.geographic_scope %}{{ request.geographic_scope|upper }}{% else %}GLOBAL MESH{% endif %}\n'
+        '            </span>\n'
+        '            <svg class="w-3 h-3 text-__COLOR__-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">\n'
+        '              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>\n'
+        '            </svg>\n'
+        '          </button>\n'
+        '        </div>'
+        if config.get("show_geo_scope")
+        else ""
+    )
+
+    slot_descriptor_pill = (
+        ''
+        if domain_badge_text
+        else '        <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->\n'
+        '        <div id="brand-descriptor-pill"\n'
+        '             class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">\n'
+        '          __APP_DESCRIPTOR__\n'
+        '        </div>'
+    )
+
+    # Shopping Cart — opt-in Drawer Trigger (Slot 5), before Notifications.
+    slot_cart = (
+        '        <!-- Shopping Cart Drawer Trigger -->\n'
+        '        <button\n'
+        '          id="header-cart-btn"\n'
+        '          type="button"\n'
+        '          class="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-95"\n'
+        '          title="Open Order Tray"\n'
+        '          aria-label="Shopping Cart"\n'
+        '        >\n'
+        '          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">\n'
+        '            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />\n'
+        '          </svg>\n'
+        '          <span\n'
+        '            id="cart-count-badge"\n'
+        '            class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-__COLOR__-500 text-white dark:text-slate-950 text-[10px] font-mono font-bold items-center justify-center shadow-sm"\n'
+        '          >0</span>\n'
+        '        </button>'
+        if config.get("show_cart")
+        else ""
+    )
+
+    slot_notifications = (
+        '        <!-- Notification Bell -->\n'
+        '        <button id="notification-bell-btn" type="button" class="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none shrink-0" onclick="typeof toggleNotificationDrawer === \'function\' && toggleNotificationDrawer()" title="Activity Notifications">\n'
+        '          <span class="text-sm">🔔</span>\n'
+        '          <span id="notification-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-__COLOR__-500 rounded-full animate-pulse"></span>\n'
+        '        </button>'
+        if config.get("show_notifications")
+        else ""
+    )
+
+    slot_persona = (
+        '        <!-- Persona Enclave Partial -->\n'
+        '        {% include "includes/_persona_enclave.html" %}'
+        if config.get("show_persona")
+        else ""
+    )
+
+    slot_profile_edit = (
+        '        <a href="{% if local_dashboard_url %}{{ local_dashboard_url }}{% else %}https://wun.iyou.me/dashboard{% endif %}" class="hidden md:inline-flex text-xs text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition font-mono" title="Edit Profile & Settings">\n'
+        '          [ ⚙️ Edit ]\n'
+        '        </a>'
+        if config.get("show_profile_edit")
+        else ""
+    )
+
+    slot_sign_out = (
+        '        <a href="{% url \'oidc_logout\' %}" class="hidden md:inline-flex text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition ml-1">\n'
+        '          Sign Out\n'
+        '        </a>'
+        if config.get("show_sign_out")
+        else ""
+    )
+
+    # L2 Toggle — baked statically when show_l2_toggle is True (matrix opt-in);
+    # otherwise retain the Django {% if SHOW_L2_TOGGLE %} gate for backward
+    # compatibility with runtime env overrides.
+    l2_button_inner = (
+        '      <button id="l2-toggle-header-btn" type="button"\n'
+        '              onclick="toggleL2Header()"\n'
+        '              title="Toggle __L2_LABEL__ (L2)"\n'
+        '              aria-label="Toggle __L2_LABEL__"\n'
+        '              class="flex items-center justify-center p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition text-xs shrink-0">\n'
+        '        <svg class="w-4 h-4 stroke-current stroke-2" fill="none" viewBox="0 0 24 24">\n'
+        '          <path d="M4 6h16M4 12h16M4 18h7"/>\n'
+        '        </svg>\n'
+        '      </button>'
+    )
+    if config.get("show_l2_toggle"):
+        slot_l2 = (
+            '      <!-- Persistent L2 Toggle (__L2_LABEL__ Restore) -->\n'
+            + l2_button_inner
+        )
+    else:
+        slot_l2 = (
+            '      <!-- Persistent L2 Toggle (__L2_LABEL__ Restore) -->\n'
+            '      {% if SHOW_L2_TOGGLE %}\n'
+            + l2_button_inner
+            + '\n      {% endif %}'
+        )
+
+    slot_theme = (
+        '      <!-- Grey Outline Theme Switcher (Strictly Neutral Slate) -->\n'
+        '      <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors focus:outline-none shrink-0" aria-label="Toggle theme">\n'
+        '        <svg id="icon-sun" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">\n'
+        '          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>\n'
+        '        </svg>\n'
+        '        <svg id="icon-moon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">\n'
+        '          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>\n'
+        '        </svg>\n'
+        '      </button>'
+        if config.get("show_theme_toggle")
+        else ""
+    )
+
+    slots = {
+        "__SLOT_DOMAIN_BADGE__": slot_domain_badge,
+        "__SLOT_SEARCH__": slot_search,
+        "__SLOT_GEO_SCOPE__": slot_geo_scope,
+        "__SLOT_DESCRIPTOR_PILL__": slot_descriptor_pill,
+        "__SLOT_CART__": slot_cart,
+        "__SLOT_NOTIFICATIONS__": slot_notifications,
+        "__SLOT_PERSONA__": slot_persona,
+        "__SLOT_PROFILE_EDIT__": slot_profile_edit,
+        "__SLOT_SIGN_OUT__": slot_sign_out,
+        "__SLOT_L2__": slot_l2,
+        "__SLOT_THEME__": slot_theme,
+    }
+
+    html = STANDARD_HEADER
+    for placeholder, expansion in slots.items():
+        if expansion:
+            html = html.replace(placeholder, expansion)
+        else:
+            # Remove the whole placeholder line so disabled slots leave no
+            # blank-line residue (visual byte-equivalence for defaults).
+            html = html.replace(placeholder + "\n", "")
+            html = html.replace(placeholder, "")
+
     return (
-        STANDARD_HEADER
+        html
         .replace("__COLOR__", color)
         .replace("___SLUG__", f"_{slug}")
         .replace("__SLUG__", slug)

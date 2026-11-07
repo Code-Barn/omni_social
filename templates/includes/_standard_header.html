@@ -37,6 +37,10 @@
         <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-violet-600 dark:text-violet-400 font-extrabold">_wun</span></span>
       </a>
 
+        <!-- Domain Badge (Modular Slot 2) -->
+        <span id="domain-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-violet-300 dark:border-violet-800/60 bg-violet-50/80 dark:bg-violet-950/40 text-[10px] font-mono font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300 shrink-0 select-none">
+          SOCIAL HUB
+        </span>
       {% if user.is_authenticated or request.user.is_authenticated %}
         <!-- Geo-Scope Capsule (Authenticated Session) -->
         <div class="relative inline-block text-left shrink-0" id="geo-scope-container">
@@ -56,11 +60,6 @@
           </button>
         </div>
       {% else %}
-        <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->
-        <div id="brand-descriptor-pill"
-             class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/80 text-[10px] font-mono font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
-          SOCIAL HUB
-        </div>
       {% endif %}
     </div>
 
@@ -101,7 +100,6 @@
       {% endif %}
 
       <!-- Persistent L2 Toggle (Circles & App Toolbar Restore) -->
-      {% if SHOW_L2_TOGGLE %}
       <button id="l2-toggle-header-btn" type="button"
               onclick="toggleL2Header()"
               title="Toggle Circles & App Toolbar (L2)"
@@ -111,7 +109,6 @@
           <path d="M4 6h16M4 12h16M4 18h7"/>
         </svg>
       </button>
-      {% endif %}
 
       <!-- Grey Outline Theme Switcher (Strictly Neutral Slate) -->
       <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors focus:outline-none shrink-0" aria-label="Toggle theme">
