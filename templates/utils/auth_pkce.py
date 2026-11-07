@@ -10,18 +10,26 @@ Drop-in for mozilla_django_oidc 5.x — no library settings required
 beyond the standard OIDC_RP_CLIENT_ID / endpoint URLs.
 
 Requirements (settings.py):
-    SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
-    OIDC_RP_CLIENT_ID = "<your-app-client-id>"
+    SESSION_COOKIE_NAME = env("SESSION_COOKIE_NAME", default=f"{APP_SLUG}_sessionid")
+    CSRF_COOKIE_NAME = env("CSRF_COOKIE_NAME", default=f"{APP_SLUG}_csrftoken")
+    SESSION_COOKIE_DOMAIN = None
+    CSRF_COOKIE_DOMAIN = None
+    OIDC_RP_CLIENT_ID = f"iyou-{APP_SLUG}-satellite-client"
+    OIDC_RP_CLIENT_SECRET = None
+    OIDC_RP_SIGN_ALGO = "RS256"
     OIDC_RP_SCOPES = "openid profile email"
     OIDC_OP_AUTHORIZATION_ENDPOINT = "https://iyou.me/openid/authorize/"
-    OIDC_OP_TOKEN_ENDPOINT        = "https://iyou.me/openid/token/"
-    OIDC_OP_USER_ENDPOINT         = "https://iyou.me/openid/userinfo/"
+    OIDC_OP_TOKEN_ENDPOINT        = "http://iyou-idp.identity.svc.cluster.local/openid/token/"
+    OIDC_OP_USER_ENDPOINT         = "http://iyou-idp.identity.svc.cluster.local/openid/userinfo/"
+    OIDC_OP_JWKS_ENDPOINT         = "http://iyou-idp.identity.svc.cluster.local/openid/jwks/"
     OIDC_AUTHENTICATION_CALLBACK_URL = "oidc_authentication_callback"
+    LOGIN_URL                     = "/oidc/authenticate/"
     LOGIN_REDIRECT_URL            = "/"
     LOGIN_REDIRECT_URL_FAILURE    = "/"
+    LOGOUT_REDIRECT_URL           = "/"
 
 URLconf (config/urls.py):
-    from templates.utils.auth_pkce import (
+    from apps.core.auth_pkce import (
         PKCEOIDCAuthenticationRequestView,
         PKCEOIDCAuthenticationCallbackView,
         PKCEOIDCLogoutView,
@@ -38,7 +46,7 @@ URLconf (config/urls.py):
          name="oidc_logout"),
 
 AUTHENTICATION_BACKENDS:
-    "templates.utils.auth_pkce.PKCEAuthenticationBackend"
+    "apps.core.auth_pkce.PKCEAuthenticationBackend"
 
 Session contract:
     request.session["pkce_code_verifier"]  — set on /auth, popped on /callback
@@ -515,16 +523,18 @@ class PKCEAuthenticationBackend(ModelBackend):
         except requests.Timeout:
             logger.error("Token endpoint timed out")
             return None
-        except requests.RequestException as exc:
+        except (requests.RequestException, ValueError, KeyError) as exc:
             logger.error("Token exchange failed: %s", exc)
             return None
 
-        if "error" in token_info:
-            logger.warning(
-                "Token error [%s]: %s",
-                token_info.get("error"),
-                token_info.get("error_description", "(no description)"),
+        if not isinstance(token_info, dict) or "error" in token_info:
+            err = token_info.get("error") if isinstance(token_info, dict) else "invalid_response"
+            desc = (
+                token_info.get("error_description", "(no description)")
+                if isinstance(token_info, dict)
+                else str(token_info)
             )
+            logger.warning("Token error [%s]: %s", err, desc)
             return None
 
         # -- Fetch the user profile from the OP -----------------------------
@@ -536,8 +546,12 @@ class PKCEAuthenticationBackend(ModelBackend):
         except requests.Timeout:
             logger.error("UserInfo endpoint timed out")
             return None
-        except requests.RequestException as exc:
+        except (requests.RequestException, ValueError, KeyError) as exc:
             logger.error("UserInfo request failed: %s", exc)
+            return None
+
+        if not isinstance(user_info, dict):
+            logger.error("UserInfo payload is not a JSON object: %r", user_info)
             return None
 
         return self._get_or_create_user(user_info)
@@ -577,7 +591,7 @@ class PKCEAuthenticationBackend(ModelBackend):
     # ------------------------------------------------------------------
 
     def _do_token_request(self, payload: dict) -> dict:
-        """POST to the OP's token endpoint.
+        """POST to the OP's token endpoint as application/x-www-form-urlencoded.
 
         When OIDC_TOKEN_USE_BASIC_AUTH is enabled the client_secret is
         sent as a Basic Auth header instead of in the form body —
@@ -593,17 +607,25 @@ class PKCEAuthenticationBackend(ModelBackend):
         response = requests.post(
             self._get_setting("OIDC_OP_TOKEN_ENDPOINT"),
             data=payload,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
             auth=auth_header,
             verify=self._get_setting("OIDC_VERIFY_SSL", True),
             timeout=self._get_setting("OIDC_TIMEOUT", 10),
         )
+        if response.status_code != 200:
+            logger.error(
+                "OIDC token endpoint returned HTTP %s: %s",
+                response.status_code,
+                getattr(response, "text", ""),
+            )
         response.raise_for_status()
         return response.json()
 
     def _do_userinfo_request(self, token_info: dict) -> dict:
         """GET the user profile from the OP's userinfo endpoint."""
-        access_token = token_info.get("access_token")
+        access_token = (token_info or {}).get("access_token")
         if not access_token:
+            logger.error("Token response missing 'access_token': %s", token_info)
             raise ValueError("Token response missing access_token")
 
         response = requests.get(
@@ -612,6 +634,12 @@ class PKCEAuthenticationBackend(ModelBackend):
             verify=self._get_setting("OIDC_VERIFY_SSL", True),
             timeout=self._get_setting("OIDC_TIMEOUT", 10),
         )
+        if response.status_code != 200:
+            logger.error(
+                "OIDC userinfo endpoint returned HTTP %s: %s",
+                response.status_code,
+                getattr(response, "text", ""),
+            )
         response.raise_for_status()
         return response.json()
 
@@ -619,21 +647,37 @@ class PKCEAuthenticationBackend(ModelBackend):
     # User provisioning — DID-only lookup, no email fallback
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _normalize_sub_to_username(sub: str) -> str:
+        """Deterministically map a W3C DID subject (did:key:... or did:web:...)
+        into a valid Django username string without crashing on length limits.
+        """
+        clean_sub = str(sub).strip()
+        if len(clean_sub) <= 150:
+            return clean_sub
+        try:
+            return decode_public_key(clean_sub)
+        except InvalidIdentifierError:
+            return hashlib.sha256(clean_sub.encode("utf-8")).hexdigest()
+
     def create_user(self, claims: dict):
         """Provision a new Django user from OIDC claims and synchronize
         session identity metadata.
         """
         UserModel = get_user_model()
-        sub = (claims or {}).get("sub")
-        if not sub:
+        raw_sub = (claims or {}).get("sub")
+        if not raw_sub or not str(raw_sub).strip():
             logger.warning("OIDC claims missing 'sub' claim")
             return None
 
+        sub = str(raw_sub).strip()
+        username = self._normalize_sub_to_username(sub)
+
         user = UserModel.objects.create(
-            username=sub,
-            email=claims.get("email", ""),
-            first_name=claims.get("given_name", ""),
-            last_name=claims.get("family_name", ""),
+            username=username,
+            email=(claims.get("email") or ""),
+            first_name=(claims.get("given_name") or ""),
+            last_name=(claims.get("family_name") or ""),
         )
         user.set_unusable_password()
         user.save(update_fields=["password"])
@@ -646,7 +690,7 @@ class PKCEAuthenticationBackend(ModelBackend):
         """
         self._sync_session_identity_meta(claims)
         sub = (claims or {}).get("sub") or user.username
-        return self._evaluate_admin_posture(user, sub)
+        return self._evaluate_admin_posture(user, str(sub).strip())
 
     def _evaluate_admin_posture(self, user, sub: str):
         """§6.2: evaluate_sovereign_admin_posture"""
@@ -676,9 +720,10 @@ class PKCEAuthenticationBackend(ModelBackend):
         """Create or retrieve a Django user from the OIDC userinfo.
 
         User lookup is strictly on ``username=sub`` (the root DID
-        string).  Email fields are never used as lookup keys to prevent
-        unique constraint violations when multiple DID records share an
-        email address.
+        string, deterministically bounded to 150 chars if exceeded).
+        Email fields are never used as lookup keys to prevent unique
+        constraint violations when multiple DID records share an email
+        address.
 
         Sovereign Admin Posture Hook (AUTH_FLOW_SPECIFICATION.md §6.2):
         elevate if ``settings.ADMIN_DID`` matches ``sub``, always
@@ -686,12 +731,13 @@ class PKCEAuthenticationBackend(ModelBackend):
         """
         UserModel = get_user_model()
 
-        sub = user_info.get("sub")
-        if not sub:
+        raw_sub = (user_info or {}).get("sub")
+        if not raw_sub or not str(raw_sub).strip():
             logger.warning("OIDC userinfo missing 'sub' claim")
             return None
 
-        username = sub
+        sub = str(raw_sub).strip()
+        username = self._normalize_sub_to_username(sub)
 
         try:
             existing = UserModel.objects.filter(username=username).first()
@@ -731,6 +777,42 @@ class IYouOIDCAuthenticationBackend(OIDCAuthenticationBackend):
     subjects via ``decode_public_key()`` -> ``{pubkey_hex}@{domain}`` and
     synchronizes session tier metadata in ``create_user()`` and ``update_user()``.
     """
+
+    @staticmethod
+    def get_settings(attr, *args):
+        if attr == "OIDC_RP_CLIENT_SECRET" and not args:
+            return getattr(settings, attr, None) or ""
+        return OIDCAuthenticationBackend.get_settings(attr, *args)
+
+    def get_token(self, payload):
+        """Back-channel POST to OIDC_OP_TOKEN_ENDPOINT formatted as form-urlencoded."""
+        token_payload = dict(payload)
+        if not token_payload.get("client_secret"):
+            token_payload.pop("client_secret", None)
+
+        auth = None
+        if self.get_settings("OIDC_TOKEN_USE_BASIC_AUTH", False):
+            auth = requests.auth.HTTPBasicAuth(
+                self.OIDC_RP_CLIENT_ID, self.OIDC_RP_CLIENT_SECRET
+            )
+
+        response = requests.post(
+            self.OIDC_OP_TOKEN_ENDPOINT,
+            data=token_payload,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            auth=auth,
+            verify=self.get_settings("OIDC_VERIFY_SSL", True),
+            timeout=self.get_settings("OIDC_TIMEOUT", 10),
+            proxies=self.get_settings("OIDC_PROXY", None),
+        )
+        if response.status_code != 200:
+            logger.error(
+                "OIDC token endpoint returned HTTP %s: %s",
+                response.status_code,
+                getattr(response, "text", ""),
+            )
+        self.raise_token_response_error(response)
+        return response.json()
 
     def get_user(self, user_id):
         UserModel = get_user_model()
