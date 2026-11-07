@@ -227,7 +227,7 @@ DEFAULT_L1_CONFIG = {
 # templates are customized centrally here in omni_social (no forked headers).
 APP_FEATURE_MATRIX = {
     "dine": {
-        "domain_badge": "COMMONS",
+        "domain_badge": "RESTAURANT OS",
         "show_cart": True,
         "show_notifications": False,
         "show_profile_edit": False,
@@ -742,7 +742,6 @@ __BRAND_LOGO__
         <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-__COLOR__-600 dark:text-__COLOR__-400 font-extrabold">___SLUG__</span></span>
       </a>
 
-__SLOT_DOMAIN_BADGE__
 __SLOT_SEARCH__
       {% if user.is_authenticated or request.user.is_authenticated %}
 __SLOT_GEO_SCOPE__
@@ -1106,9 +1105,11 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
 
     config = get_l1_config(slug)
     domain_badge = config.get("domain_badge")
-    # Matrix domain_badge wins over the descriptor registry for the badge slot.
-    # The unauthenticated descriptor pill is suppressed when a domain badge is
-    # present to avoid duplicate domain classification.
+    # Canonical L1 Domain Badge — restored per git audit (pre-c33):
+    # dine=RESTAURANT OS (never COMMONS), wun=SOCIAL HUB, poly=CONSENSUS,
+    # chat=MESSENGER from APP_FEATURE_MATRIX; all other apps inherit
+    # APP_DESCRIPTORS via the descriptor pill. Matrix domain_badge wins
+    # over the descriptor registry for the badge slot.
     domain_badge_text = domain_badge if domain_badge else None
 
     if slug in APP_GLYPHS:
@@ -1127,14 +1128,15 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
     l2_label = "Circles & App Toolbar" if slug == "wun" else "App Ribbon"
 
     # ── Slot markups (with __COLOR__ / __APP_DESCRIPTOR__ / __L2_LABEL__ placeholders) ──
-    # Domain Badge — rectangular monospace badge, hidden below sm: (§3.1).
-    slot_domain_badge = (
+    # Domain Badge (Slot 2) vs. Geo Scope (Slot 4) — Global Scope Mutual Exclusion
+    # (restored per git audit): badge and geo pill MUST NEVER sit side-by-side.
+    # Logged-out / No Scope → RESTAURANT OS badge; Logged-in / Scope Active →
+    # [ ● GLOBAL MESH ▾ ] only, badge hidden. Implemented via Django branches.
+    _badge_markup = (
         f'        <!-- Domain Badge (Modular Slot 2) -->\n'
         f'        <span id="domain-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-__COLOR__-300 dark:border-__COLOR__-800/60 bg-__COLOR__-50/80 dark:bg-__COLOR__-950/40 text-[10px] font-mono font-bold uppercase tracking-widest text-__COLOR__-700 dark:text-__COLOR__-300 shrink-0 select-none">\n'
         f'          {domain_badge_text}\n'
         f'        </span>'
-        if domain_badge_text
-        else ""
     )
 
     # Search — opt-in trigger (Slot 3), placed before Geo Scope to preserve order.
@@ -1149,7 +1151,7 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
         else ""
     )
 
-    slot_geo_scope = (
+    _geo_capsule = (
         '        <!-- Geo-Scope Capsule (Authenticated Session) -->\n'
         '        <div class="relative inline-block text-left shrink-0" id="geo-scope-container">\n'
         '          <button type="button"\n'
@@ -1167,12 +1169,18 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
         '            </svg>\n'
         '          </button>\n'
         '        </div>'
-        if config.get("show_geo_scope")
-        else ""
     )
+    if config.get("show_geo_scope"):
+        slot_geo_scope = _geo_capsule
+    elif domain_badge_text:
+        # Geo pruned (e.g. poly/chat): authenticated branch falls back to badge
+        # so domain context is retained — still never side-by-side with geo.
+        slot_geo_scope = _badge_markup
+    else:
+        slot_geo_scope = ""
 
     slot_descriptor_pill = (
-        ''
+        _badge_markup
         if domain_badge_text
         else '        <!-- Brandmark Descriptor Pill (Unauthenticated Session) -->\n'
         '        <div id="brand-descriptor-pill"\n'
@@ -1278,7 +1286,6 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
     )
 
     slots = {
-        "__SLOT_DOMAIN_BADGE__": slot_domain_badge,
         "__SLOT_SEARCH__": slot_search,
         "__SLOT_GEO_SCOPE__": slot_geo_scope,
         "__SLOT_DESCRIPTOR_PILL__": slot_descriptor_pill,

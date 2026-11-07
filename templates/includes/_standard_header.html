@@ -37,10 +37,6 @@
         <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-violet-600 dark:text-violet-400 font-extrabold">_wun</span></span>
       </a>
 
-        <!-- Domain Badge (Modular Slot 2) -->
-        <span id="domain-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-violet-300 dark:border-violet-800/60 bg-violet-50/80 dark:bg-violet-950/40 text-[10px] font-mono font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300 shrink-0 select-none">
-          SOCIAL HUB
-        </span>
       {% if user.is_authenticated or request.user.is_authenticated %}
         <!-- Geo-Scope Capsule (Authenticated Session) -->
         <div class="relative inline-block text-left shrink-0" id="geo-scope-container">
@@ -60,6 +56,10 @@
           </button>
         </div>
       {% else %}
+        <!-- Domain Badge (Modular Slot 2) -->
+        <span id="domain-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded border border-violet-300 dark:border-violet-800/60 bg-violet-50/80 dark:bg-violet-950/40 text-[10px] font-mono font-bold uppercase tracking-widest text-violet-700 dark:text-violet-300 shrink-0 select-none">
+          SOCIAL HUB
+        </span>
       {% endif %}
     </div>
 

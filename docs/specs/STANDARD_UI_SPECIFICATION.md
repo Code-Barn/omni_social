@@ -183,9 +183,9 @@ All Layer 1 headers across the ecosystem share one mandatory width and spacing c
   - **Domain Badges must use `hidden sm:inline-flex`**: both `#domain-badge` and `#brand-descriptor-pill` are pruned below `sm:` (`hidden sm:inline-flex`) to preserve the micro-screen width budget alongside the brand lockup and authentication controls.
   - **Profile edit and sign-out text links must use `hidden md:inline-flex`**: `[ ⚙️ Edit ]` and `Sign Out` are pruned from the primary header below `md:` / 768px. Mobile users access profile editing and session termination via the Persona Enclave dropdown flyout or mobile bottom navigation dock.
   - **Mobile Action Pruning**: Direct action links (`[ ⚙️ Edit ]`, `Sign Out`) use `hidden md:inline-flex` so they are pruned from the primary header on smaller screens (below `md:` / 768px). Mobile users access profile editing and session termination via the Persona Enclave dropdown flyout or mobile bottom navigation dock.
-- **Responsive Geo-Scope Capsule vs. Brandmark Descriptor Pill Interchange**:
-  - When **Authenticated** (`{% if user.is_authenticated or request.user.is_authenticated %}`): Renders the interactive Geographic Scope Capsule wrapped in `<div class="relative inline-block text-left shrink-0" id="geo-scope-container">`, with compact pill button (`#geo-scope-trigger-btn`), pulsing status dot (`shrink-0`), responsive label `<span id="geo-scope-display-label" class="hidden sm:inline font-bold uppercase tracking-wider text-[10px]">` (label hidden on micro-screens to prevent overflow, showing only icon and pulse indicator), and interactive popover ladder modal, **unless** `show_geo_scope` is `False` in the merged L1 config (then the capsule is omitted and the Domain Badge, if any, carries the domain context).
-  - When **Unauthenticated** (`{% else %}`): Renders the static Brandmark Descriptor Pill (`<div id="brand-descriptor-pill" class="hidden sm:inline-flex …">__APP_DESCRIPTOR__</div>`) **unless** a Domain Badge (`domain_badge`) is configured, in which case the pill is suppressed to avoid duplicate domain classification and `#domain-badge` presents the semantic domain in both auth states. On compact mobile viewports (<640px / `sm:`), both badge and pill are pruned (`hidden sm:inline-flex`) to preserve the 320px/375px horizontal width budget alongside the brand lockup and authentication controls.
+- **Responsive Geo-Scope Capsule vs. Brandmark Descriptor Pill Interchange — Global Scope Mutual Exclusion (restored per git audit, pre-c33)**:
+  - When **Authenticated** (`{% if user.is_authenticated or request.user.is_authenticated %}`): Renders the interactive Geographic Scope Capsule wrapped in `<div class="relative inline-block text-left shrink-0" id="geo-scope-container">`, with compact pill button (`#geo-scope-trigger-btn`), pulsing status dot (`shrink-0`), responsive label `<span id="geo-scope-display-label" class="hidden sm:inline font-bold uppercase tracking-wider text-[10px]">` (label hidden on micro-screens to prevent overflow, showing only icon and pulse indicator), and interactive popover ladder modal, **unless** `show_geo_scope` is `False` in the merged L1 config (then the capsule is omitted and the Domain Badge, if any, falls back in the authenticated branch — still never side-by-side with the geo pill).
+  - When **Unauthenticated** (`{% else %}`): Renders the Domain Badge (`<span id="domain-badge" class="hidden sm:inline-flex …">`, e.g. `RESTAURANT OS`) when `domain_badge` is configured, otherwise the static Brandmark Descriptor Pill (`<div id="brand-descriptor-pill" class="hidden sm:inline-flex …">__APP_DESCRIPTOR__</div>`). The badge and the geo-scope pill are mutually exclusive via Django branches — the badge MUST NOT sit side-by-side with the global scope pill. Logged-out renders `[ RESTAURANT OS ]`; logged-in renders `[ ● GLOBAL MESH ▾ ]` and hides the badge. On compact mobile viewports (<640px / `sm:`), both badge and pill are pruned (`hidden sm:inline-flex`) to preserve the 320px/375px horizontal width budget alongside the brand lockup and authentication controls.
 - **Persona Micro-Truncation**: Active persona handle (`#active-persona-display-name`) incorporates granular breakpoint clamps: `truncate max-w-[68px] xs:max-w-[90px] sm:max-w-[140px]`.
 - Data-visualization viewports (`name`, `draw`, `spot`) may permit full-bleed `<main class="w-full">`, but headers and footers **MUST** strictly remain `max-w-7xl mx-auto`.
 
@@ -296,7 +296,7 @@ DEFAULT_L1_CONFIG = {
     "show_theme_toggle": True,
 }
 APP_FEATURE_MATRIX = {
-    "dine": {"domain_badge": "COMMONS", "show_cart": True, "show_notifications": False, "show_profile_edit": False, "show_geo_scope": True},
+    "dine": {"domain_badge": "RESTAURANT OS", "show_cart": True, "show_notifications": False, "show_profile_edit": False, "show_geo_scope": True},
     "wun": {"domain_badge": "SOCIAL HUB", "show_l2_toggle": True},
     "poly": {"domain_badge": "CONSENSUS", "show_geo_scope": False, "show_notifications": False},
     "chat": {"domain_badge": "MESSENGER", "show_geo_scope": False, "show_profile_edit": False},
@@ -313,7 +313,7 @@ def get_l1_config(slug: str) -> dict:
 - **Central Customization**: Satellite templates are customized centrally in `omni_social` by editing `DEFAULT_L1_CONFIG` / `APP_FEATURE_MATRIX` and regenerating with `scripts/generate_templates.py <slug> <color>`. Per-satellite forks are forbidden (cf. `PRESERVE_LAYER_1_APPS = set()` in Section 3.7).
 - **Slot Wiring (generation-time conditionals)**: `show_search`, `show_notifications`, `show_profile_edit`, `show_geo_scope`, and `show_l2_toggle` are wired as generation-time conditionals on the merged config (also `show_cart`, `show_persona`, `show_sign_out`, `show_theme_toggle`, `domain_badge`). Disabled slots emit no DOM node; the `{% if user.is_authenticated … %}` / `{% else %}` / `{% endif %}` structure is preserved with empty branches where needed.
 - **Pruning Capabilities**: `show_profile_edit=False` removes `[ ⚙️ Edit ]`; `show_notifications=False` removes `#notification-bell-btn`; `show_geo_scope=False` removes `#geo-scope-container` (the geo-scope ladder modal/script remain inert). Example profiles: `dine` prunes Notifications + Edit but enables Cart; `poly` prunes Geo Scope + Notifications; `chat` prunes Geo Scope + Edit.
-- **Domain Badge Slot (Slot 2)**: When `domain_badge` is not `None`, renders the rectangular monospace badge `<span id="domain-badge" class="hidden sm:inline-flex …">` in both auth states and suppresses the unauthenticated `#brand-descriptor-pill` to avoid duplicate domain classification. When `None`, no badge element is emitted and the descriptor pill renders as before.
+- **Domain Badge Slot (Slot 2) & Global Scope Mutual Exclusion (restored per git audit)**: When `domain_badge` is not `None`, the rectangular monospace badge `<span id="domain-badge" class="hidden sm:inline-flex …">` renders **only** in the unauthenticated `{% else %}` branch (or, when `show_geo_scope=False`, as the authenticated fallback), and **MUST NOT** sit side-by-side with the `#geo-scope-container` global-scope pill. Logged-out renders `[ RESTAURANT OS ]`; logged-in renders `[ ● GLOBAL MESH ▾ ]` and hides the badge. When `None`, no badge element is emitted and the descriptor pill renders as before.
 - **Shopping Cart Slot (`show_cart`, Slot 5; high-contrast cyber-grit aesthetic)**:
   Emitted in the right cluster immediately after Geo Scope and before Notifications when `show_cart=True` (authenticated state; `iyou_dine` canonical):
   ```html
@@ -341,7 +341,7 @@ def get_l1_config(slug: str) -> dict:
 
 ### 3.3 Brandmark Descriptor Registry & Domain Badge
 
-A rounded monospace pill (`#brand-descriptor-pill`) rendered inline in the unauthenticated brand lockup provides immediate semantic domain classification for visitors before login. Upon authentication, this descriptor swaps dynamically to the interactive Geographic Scope Capsule (`#geo-scope-container`). Apps that opt into a `domain_badge` (Section 3.2A) render the rectangular monospace Domain Badge (`#domain-badge`) in both auth states instead of the pill:
+A rounded monospace pill (`#brand-descriptor-pill`) rendered inline in the unauthenticated brand lockup provides immediate semantic domain classification for visitors before login. Upon authentication, this descriptor swaps dynamically to the interactive Geographic Scope Capsule (`#geo-scope-container`). Apps that opt into a `domain_badge` (Section 3.2A) render the rectangular monospace Domain Badge (`#domain-badge`) in the unauthenticated branch instead of the pill; the badge is mutually exclusive with the geo-scope pill (never side-by-side):
 
 ```html
 <!-- Domain Badge (Modular Slot 2, when domain_badge is not None) -->
@@ -380,9 +380,9 @@ A rounded monospace pill (`#brand-descriptor-pill`) rendered inline in the unaut
 | `spot` | `LOCAL DISCOVERY` | Geolocation & Local Discovery |
 | `baba` | `STICKER VAULT` | Sovereign Sticker Vault, Discovery Index & Curation Foundry |
 | `chat` | `MESSENGER HUB` | Sovereign Messenger Hub & Standalone Dock (Domain Badge: `MESSENGER`) |
-| `dine` | `RESTAURANT OS` | Sovereign Restaurant Operating System (Domain Badge: `COMMONS`) |
+| `dine` | `RESTAURANT OS` | Sovereign Restaurant Operating System (Domain Badge: `RESTAURANT OS`) |
 
-The descriptor is sourced from `APP_DESCRIPTORS` in `scripts/generate_templates.py` and is templated via `__APP_DESCRIPTOR__` in the standard header generator. The Domain Badge text is sourced from `APP_FEATURE_MATRIX[slug]["domain_badge"]` (e.g. `dine` → `COMMONS`, `wun` → `SOCIAL HUB`, `poly` → `CONSENSUS`, `chat` → `MESSENGER`) and **must** use `hidden sm:inline-flex`.
+The descriptor is sourced from `APP_DESCRIPTORS` in `scripts/generate_templates.py` and is templated via `__APP_DESCRIPTOR__` in the standard header generator. The Domain Badge text is sourced from `APP_FEATURE_MATRIX[slug]["domain_badge"]` (e.g. `dine` → `RESTAURANT OS`, `wun` → `SOCIAL HUB`, `poly` → `CONSENSUS`, `chat` → `MESSENGER`) and **must** use `hidden sm:inline-flex`, mutually exclusive with the global-scope pill.
 
 ### 3.4 Logged-Out Authentication Block (The Poly Standard)
 When no active session exists, the standard header renders a two-part authenticated gate matching `iyou_poly` production screenshots:
