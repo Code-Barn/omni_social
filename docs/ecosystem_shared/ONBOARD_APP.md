@@ -30,7 +30,10 @@ Every satellite application in the `iyou_` ecosystem must implement this exact 5
 Every satellite Django app must define:
 
 ```python
-# Session & CSRF Security (App-Scoped to prevent cookie collisions across *.iyou.me)
+# Session & Proxy Security (App-Scoped signed cookies to prevent collisions across *.iyou.me)
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
 SESSION_COOKIE_NAME = env("SESSION_COOKIE_NAME", default=f"{APP_SLUG}_sessionid")
 CSRF_COOKIE_NAME = env("CSRF_COOKIE_NAME", default=f"{APP_SLUG}_csrftoken")
 SESSION_COOKIE_DOMAIN = None  # Strictly host-only, never wildcard .iyou.me
@@ -60,12 +63,6 @@ AUTHENTICATION_BACKENDS = [
 LOGIN_URL = "/oidc/authenticate/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
-```
-
-Additionally, ensure reverse-proxy TLS header awareness is active:
-
-```python
-SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 ```
 
 ---
@@ -124,11 +121,25 @@ Before marking any satellite app as operational, verify:
 - [ ] **Registered in `iyou-idp` client seeder** (`require_consent: False`, `reuse_consent: True`, PKCE public client, client ID `iyou-<slug>-satellite-client`, redirect URI `https://<slug>.iyou.me/oidc/callback/`).
 - [ ] **Database migrations applied** (`auth_user` and `django_session` tables must exist).
 - [ ] **Back-channel smoke test:** container can `curl http://iyou-idp.identity.svc.cluster.local/openid/jwks/` with HTTP 200.
-- [ ] **Canonical `auth_pkce.py` installed:** copied verbatim from `docs/ecosystem_shared/auth_pkce.py` (sourced from `omni_social/templates/utils/auth_pkce.py`) to `apps/core/auth_pkce.py`:
-  - Decodes `sub` (W3C DID format `did:key:...` or `did:web:...`) into a deterministic user without crashing.
+- [ ] **Canonical `auth_pkce.py` installed:** copied verbatim from `omni_social/templates/core/auth_pkce.py` (synced to `docs/ecosystem_shared/auth_pkce.py`) into `apps/core/auth_pkce.py`:
+  - `PKCEAuthenticationBackend` inherits from `ModelBackend` and implements `get_user(self, user_id)` for session rehydration.
+  - Explicitly implements `verify_claims(self, claims)` checking `"sub" in claims` (never requiring `"email" in claims`, which fails for W3C DID subjects `did:key:...`):
+    ```python
+    def verify_claims(self, claims):
+        if not claims or "sub" not in claims:
+            return False
+        return True
+    ```
+  - Decodes `sub` (W3C DID format `did:key:...` or `did:web:...`) into a deterministic user without crashing (`get_username` / `_normalize_sub_to_username`).
   - Sends back-channel `POST` to `OIDC_OP_TOKEN_ENDPOINT` formatted as `data=...` (`application/x-www-form-urlencoded`, never `json=...`).
   - Logs exact HTTP status and response body on non-200 token/userinfo responses before raising or returning an error.
-  - Auto-creates the user (`set_unusable_password()`) and establishes the Django session.
+  - Auto-creates the user (`set_unusable_password()`) and establishes the Django session via `django.contrib.auth.login(request, user, backend=...)`.
+- [ ] **Automated Satellite Validator passes with 0 issues:**
+  ```bash
+  python scripts/audit_satellite_auth.py ../iyou_<slug>
+  # Or auto-heal with:
+  python scripts/audit_satellite_auth.py ../iyou_<slug> --fix
+  ```
 
 ---
 
