@@ -220,6 +220,7 @@ DEFAULT_L1_CONFIG = {
     "show_sign_out": True,
     "show_l2_toggle": False,
     "show_theme_toggle": True,
+    "dual_logo": False,
 }
 
 # Opt-in per-app overrides merged over DEFAULT_L1_CONFIG in
@@ -232,6 +233,7 @@ APP_FEATURE_MATRIX = {
         "show_notifications": False,
         "show_profile_edit": False,
         "show_geo_scope": True,
+        "dual_logo": True,
     },
     "wun": {
         "domain_badge": "SOCIAL HUB",
@@ -269,7 +271,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 {% load static %}
 <!-- Layer 0: Sovereign Ecosystem Bar (High-Contrast Inversion, id="layer-0-ecosystem-bar") -->
 <div id="sovereign-ecosystem-topbar"
-     class="fixed top-0 left-0 right-0 z-[9999] transition-transform duration-300 ease-in-out -translate-y-[calc(100%-4px)] sm:hover:translate-y-0 bg-[#0B0F19]/95 text-slate-300 border-b border-violet-500/50 dark:bg-slate-100 dark:text-slate-900 dark:border-b-2 dark:border-violet-600 shadow-2xl">
+     class="fixed top-0 left-0 right-0 z-[9999] transition-transform duration-300 ease-in-out -translate-y-[calc(100%-4px)] sm:hover:translate-y-0 bg-slate-900 text-slate-100 border-b border-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:border-b-2 dark:border-__COLOR__-500 shadow-2xl">
 
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2">
     <!-- Top Row: Ecosystem Title & Close Trigger -->
@@ -1112,7 +1114,15 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
     # over the descriptor registry for the badge slot.
     domain_badge_text = domain_badge if domain_badge else None
 
-    if slug in APP_GLYPHS:
+    if config.get("dual_logo"):
+        # Dual Light/Dark Logo (dine): pure-CSS block dark:hidden /
+        # hidden dark:block swap per forensic audit (logo_dark.png for
+        # light surfaces, logo_light.png for dark surfaces).
+        logo_markup = (
+            f'''        <img src="{{% static 'img/logo_dark.png' %}}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="{slug}">\n'''
+            f'''        <img src="{{% static 'img/logo_light.png' %}}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="{slug}">'''
+        )
+    elif slug in APP_GLYPHS:
         glyph = APP_GLYPHS[slug]
         logo_markup = f'''        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-{color}-500/10 dark:bg-{color}-500/20 border border-{color}-500/30 dark:border-{color}-500/50 flex items-center justify-center text-{color}-600 dark:text-{color}-400 font-extrabold text-xl sm:text-2xl shadow-sm shrink-0 group-hover:scale-105 transition-transform duration-150 select-none">
           <span>{glyph}</span>
@@ -1328,7 +1338,15 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
     if not mission:
         mission = APP_MISSIONS.get(slug, APP_METADATA.get(slug, {}).get("mission", f"Sovereign {slug.capitalize()} Node"))
 
-    if slug in APP_MASCOTS:
+    config = get_l1_config(slug)
+    if config.get("dual_logo"):
+        # Dual Light/Dark Logo (dine) — footer mirrors the header pair at
+        # footer scale with pure-CSS theme toggling.
+        mascot_block = f'''    <div class="relative group mb-4">
+      <img src="{{% static 'img/logo_dark.png' %}}" alt="{slug}" class="block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200" />
+      <img src="{{% static 'img/logo_light.png' %}}" alt="{slug}" class="hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200" />
+    </div>'''
+    elif slug in APP_MASCOTS:
         mascot_alt = APP_MASCOTS[slug]
         mascot_block = f'''    <div class="relative group mb-4">
       <!-- Light Mode Mascot -->

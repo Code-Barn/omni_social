@@ -57,7 +57,7 @@ The Layer 0 bar provides continuous, non-intrusive navigation across all 20 appl
 - **Positioning**: Fixed to the viewport top (`fixed top-0 left-0 right-0 z-[9999]`).
 - **Initial Resting State**: Hidden above the viewport with only a 4px activation lip visible (`-translate-y-[calc(100%-4px)]`).
 - **Desktop Hover Expansion**: Smoothly expands to full height on hover (`sm:hover:translate-y-0`) with hardware-accelerated transitions (`transition-transform duration-300 ease-in-out`).
-- **Surface Styling**: Glassmorphic deep dark surface in light mode with a crisp white drawer in dark mode (Section 2.4).
+- **Surface Styling**: Solid opaque contrast surface in both modes — deep dark `bg-slate-900` in light mode with a crisp light `dark:bg-slate-100` drawer in dark mode (Section 2.4). No transparency, no bleed-through; the drawer has `z-[9999]` (≥ z-50) above Layer 1.
 - **Close Action**: Explicit top-right close button (`#close-ecosystem-bar`) calling `closeEcosystemBar(event)`.
 - **Mobile Pull Handle**: Bottom 8px strip (`h-2 w-full bg-{color}-600 dark:bg-{color}-500 cursor-pointer`) containing a centered accent pill (`w-8 h-1 bg-{color}-200 dark:bg-{color}-900 rounded-full opacity-80`) hooked to `toggleEcosystemBar(event)`. The collapsed lip dynamically binds to the satellite's accent color so the resting trigger is always visible against the app below.
 
@@ -66,7 +66,7 @@ The Layer 0 drawer inverts its chroma between color schemes to remain intentiona
 
 ```html
 <div id="sovereign-ecosystem-topbar"
-     class="fixed top-0 left-0 right-0 z-[9999] transition-transform duration-300 ease-in-out -translate-y-[calc(100%-4px)] sm:hover:translate-y-0 bg-[#0B0F19]/95 text-slate-300 border-b border-violet-500/50 dark:bg-slate-100 dark:text-slate-900 dark:border-b-2 dark:border-violet-600 shadow-2xl">
+     class="fixed top-0 left-0 right-0 z-[9999] transition-transform duration-300 ease-in-out -translate-y-[calc(100%-4px)] sm:hover:translate-y-0 bg-slate-900 text-slate-100 border-b border-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:border-b-2 dark:border-{color}-500 shadow-2xl">
   <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2">
     <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 dark:text-slate-600 pb-1 mb-1 border-b border-slate-800 dark:border-slate-300">
       <span class="text-violet-400 dark:text-violet-700 font-bold tracking-wider">SOVEREIGN MESH ECOSYSTEM</span>
@@ -82,10 +82,10 @@ The Layer 0 drawer inverts its chroma between color schemes to remain intentiona
 </div>
 ```
 
-- **Light mode (`bg-[#0B0F19]/95 text-slate-300 border-b border-violet-500/50`)**: Deep dark drawer, violet mesh accent border/title.
-- **Dark mode (`dark:bg-slate-100 dark:text-slate-900 dark:border-b-2 dark:border-violet-600`)**: Crisp light drawer with functional violet-700 labels and slate-200 close button.
+- **Light mode (`bg-slate-900 text-slate-100 border-b border-slate-800`)**: Solid opaque deep dark drawer (`bg-slate-900`, never transparent). The outer wrapper MUST be opaque in both modes so that when Layer 0 expands it never bleeds or allows Layer 1 text to show through underneath; `z-[9999]` (≥ z-50) keeps it above Layer 1 (`z-30`) and Layer 2 (`z-50`).
+- **Dark mode (`dark:bg-slate-100 dark:text-slate-900 dark:border-b-2 dark:border-{color}-500`)**: Solid opaque light drawer with per-app accent bottom border and slate-200 close button.
 - **Link contrast**: Every app link ships paired light/dark classes (e.g. `text-violet-400 hover:text-violet-300 dark:text-violet-700 dark:hover:text-violet-600`) so the per-app color stream remains legible in both modes. Section separators use `<span class="text-slate-700 dark:text-slate-400">/</span>`.
-- **Mesh chrome is violet**: The Layer 0 bar border and title use the violet mesh identity (not the per-app accent). Per-app accents appear in the link stream and in the collapsed 4px lip / pull handle (`bg-{color}-600 dark:bg-{color}-500` strip + `bg-{color}-200 dark:bg-{color}-900` pill), which binds to each satellite's accent color so the resting lip is always visible.
+- **Mesh chrome border**: The Layer 0 outer border is bound to the satellite accent (`border-slate-800` light, `dark:border-{color}-500` dark, 2px in dark). Per-app accents appear in the link stream and in the collapsed 4px lip / pull handle (`bg-{color}-600 dark:bg-{color}-500` strip + `bg-{color}-200 dark:bg-{color}-900` pill), which binds to each satellite's accent color so the resting lip is always visible. Title chrome remains violet-400/violet-700 in both modes for mesh identity.
 
 ### 2.2 The 20-App Multi-Colored Stream
 Links are ordered by protocol topology and color-coded with distinct Tailwind CSS palette accents, separated by dark slashes (`<span class="text-slate-700">/</span>`). The active application is highlighted using `text-__COLOR__-400 font-bold underline`:
@@ -294,9 +294,10 @@ DEFAULT_L1_CONFIG = {
     "show_sign_out": True,
     "show_l2_toggle": False,
     "show_theme_toggle": True,
+    "dual_logo": False,
 }
 APP_FEATURE_MATRIX = {
-    "dine": {"domain_badge": "RESTAURANT OS", "show_cart": True, "show_notifications": False, "show_profile_edit": False, "show_geo_scope": True},
+    "dine": {"domain_badge": "RESTAURANT OS", "show_cart": True, "show_notifications": False, "show_profile_edit": False, "show_geo_scope": True, "dual_logo": True},
     "wun": {"domain_badge": "SOCIAL HUB", "show_l2_toggle": True},
     "poly": {"domain_badge": "CONSENSUS", "show_geo_scope": False, "show_notifications": False},
     "chat": {"domain_badge": "MESSENGER", "show_geo_scope": False, "show_profile_edit": False},
@@ -422,7 +423,8 @@ The `#theme-toggle` button uses the `block dark:hidden` / `hidden dark:block` pa
 </button>
 ```
 
-### 3.6 Dual-Asset Logo Hierarchy
+### 3.6 Dual-Asset Logo Hierarchy & Dual Light/Dark Logos (v2.2.0, ca388a3)
+
 To optimize performance and eliminate loading high-res square master assets (~512–768px) for the 44–48px (`w-11 h-11 sm:w-12 sm:h-12 rounded-xl`) rendering slot, satellites implement a dual-asset logo hierarchy:
 - **`static/img/logo_square_sm.png`**: 64×64 or 96×96 px — dedicated for the Layer 1 header squircle stamp. Minimizes network payload and ensures sharp rasterization on standard and Retina displays.
 - **`static/img/logo_square.png`**: High-res square master — dedicated for `_footer.html`, favicons, Apple Touch icons, and PWA icon generation.
@@ -431,6 +433,15 @@ To optimize performance and eliminate loading high-res square master assets (~51
   onerror="this.onerror=null;this.src='{% static 'img/logo_square.png' %}';"
   ```
   This ensures satellites that haven't generated `logo_square_sm.png` yet safely resolve to `logo_square.png` without displaying a broken image box.
+
+**Dual Light/Dark Logos (`dual_logo=True`, e.g. `iyou_dine` with `logo_light.png` + `logo_dark.png` in `../iyou_dine/static/img/`)**: When `APP_FEATURE_MATRIX[slug]["dual_logo"]` is `True`, the generator emits two images with pure-CSS theme toggling in both Layer 1 and Layer 3 (no JS):
+```html
+<img src="{% static 'img/logo_dark.png' %}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="dine">
+<img src="{% static 'img/logo_light.png' %}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="dine">
+```
+- `logo_dark.png` (`block dark:hidden`) renders on light surfaces; `logo_light.png` (`hidden dark:block`) renders on dark surfaces.
+- Layer 3 (`_footer.html`) mirrors the same pair at footer scale (`h-20 w-20 sm:h-24 sm:w-24 rounded-2xl`).
+- When `dual_logo` is `False` (default, e.g. `poly`, `wun`), the generator retains the canonical single `logo_square_sm.png` (+ `onerror` fallback to `logo_square.png`) image tag. This preserves backward compatibility while enabling `iyou_dine`'s dual assets (see `BRAND_ASSET_STANDARDIZATION_SPEC`, ca388a3, for the fleet filename grammar: `<subject>[_<shape>][_<variant>][_<size>]` with pure-CSS `block dark:hidden` / `hidden dark:block` switching and no `onerror` for dual assets).
 
 ### 3.7 Unified Standard Header — Deprecation of PRESERVE_LAYER_1_APPS
 All 20 applications (19 relying-party satellites + sovereign hub) now receive the standardized canonical `_standard_header.html` from `generate_templates.py` — no custom exceptions are preserved. The domain badge (`#domain-badge` via `APP_FEATURE_MATRIX[slug]["domain_badge"]`, or `#brand-descriptor-pill` via `APP_METADATA.badge` / `APP_DESCRIPTORS`) provides the per-app semantic classification.
