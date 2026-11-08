@@ -1116,11 +1116,11 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
 
     if config.get("dual_logo"):
         # Dual Light/Dark Logo (dine): pure-CSS block dark:hidden /
-        # hidden dark:block swap per forensic audit (logo_dark.png for
-        # light surfaces, logo_light.png for dark surfaces).
+        # hidden dark:block swap per forensic audit (logo_light.png for
+        # light surfaces, logo_dark.png for dark surfaces).
         logo_markup = (
-            f'''        <img src="{{% static 'img/logo_dark.png' %}}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="{slug}">\n'''
-            f'''        <img src="{{% static 'img/logo_light.png' %}}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="{slug}">'''
+            f'''        <img src="{{% static 'img/logo_light.png' %}}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="{slug}">\n'''
+            f'''        <img src="{{% static 'img/logo_dark.png' %}}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="{slug}">'''
         )
     elif slug in APP_GLYPHS:
         glyph = APP_GLYPHS[slug]
@@ -1343,8 +1343,8 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
         # Dual Light/Dark Logo (dine) — footer mirrors the header pair at
         # footer scale with pure-CSS theme toggling.
         mascot_block = f'''    <div class="relative group mb-4">
-      <img src="{{% static 'img/logo_dark.png' %}}" alt="{slug}" class="block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200" />
-      <img src="{{% static 'img/logo_light.png' %}}" alt="{slug}" class="hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200" />
+      <img src="{{% static 'img/logo_light.png' %}}" alt="{slug}" class="block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200" />
+      <img src="{{% static 'img/logo_dark.png' %}}" alt="{slug}" class="hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200" />
     </div>'''
     elif slug in APP_MASCOTS:
         mascot_alt = APP_MASCOTS[slug]

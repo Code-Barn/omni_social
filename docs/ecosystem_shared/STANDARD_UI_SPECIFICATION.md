@@ -436,10 +436,10 @@ To optimize performance and eliminate loading high-res square master assets (~51
 
 **Dual Light/Dark Logos (`dual_logo=True`, e.g. `iyou_dine` with `logo_light.png` + `logo_dark.png` in `../iyou_dine/static/img/`)**: When `APP_FEATURE_MATRIX[slug]["dual_logo"]` is `True`, the generator emits two images with pure-CSS theme toggling in both Layer 1 and Layer 3 (no JS):
 ```html
-<img src="{% static 'img/logo_dark.png' %}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="dine">
-<img src="{% static 'img/logo_light.png' %}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="dine">
+<img src="{% static 'img/logo_light.png' %}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="dine">
+<img src="{% static 'img/logo_dark.png' %}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="dine">
 ```
-- `logo_dark.png` (`block dark:hidden`) renders on light surfaces; `logo_light.png` (`hidden dark:block`) renders on dark surfaces.
+- `logo_light.png` (`block dark:hidden`) renders on light surfaces; `logo_dark.png` (`hidden dark:block`) renders on dark surfaces.
 - Layer 3 (`_footer.html`) mirrors the same pair at footer scale (`h-20 w-20 sm:h-24 sm:w-24 rounded-2xl`).
 - When `dual_logo` is `False` (default, e.g. `poly`, `wun`), the generator retains the canonical single `logo_square_sm.png` (+ `onerror` fallback to `logo_square.png`) image tag. This preserves backward compatibility while enabling `iyou_dine`'s dual assets (see `BRAND_ASSET_STANDARDIZATION_SPEC`, ca388a3, for the fleet filename grammar: `<subject>[_<shape>][_<variant>][_<size>]` with pure-CSS `block dark:hidden` / `hidden dark:block` switching and no `onerror` for dual assets).
 
