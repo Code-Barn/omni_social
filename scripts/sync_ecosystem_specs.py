@@ -40,6 +40,7 @@ SPEC_FILES = [
     ("docs/strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md", "ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md"),
     ("docs/specs/CANONICAL_GEOGRAPHIC_ROUTING_SPEC.md", "CANONICAL_GEOGRAPHIC_ROUTING_SPEC.md"),
     ("docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md", "BRAND_ASSET_STANDARDIZATION_SPEC.md"),
+    ("docs/specs/CREATOR_ECOSYSTEM_SPEC.md", "CREATOR_ECOSYSTEM_SPEC.md"),
     ("templates/core/auth_pkce.py", "auth_pkce.py"),
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
 ]

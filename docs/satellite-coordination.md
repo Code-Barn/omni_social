@@ -157,6 +157,7 @@ Canonical spec: `docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md`. Filename-gramm
 | **Immediate Integrity Execution Plan** | [`IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md`](strategy/IMMEDIATE_INTEGRITY_EXECUTION_PLAN.md) | Active Execution Blueprint | Tactical sprint rollout: Phase 1 near-term zero-cost engineering (Invariant Alert hook specs `INVARIANT_ALERT_PUSH`, read-only database guards, fail-closed bridge checks), Phase 2 entity ring-fencing & Purpose Trust charter drafting, Phase 3 automated key decay & community witnesses. |
 | **Dependent Identity & Graduation Spec** | [`DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md`](specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md) | Canonical Living Spec | Parent-stewarded minors: client-side Web-of-Trust graph distance replaces intrusive cloud age verification; `iyou_home` enclave child subkey derivation (`m/iyou/dependent/<index>`); zero-PII `DependentTokenSlot` age-bracket VCs signed by parent DID; 5-year Trust Ladder (Stages 1–3); Sovereign Graduation zero-loss key export; automated restorative intervention (`iyou_safe` → `iyou_talk` COGS/POGS routing). |
 | **Universal Profile Metadata & Cross-Satellite Sync (RFC-006)** | [`specs/RFC-006-universal-profile-metadata.md`](specs/RFC-006-universal-profile-metadata.md) | Canonical Living Spec (Implemented v0.2.2) | Universal profile metadata (handle, display name, avatar, banner, bio, nip05); `SET_PROFILE_METADATA` ingress & `profile_sync` Port 9001 broadcast; Level 0 air-gap enforcement; canonical `.mesh-user-handle` / `.mesh-user-avatar` reactive DOM hydration without reload. |
+| **Canonical Creator Ecosystem Spec** | [`specs/CREATOR_ECOSYSTEM_SPEC.md`](specs/CREATOR_ECOSYSTEM_SPEC.md) | Canonical Living Spec (`OMNI-CREATOR-SPEC-V1`) | Strict separation of concerns (Creator vs. Artifact vs. Stream): `iyou_clar` identity & multi-platform link registry (`CreatorPlatformLink`), `iyou_muse` attribution-first exhibition gallery (Blossom `BUD-01` + Nostr Kind `1063`), `iyou_show` zero-custody Plyr.js multi-source player, and `iyou_hear` sovereign V4V audio router; inherited `dep.bracket` youth ring-fencing and zero-custody storage invariants. |
 | **Ecosystem Vision & Dual-Entity Charter** | [`strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md`](strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md) | Canonical Living Charter | Defines Perpetual Purpose Trust vs. Byers Brands LLC separation, OMNI mythos, moderation posture, and launch perimeter roadmap. |
 
 ---
@@ -179,6 +180,26 @@ Canonical spec: `docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md`. Filename-gramm
 | GEO-002 — L1 Auth-Gated Brand Lockup | All 20 apps | Complete | Anonymous users see static monospace badge; authenticated users receive interactive scope capsule (`#geo-scope-trigger-btn`). |
 | GEO-003 — Hierarchical Popover Ladder Modal | All 20 apps | Complete | Embedded `#geo-scope-modal` with right-to-left tier rendering, quick scope search, switch actions, and localStorage history. |
 | GEO-004 — Fleet Template Regeneration | 18 Satellites | Complete | Fleet-wide templates regenerated via `scripts/regenerate_all.py` without Layer 2 drift. Verified with reference satellites `iyou_play` and `iyou_wun`. |
+
+---
+
+### Canonical Creator Ecosystem Architecture Rollout (OMNI-CREATOR-SPEC-V1)
+
+Canonical spec: `docs/specs/CREATOR_ECOSYSTEM_SPEC.md`. Strict 4-tier separation of concerns across `iyou_clar` (Identity & Link Registry), `iyou_muse` (Visual Exhibition Gallery), `iyou_show` (Zero-Custody Video Player), and `iyou_hear` (Sovereign Audio & V4V).
+
+| Ticket | Target Repo | Status | Notes |
+|:---|:---|:---|:---|
+| CES-101 — Smart Creator Scout | iyou_clar | Open | Automated link crawler & metadata scraper for multi-platform presence discovery. |
+| CES-102 — Priority Sequencer | iyou_clar | Open | Locality-weighted curator ranking engine (`[vote_country, vote_state, vote_locality]`) with Schnorr BIP-340 verification. |
+| CES-103 — Public Curator Permalinks | iyou_clar | Open | Human-readable `/@handle` and `/@handle/manifest.json` permalinks exporting canonical `CreatorPlatformLink` schemas. |
+| CES-201 — Video Satellite Chassis | iyou_show | Open | Django 6.1 lightweight satellite scaffolding, Secretless PKCE OIDC (`auth_pkce.py`), port 8029, domain `show.iyou.me`. |
+| CES-202 — Plyr.js Multi-Source Engine | iyou_show | Open | Unified player unifying Blossom BUD-01 MP4/WebM mirrors with YouTube/Odysee/Rumble external embeds and client-side failover. |
+| CES-203 — Discovery Ring-Fencing | iyou_show | Open | Enforce `dep.bracket` youth guards on video discovery feeds and interstitial warnings on external links. |
+| CES-301 — Exhibition Gallery Canvas | iyou_muse | Open | Attribution-first museum-grade exhibition gallery, zoomable high-res canvas, dark/light studio themes. |
+| CES-302 — BUD-01 & Kind 1063 Ingestion | iyou_muse | Open | Ingest visual artifacts from `iyou_draw` and Nostr relays; verify SHA-256 hashes against Blossom nodes. |
+| CES-303 — Zero-Algorithm Invariant | iyou_muse | Open | Verify zero recommendation feeds, zero comment forms, and pure chronological/curator gallery ordering. |
+| CES-401 — Sovereign Audio Aggregator | iyou_hear | Backlog | Ingest music, podcasts, stems, and Podcasting 2.0 RSS / Nostr Kind 1063 audio feeds. |
+| CES-402 — Value-for-Value Stream Router | iyou_hear | Backlog | Dynamic Lightning (LUD-06/16) and Cashu ecash split stream router. |
 
 ---
 
