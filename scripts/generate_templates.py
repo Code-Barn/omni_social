@@ -154,7 +154,7 @@ APP_MISSIONS = {
     "dctech": "Corporate Portal & Security Hardening",
     "safe": "Key Escrow & Emergency Recovery",
     "talk": "P2P Encrypted Comms & Peer Support",
-    "clar": "Verification & Auditing Ledger",
+    "clar": "Curated Ledger of Authority & Ranking",
     "play": "Athletics Master & Sovereign Events",
     "blog": "Censorship-Resistant Sovereign Publishing",
     "help": "Help, Documentation & User Guidance",
@@ -221,6 +221,12 @@ DEFAULT_L1_CONFIG = {
     "show_l2_toggle": False,
     "show_theme_toggle": True,
     "dual_logo": False,
+    "logo_light_src": "img/logo_light.png",
+    "logo_dark_src": "img/logo_dark.png",
+    "logo_header_class_light": "block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200",
+    "logo_header_class_dark": "hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800",
+    "logo_footer_class_light": "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200",
+    "logo_footer_class_dark": "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200",
 }
 
 # Opt-in per-app overrides merged over DEFAULT_L1_CONFIG in
@@ -248,6 +254,16 @@ APP_FEATURE_MATRIX = {
         "domain_badge": "MESSENGER",
         "show_geo_scope": False,
         "show_profile_edit": False,
+    },
+    "clar": {
+        "domain_badge": "DIRECTORY LEDGER",
+        "dual_logo": True,
+        "logo_light_src": "img/logo_square_light.png",
+        "logo_dark_src": "img/logo_square_dark.png",
+        "logo_header_class_light": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden",
+        "logo_header_class_dark": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block",
+        "logo_footer_class_light": "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent group-hover:scale-105 transition-transform duration-200 select-none",
+        "logo_footer_class_dark": "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none",
     },
 }
 
@@ -1115,12 +1131,16 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
     domain_badge_text = domain_badge if domain_badge else None
 
     if config.get("dual_logo"):
-        # Dual Light/Dark Logo (dine): pure-CSS block dark:hidden /
-        # hidden dark:block swap per forensic audit (logo_light.png for
-        # light surfaces, logo_dark.png for dark surfaces).
+        # Dual Light/Dark Logo: pure-CSS block dark:hidden /
+        # hidden dark:block swap per forensic audit (logo_light for
+        # light surfaces, logo_dark for dark surfaces).
+        light_src = config.get("logo_light_src", "img/logo_light.png")
+        dark_src = config.get("logo_dark_src", "img/logo_dark.png")
+        cls_light = config.get("logo_header_class_light", "block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200")
+        cls_dark = config.get("logo_header_class_dark", "hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800")
         logo_markup = (
-            f'''        <img src="{{% static 'img/logo_light.png' %}}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="{slug}">\n'''
-            f'''        <img src="{{% static 'img/logo_dark.png' %}}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="{slug}">'''
+            f'''        <img src="{{% static '{light_src}' %}}" class="{cls_light}" alt="{slug}">\n'''
+            f'''        <img src="{{% static '{dark_src}' %}}" class="{cls_dark}" alt="{slug}">'''
         )
     elif slug in APP_GLYPHS:
         glyph = APP_GLYPHS[slug]
@@ -1340,11 +1360,15 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
 
     config = get_l1_config(slug)
     if config.get("dual_logo"):
-        # Dual Light/Dark Logo (dine) — footer mirrors the header pair at
+        # Dual Light/Dark Logo — footer mirrors the header pair at
         # footer scale with pure-CSS theme toggling.
+        light_src = config.get("logo_light_src", "img/logo_light.png")
+        dark_src = config.get("logo_dark_src", "img/logo_dark.png")
+        cls_footer_light = config.get("logo_footer_class_light", "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200")
+        cls_footer_dark = config.get("logo_footer_class_dark", "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200")
         mascot_block = f'''    <div class="relative group mb-4">
-      <img src="{{% static 'img/logo_light.png' %}}" alt="{slug}" class="block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200" />
-      <img src="{{% static 'img/logo_dark.png' %}}" alt="{slug}" class="hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200" />
+      <img src="{{% static '{light_src}' %}}" alt="{slug}" class="{cls_footer_light}" />
+      <img src="{{% static '{dark_src}' %}}" alt="{slug}" class="{cls_footer_dark}" />
     </div>'''
     elif slug in APP_MASCOTS:
         mascot_alt = APP_MASCOTS[slug]

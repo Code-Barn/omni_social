@@ -23,7 +23,7 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 | dc_tech_website | `~/CODE_BASE/dc_tech_website/` | [TODO.md](../../../dc_tech_website/TODO.md) | ✅ Hardened / Operational | Proxy header, public client, state relay — all verified. |
 | iyou_safe | `~/CODE_BASE/iyou_safe/` | [TODO.md](../../../iyou_safe/TODO.md) | ✅ Hardened / Operational | Exception guard, proxy header, public client, state relay — all verified. |
 | iyou_talk | `~/CODE_BASE/iyou_talk/` | [TODO.md](../../../iyou_talk/TODO.md) | ✅ Hardened / Operational | 4-rule alignment complete. |
-| iyou_clar | `~/CODE_BASE/iyou_clar/` | [TODO.md](../../../iyou_clar/TODO.md) | ✅ Hardened / Operational | Zero-secret backend. Proxy header, state relay, dirty-flag — all verified. |
+| iyou_clar | `~/CODE_BASE/iyou_clar/` | [TODO.md](../../../iyou_clar/TODO.md) | ✅ Hardened / Operational | Zero-secret backend, proxy header, state relay, dual-theme Capricorn crest logos codified. |
 | iyou_play | `~/CODE_BASE/iyou_play/` | [TODO.md](../../../iyou_play/TODO.md) | ✅ Hardened / Operational | Reference implementation. Standard mozilla_django_oidc defaults. |
 | iyou_blog | `~/CODE_BASE/iyou_blog/` | [TODO.md](../../../iyou_blog/TODO.md) | 🟡 Onboarding | Deep Django layout. CDN tailwind (Rule 7), secret present (Rule 2), generic OIDC backend (needs PKCE). |
 | iyou_help | `~/CODE_BASE/iyou_help/` | [TODO.md](../../../iyou_help/TODO.md) | ✅ Operational | Help & Support. Color: `red`. |
@@ -140,7 +140,7 @@ Canonical spec: `docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md`. Filename-gramm
 | BRAND-003 — Pure-CSS dual-theme markup | omni_social | Open | `generate_standard_header()` (L1052–1082) and `generate_footer()` (L1085–1132) emit `block dark:hidden` + `hidden dark:block` pairs. Remove both inline `onerror` handlers (CSP-hostile, flashes broken alt text). |
 | BRAND-004 — `repo_dir` threading | omni_social | Open | `generate()` gains `repo_dir`/`logo_mode` params + git-root inference; `--repo-dir`/`--logo-mode` CLI flags; update `regenerate_all.py` and `ecosystem_integration.py` call sites. |
 | BRAND-005 — Asset migration to canonical grammar | iyou_poly, iyou_hive, iyou_name, iyou_wun, iyou_spot, iyou_draw | Open | `poly_mascot_*`→`mascot_*`; `hiver_mascot_*`→`mascot_*`; `tinynamelogo*_DM`→`logo_wide{,_dark}`; `M_LOGO.png`→`logo_square.png`; delete wun's 1×1 `logo.png` stub; move repo-root masters into `brand/`. |
-| BRAND-006 — No-broken-image guarantee | 12 asset-less satellites | Open | `idp`, `ride`, `dctech`, `safe`, `talk`, `clar`, `play`, `blog`, `help`, `life`, `walk`, `stay`, `dev` currently render a broken `<img alt="talk">` in both Layer 1 and Layer 3. Terminal `GLYPH_ONLY` monogram fallback retires this fleet-wide. |
+| BRAND-006 — No-broken-image guarantee | 11 asset-less satellites | Open | `idp`, `ride`, `dctech`, `safe`, `talk`, `play`, `blog`, `help`, `life`, `walk`, `stay`, `dev` currently render a broken `<img alt="talk">` in both Layer 1 and Layer 3 (`clar` resolved with dual light/dark assets). Terminal `GLYPH_ONLY` monogram fallback retires this fleet-wide. |
 | BRAND-007 — React SPA parity | iyou_hive | Open | `StandardHeader.tsx` + `MascotFooter.tsx` use JS `onError` handlers and `.jpg` mascots. Port to `mascot_*.png` + CSS visibility classes; dedupe the triplicated `img/` trees. |
 | BRAND-008 — Fleet regeneration | all 20 apps | Open | After BRAND-002…007: `regenerate_all.py` across the roster. Verify byte-identical second run (idempotence) and zero missing-asset paths. |
 

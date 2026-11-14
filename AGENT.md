@@ -80,7 +80,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | dc_tech_website | indigo | dctech | Corporate Hardening |
 | iyou_safe | rose | safe | Crisis Triage |
 | iyou_talk | cyan | talk | Mental Support |
-| iyou_clar | emerald | clar | Directory Ledger |
+| iyou_clar | emerald | clar | Curated Ledger of Authority & Ranking (Dual-Theme Capricorn Crests) |
 | iyou_play | amber | play | Athletics Master (reference implementation) |
 | iyou_blog | sky | blog | Sovereign Publishing on Nostr |
 | iyou_help | red | help | Help & Support |
