@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-22-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine
+24-App Ecosystem Roster (protocol order):
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -45,6 +45,8 @@ ECOSYSTEM_APPS = [
     ("baba", "https://baba.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
     ("chat", "https://chat.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
     ("dine", "https://dine.iyou.me", "text-amber-400 hover:text-amber-300 dark:text-amber-700 dark:hover:text-amber-600"),
+    ("show", "https://show.iyou.me", "text-rose-400 hover:text-rose-300 dark:text-rose-700 dark:hover:text-rose-600"),
+    ("muse", "https://muse.iyou.me", "text-indigo-400 hover:text-indigo-300 dark:text-indigo-700 dark:hover:text-indigo-600"),
 ]
 
 # Application Lifecycle Statuses
@@ -76,6 +78,8 @@ APP_STATUS = {
     "baba": STATUS_INCUBATING,
     "chat": STATUS_INCUBATING,
     "dine": STATUS_ACTIVE,
+    "show": STATUS_INCUBATING,
+    "muse": STATUS_INCUBATING,
 }
 
 APP_REPOS = {
@@ -106,6 +110,8 @@ APP_TECH_STACK = {
     "baba": "Django 5.2 / Sticker Vault & Foundry",
     "chat": "Django 5.2 / XMPP WebSocket / MAM Archive",
     "dine": "Django 6.0 / 0% Take-Rate POS / Line-to-Floor Telemetry",
+    "show": "Django 6.1 / Plyr.js / Blossom Video / Zero-Custody",
+    "muse": "Django 6.1 / Blossom BUD-01 / Kind 1063 Exhibition",
 }
 
 # Canonical Brand Descriptors for Layer 1 unauthenticated brand cluster pill
@@ -132,6 +138,8 @@ APP_DESCRIPTORS = {
     "baba": "STICKER VAULT",
     "chat": "MESSENGER HUB",
     "dine": "RESTAURANT OS",
+    "show": "VIDEO INDEX",
+    "muse": "EXHIBITION",
 }
 
 APP_COLORS = {
@@ -140,7 +148,7 @@ APP_COLORS = {
     "talk": "cyan", "clar": "emerald", "play": "amber", "blog": "sky",
     "help": "red", "draw": "fuchsia", "life": "sky", "walk": "green",
     "stay": "yellow", "dev": "zinc", "spot": "pink", "baba": "blue",
-    "chat": "blue", "dine": "amber",
+    "chat": "blue", "dine": "amber", "show": "rose", "muse": "indigo",
 }
 
 # Canonical Satellite Missions for Layer 3 Footer (§8.4)
@@ -167,6 +175,8 @@ APP_MISSIONS = {
     "baba": "Sovereign Sticker Vault & Curation Foundry",
     "chat": "Sovereign Messenger Hub, MAM Archive & Standalone Dock",
     "dine": "Sovereign Restaurant Operating System, 0% Take-Rate Settlement & Line-to-Floor Telemetry",
+    "show": "Zero-Custody Video Channel Indexer & Multi-Source Player",
+    "muse": "Attribution-First Public Exhibition Gallery",
 }
 
 # Companion Mascots (§8.3)
@@ -193,8 +203,8 @@ APP_METADATA = {
     for slug, color in APP_COLORS.items()
 }
 
-# PRESERVE_LAYER_1_APPS is emptied: all apps receive canonical Layer 1 header
-PRESERVE_LAYER_1_APPS: set[str] = set()
+# Preserve custom Layer 1 headers for designated satellites
+PRESERVE_LAYER_1_APPS: set[str] = {"clar"}
 
 # ── Modular Layer 1 Slot Architecture (§3.1, v2.2.0) ─────────────────────
 # Layer 1 is a strict 12-slot sequence (left → right):
@@ -1451,7 +1461,7 @@ def generate(
         print(f"Wrote {enclave_path}")
 
     # Layer 1: Standard Header (skipped if preserving custom layout)
-    if not skip_header:
+    if not skip_header and slug not in PRESERVE_LAYER_1_APPS:
         header_path = output_dir / "_standard_header.html"
         header_content = generate_standard_header(slug, color, badge)
         if dry_run:
@@ -1484,7 +1494,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba, chat, dine")
+    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba, chat, dine, show, muse")
     parser.add_argument("color", nargs="?", default=None, help=f"Tailwind color name (default: auto from slug). Options: {', '.join(VALID_COLORS)}")
     parser.add_argument("output_dir_pos", nargs="?", type=Path, default=None, help="Optional positional output directory (default: templates/includes/)")
     parser.add_argument(
