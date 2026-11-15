@@ -24,7 +24,7 @@ SCRIPT_DIR = HUB_ROOT / "scripts"
 BASE_DIR = Path("/Users/macuser/CODE_BASE")
 
 # Preserve custom Layer 1 headers for designated satellites
-PRESERVE_LAYER_1_APPS: set[str] = {"clar"}
+PRESERVE_LAYER_1_APPS: set[str] = {"clar", "show", "muse"}
 
 sys.path.insert(0, str(SCRIPT_DIR))
 from generate_templates import APP_METADATA  # noqa: E402

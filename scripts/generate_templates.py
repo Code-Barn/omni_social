@@ -204,7 +204,7 @@ APP_METADATA = {
 }
 
 # Preserve custom Layer 1 headers for designated satellites
-PRESERVE_LAYER_1_APPS: set[str] = {"clar"}
+PRESERVE_LAYER_1_APPS: set[str] = {"clar", "show", "muse"}
 
 # ── Modular Layer 1 Slot Architecture (§3.1, v2.2.0) ─────────────────────
 # Layer 1 is a strict 12-slot sequence (left → right):
