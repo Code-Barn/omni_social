@@ -212,6 +212,9 @@ APP_METADATA = {
 # Preserve custom Layer 1 headers for designated satellites
 PRESERVE_LAYER_1_APPS: set[str] = {"clar", "show", "muse", "hear"}
 
+# Satellites that emit dual light/dark logo crests in the Polly Pattern footer
+DUAL_LOGO_APPS: set[str] = {"clar", "show", "muse", "hear"}
+
 # ── Modular Layer 1 Slot Architecture (§3.1, v2.2.0) ─────────────────────
 # Layer 1 is a strict 12-slot sequence (left → right):
 #   1 Left Brand Lockup → 2 Domain Badge → 3 [Search] → 4 [Geo Scope] →
@@ -273,6 +276,36 @@ APP_FEATURE_MATRIX = {
     },
     "clar": {
         "domain_badge": "DIRECTORY LEDGER",
+        "dual_logo": True,
+        "logo_light_src": "img/logo_square_light.png",
+        "logo_dark_src": "img/logo_square_dark.png",
+        "logo_header_class_light": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden",
+        "logo_header_class_dark": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block",
+        "logo_footer_class_light": "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent group-hover:scale-105 transition-transform duration-200 select-none",
+        "logo_footer_class_dark": "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none",
+    },
+    "show": {
+        "domain_badge": "VIDEO INDEX",
+        "dual_logo": True,
+        "logo_light_src": "img/logo_square_light.png",
+        "logo_dark_src": "img/logo_square_dark.png",
+        "logo_header_class_light": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden",
+        "logo_header_class_dark": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block",
+        "logo_footer_class_light": "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent group-hover:scale-105 transition-transform duration-200 select-none",
+        "logo_footer_class_dark": "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none",
+    },
+    "muse": {
+        "domain_badge": "EXHIBITION",
+        "dual_logo": True,
+        "logo_light_src": "img/logo_square_light.png",
+        "logo_dark_src": "img/logo_square_dark.png",
+        "logo_header_class_light": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden",
+        "logo_header_class_dark": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block",
+        "logo_footer_class_light": "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent group-hover:scale-105 transition-transform duration-200 select-none",
+        "logo_footer_class_dark": "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none",
+    },
+    "hear": {
+        "domain_badge": "AUDIO & V4V",
         "dual_logo": True,
         "logo_light_src": "img/logo_square_light.png",
         "logo_dark_src": "img/logo_square_dark.png",
@@ -1375,13 +1408,19 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
         mission = APP_MISSIONS.get(slug, APP_METADATA.get(slug, {}).get("mission", f"Sovereign {slug.capitalize()} Node"))
 
     config = get_l1_config(slug)
-    if config.get("dual_logo"):
+    if slug in DUAL_LOGO_APPS or config.get("dual_logo"):
         # Dual Light/Dark Logo — footer mirrors the header pair at
         # footer scale with pure-CSS theme toggling.
-        light_src = config.get("logo_light_src", "img/logo_light.png")
-        dark_src = config.get("logo_dark_src", "img/logo_dark.png")
-        cls_footer_light = config.get("logo_footer_class_light", "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200")
-        cls_footer_dark = config.get("logo_footer_class_dark", "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200")
+        light_src = config.get("logo_light_src", "img/logo_square_light.png")
+        dark_src = config.get("logo_dark_src", "img/logo_square_dark.png")
+        cls_footer_light = config.get(
+            "logo_footer_class_light",
+            "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent group-hover:scale-105 transition-transform duration-200 select-none",
+        )
+        cls_footer_dark = config.get(
+            "logo_footer_class_dark",
+            "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none",
+        )
         mascot_block = f'''    <div class="relative group mb-4">
       <img src="{{% static '{light_src}' %}}" alt="{slug}" class="{cls_footer_light}" />
       <img src="{{% static '{dark_src}' %}}" alt="{slug}" class="{cls_footer_dark}" />
