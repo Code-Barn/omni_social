@@ -42,6 +42,7 @@ SPEC_FILES = [
     ("docs/specs/CANONICAL_GEOGRAPHIC_ROUTING_SPEC.md", "CANONICAL_GEOGRAPHIC_ROUTING_SPEC.md"),
     ("docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md", "BRAND_ASSET_STANDARDIZATION_SPEC.md"),
     ("docs/specs/CREATOR_ECOSYSTEM_SPEC.md", "CREATOR_ECOSYSTEM_SPEC.md"),
+    ("docs/specs/COMMUNICATION_ESCALATION_SPEC.md", "COMMUNICATION_ESCALATION_SPEC.md"),
     ("templates/core/auth_pkce.py", "auth_pkce.py"),
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
 ]
@@ -77,6 +78,7 @@ TARGET_REPOS = [
     "/Users/macuser/CODE_BASE/iyou_show",  # ../iyou_show
     "/Users/macuser/CODE_BASE/iyou_muse",  # ../iyou_muse
     "/Users/macuser/CODE_BASE/iyou_hear",  # ../iyou_hear
+    "/Users/macuser/CODE_BASE/iyou_meet",  # ../iyou_meet
     "/Users/macuser/CODE_BASE/iyou_link",
     "/Users/macuser/CODE_BASE/k3s_vm",
 ]

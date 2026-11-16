@@ -35,6 +35,7 @@
 | 23 | iyou_show | `~/CODE_BASE/iyou_show/` | Django 6.1 / OIDC | show | rose | Zero-Custody Video Channel Indexer & Multi-Source Player (`iyou-show-satellite-client`, port `8029`). |
 | 24 | iyou_muse | `~/CODE_BASE/iyou_muse/` | Django 6.1 / OIDC | muse | indigo | Attribution-First Public Exhibition Gallery (`iyou-muse-satellite-client`, port `8030`). |
 | 25 | iyou_hear | `~/CODE_BASE/iyou_hear/` | Django 6.1 / OIDC | hear | amber | Sovereign Audio, Podcast & Value-for-Value Stream Router (`iyou-hear-satellite-client`, port `8031`). |
+| 26 | iyou_meet | `~/CODE_BASE/iyou_meet/` | Django 6.1 / WebRTC | meet | emerald | Sovereign Video Conferencing & Physical Meetup Orchestration (`iyou-meet-satellite-client`, port `8018`). |
 
 ### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -117,6 +118,7 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 | iyou_show | `~/CODE_BASE/iyou_show/templates/includes/` |
 | iyou_muse | `~/CODE_BASE/iyou_muse/templates/includes/` |
 | iyou_hear | `~/CODE_BASE/iyou_hear/templates/includes/` |
+| iyou_meet | `~/CODE_BASE/iyou_meet/templates/includes/` |
 | iyou_poly | `~/CODE_BASE/iyou_poly/apps/core/templates/includes/` |
 | iyou_ride | `~/CODE_BASE/iyou_ride/apps/core/templates/includes/` |
 | iyou_clar | `~/CODE_BASE/iyou_clar/apps/core/templates/core/includes/` |
@@ -205,6 +207,7 @@ Each app has a unique Tailwind CSS color. The generator hardcodes this into the 
 | iyou_show | rose | Zero-Custody Video Channel Indexer & Multi-Source Player (`VIDEO INDEX`, port `8029`) |
 | iyou_muse | indigo | Attribution-First Public Exhibition Gallery (`EXHIBITION`, port `8030`) |
 | iyou_hear | amber | Sovereign Audio, Podcast & Value-for-Value Stream Router (`AUDIO & V4V`, port `8031`) |
+| iyou_meet | emerald | Sovereign Video Conferencing & Physical Meetup Orchestration (`VIDEO & RENDEZVOUS`, port `8018`) |
 
 ### Adding a new app
 1. Pick an unused color from: `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
@@ -440,18 +443,19 @@ https://dine.iyou.me     — dine
 https://show.iyou.me     — show
 https://muse.iyou.me     — muse
 https://hear.iyou.me     — hear
+https://meet.iyou.me     — meet
 ```
 
 *(Note: Color allocation `blue` is claimed for `chat` — Sovereign Messenger Hub & embeddable dock).*
 
 ### Ecosystem bar order (always this order — protocol order)
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear / meet
 ```
 
 ### Template files
 ```
-_ecosystem_bar.html        — top slide-down bar with all 25 app links
+_ecosystem_bar.html        — top slide-down bar with all 26 app links
 _standard_header.html      — main header with auth state, branding, and theme toggle
 _tailwind_safe_init.html   — Tailwind safe initialization (prevents runtime variable errors)
 ```

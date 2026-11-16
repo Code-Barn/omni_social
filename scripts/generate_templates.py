@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-25-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear
+26-App Ecosystem Roster (protocol order):
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear / meet
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -48,6 +48,7 @@ ECOSYSTEM_APPS = [
     ("show", "https://show.iyou.me", "text-rose-400 hover:text-rose-300 dark:text-rose-700 dark:hover:text-rose-600"),
     ("muse", "https://muse.iyou.me", "text-indigo-400 hover:text-indigo-300 dark:text-indigo-700 dark:hover:text-indigo-600"),
     ("hear", "https://hear.iyou.me", "text-amber-400 hover:text-amber-300 dark:text-amber-700 dark:hover:text-amber-600"),
+    ("meet", "https://meet.iyou.me", "text-emerald-400 hover:text-emerald-300 dark:text-emerald-700 dark:hover:text-emerald-600"),
 ]
 
 # Application Lifecycle Statuses
@@ -82,6 +83,7 @@ APP_STATUS = {
     "show": STATUS_INCUBATING,
     "muse": STATUS_INCUBATING,
     "hear": STATUS_INCUBATING,
+    "meet": STATUS_INCUBATING,
 }
 
 APP_REPOS = {
@@ -115,6 +117,7 @@ APP_TECH_STACK = {
     "show": "Django 6.1 / Plyr.js / Blossom Video / Zero-Custody",
     "muse": "Django 6.1 / Blossom BUD-01 / Kind 1063 Exhibition",
     "hear": "Django 6.1 / Howler.js / Blossom Audio / V4V Router",
+    "meet": "Django 6.1 / WebRTC (Jitsi Meet API) / Geohash Rendezvous",
 }
 
 # Canonical Brand Descriptors for Layer 1 unauthenticated brand cluster pill
@@ -144,6 +147,7 @@ APP_DESCRIPTORS = {
     "show": "VIDEO INDEX",
     "muse": "EXHIBITION",
     "hear": "AUDIO & V4V",
+    "meet": "VIDEO & RENDEZVOUS",
 }
 
 APP_COLORS = {
@@ -153,7 +157,7 @@ APP_COLORS = {
     "help": "red", "draw": "fuchsia", "life": "sky", "walk": "green",
     "stay": "yellow", "dev": "zinc", "spot": "pink", "baba": "blue",
     "chat": "blue", "dine": "amber", "show": "rose", "muse": "indigo",
-    "hear": "amber",
+    "hear": "amber", "meet": "emerald",
 }
 
 # Canonical Satellite Missions for Layer 3 Footer (§8.4)
@@ -183,6 +187,7 @@ APP_MISSIONS = {
     "show": "Zero-Custody Video Channel Indexer & Multi-Source Player",
     "muse": "Attribution-First Public Exhibition Gallery",
     "hear": "Sovereign Audio, Podcast & Value-for-Value Stream Router",
+    "meet": "Sovereign Video Conferencing & Physical Meetup Orchestration",
 }
 
 # Companion Mascots (§8.3)
@@ -1539,7 +1544,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba, chat, dine, show, muse, hear")
+    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba, chat, dine, show, muse, hear, meet")
     parser.add_argument("color", nargs="?", default=None, help=f"Tailwind color name (default: auto from slug). Options: {', '.join(VALID_COLORS)}")
     parser.add_argument("output_dir_pos", nargs="?", type=Path, default=None, help="Optional positional output directory (default: templates/includes/)")
     parser.add_argument(

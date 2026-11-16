@@ -13,9 +13,9 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ## Ecosystem Architecture
 
-### 25-App Ecosystem Roster (protocol order):
+### 26-App Ecosystem Roster (protocol order):
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear
+idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear / meet
 ```
 
 ### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
@@ -53,7 +53,7 @@ python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_
 ```
 
 ### Template locations vary by repo structure
-- **Flat:** `templates/includes/` — play, wun, poly, name, safe, talk, help, draw, life, walk, stay, dev, spot, baba, chat, dine, show, muse, hear
+- **Flat:** `templates/includes/` — play, wun, poly, name, safe, talk, help, draw, life, walk, stay, dev, spot, baba, chat, dine, show, muse, hear, meet
 - **Django project:** `apps/core/templates/includes/` — ride
 - **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website, blog
 - **React SPA:** `frontend/src/components/layout/` — hive
@@ -96,6 +96,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_show | rose | show | Zero-Custody Video Channel Indexer & Multi-Source Player (`iyou-show-satellite-client`, port `8029`, badge `VIDEO INDEX`) |
 | iyou_muse | indigo | muse | Attribution-First Public Exhibition Gallery (`iyou-muse-satellite-client`, port `8030`, badge `EXHIBITION`) |
 | iyou_hear | amber | hear | Sovereign Audio, Podcast & Value-for-Value Stream Router (`iyou-hear-satellite-client`, port `8031`, badge `AUDIO & V4V`) |
+| iyou_meet | emerald | meet | Sovereign Video Conferencing & Physical Meetup Orchestration (`iyou-meet-satellite-client`, port `8018`, badge `VIDEO & RENDEZVOUS`) |
 
 ### Available colors for new apps
 `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
