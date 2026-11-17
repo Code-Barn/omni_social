@@ -2938,6 +2938,10 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
         # footer scale with pure-CSS theme toggling.
         light_src = config.get("logo_light_src", "img/logo_square_light.png")
         dark_src = config.get("logo_dark_src", "img/logo_square_dark.png")
+        if slug in DUAL_LOGO_APPS:
+            repo_root = Path(__file__).resolve().parent.parent.parent / f"iyou_{slug}"
+            if (repo_root / "static/img/logo_square_dark.gif").is_file() or (repo_root / "apps/core/static/img/logo_square_dark.gif").is_file():
+                dark_src = "img/logo_square_dark.gif"
         cls_footer_light = config.get(
             "logo_footer_class_light",
             "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent group-hover:scale-105 transition-transform duration-200 select-none",
