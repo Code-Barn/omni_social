@@ -1104,13 +1104,8 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   const MAP_LAYOUT_DATA = /*__MAP_LAYOUT_DATA_JSON__*/;
   const ENCLAVE_REGISTRY = (MAP_LAYOUT_DATA && MAP_LAYOUT_DATA.enclaves) || {};
   const CURRENT_APP_SLUG = '__SLUG__';
+  const idpBaseUrl = ((ECOSYSTEM_REGISTRY.idp && ECOSYSTEM_REGISTRY.idp.url) || 'https://iyou.me').replace(/\\/+$/, '');
   let isBridgeConnected = false;
-
-  function getIdpBaseUrl() {
-    const idpMeta = (typeof ECOSYSTEM_REGISTRY !== 'undefined' && ECOSYSTEM_REGISTRY.idp) || {};
-    const rawUrl = idpMeta.url || 'https://iyou.me';
-    return rawUrl.replace(/\\/+$/, '');
-  }
 
   function openEcosystemModal(slug, e) {
     if (e) {
@@ -1263,9 +1258,8 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
   function executeEnclaveAction(enclaveSlug, e) {
     if (e) e.stopPropagation();
-    const idpBase = getIdpBaseUrl();
     const modalParam = (enclaveSlug === 'home') ? 'download-home' : 'download-mobile';
-    window.open(`${idpBase}/?modal=${modalParam}`, '_blank', 'noopener,noreferrer');
+    window.open(`${idpBaseUrl}/?modal=${modalParam}`, '_blank', 'noopener,noreferrer');
   }
 
   function handleEnclavePillClick(enclaveSlug, e) {
