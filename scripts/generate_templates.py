@@ -583,6 +583,7 @@ def get_map_layout_data() -> dict:
         },
         "enclaves": {
             "home": {
+                "slug": "home",
                 "name": ENCLAVE_CATALOG["home"].name,
                 "type": ENCLAVE_CATALOG["home"].enclave_type,
                 "bridge": ENCLAVE_CATALOG["home"].bridge,
@@ -591,6 +592,7 @@ def get_map_layout_data() -> dict:
                 "logo_data_uri": home_logo,
             },
             "mobile": {
+                "slug": "mobile",
                 "name": ENCLAVE_CATALOG["mobile"].name,
                 "type": ENCLAVE_CATALOG["mobile"].enclave_type,
                 "platforms": list(ENCLAVE_CATALOG["mobile"].platforms or ()),
@@ -953,19 +955,37 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
           </a>
 
           <!-- Sovereign Enclave Cluster Badge -->
-          <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-slate-700/80 bg-slate-900/80 text-[11px] font-mono text-slate-300 shrink-0">
-            <!-- iyou_home bridge status -->
-            <span id="map-enclave-bridge-pill" class="flex items-center gap-1" title="iyou_home Desktop Enclave (127.0.0.1:9001 bridge)">
+          <div class="inline-flex items-center gap-1 p-0.5 rounded-full border border-slate-700/80 bg-slate-900/80 text-[11px] font-mono text-slate-300 shrink-0">
+            <!-- iyou_home bridge status button -->
+            <button
+              type="button"
+              id="map-enclave-bridge-pill"
+              data-enclave-slug="home"
+              onclick="handleEnclavePillClick('home', event)"
+              onmouseenter="handleEnclavePillMouseEnter('home', event)"
+              onmouseleave="handleEnclavePillMouseLeave('home')"
+              class="enclave-pill-btn flex items-center gap-1 px-2 py-0.5 rounded-full border border-transparent cursor-pointer hover:border-emerald-500/60 hover:bg-slate-800/90 focus:outline-none focus:ring-1 focus:ring-emerald-400 transition select-none"
+              title="iyou_home Desktop Enclave (127.0.0.1:9001 bridge)"
+            >
               __ENCLAVE_HOME_ICON__<span id="map-enclave-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               <span class="font-semibold text-slate-200">home</span>
               <span id="map-enclave-port" class="text-[9px] text-slate-400 hidden md:inline">:9001</span>
-            </span>
-            <span class="text-slate-600">|</span>
-            <!-- iyou_mobile badge -->
-            <span class="flex items-center gap-1" title="iyou_mobile (iOS & Android Pocket Enclaves)">
+            </button>
+            <span class="text-slate-600 select-none">|</span>
+            <!-- iyou_mobile badge button -->
+            <button
+              type="button"
+              id="map-enclave-mobile-pill"
+              data-enclave-slug="mobile"
+              onclick="handleEnclavePillClick('mobile', event)"
+              onmouseenter="handleEnclavePillMouseEnter('mobile', event)"
+              onmouseleave="handleEnclavePillMouseLeave('mobile')"
+              class="enclave-pill-btn flex items-center gap-1 px-2 py-0.5 rounded-full border border-transparent cursor-pointer hover:border-cyan-500/60 hover:bg-slate-800/90 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition select-none"
+              title="iyou_mobile (iOS & Android Pocket Enclaves)"
+            >
               __ENCLAVE_MOBILE_ICON__<span class="font-semibold text-slate-200">mobile</span>
               <span class="text-[9px] text-slate-400 hidden lg:inline">(iOS/Android)</span>
-            </span>
+            </button>
           </div>
         </div>
 
@@ -1079,7 +1099,15 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   window.IS_STAFF_ADMIN = {% if user.is_staff or request.user.is_staff %}true{% else %}false{% endif %};
   const ECOSYSTEM_REGISTRY = /*__ECOSYSTEM_REGISTRY_JSON__*/;
   const MAP_LAYOUT_DATA = /*__MAP_LAYOUT_DATA_JSON__*/;
+  const ENCLAVE_REGISTRY = (MAP_LAYOUT_DATA && MAP_LAYOUT_DATA.enclaves) || {};
   const CURRENT_APP_SLUG = '__SLUG__';
+  let isBridgeConnected = false;
+
+  function getIdpBaseUrl() {
+    const idpMeta = (typeof ECOSYSTEM_REGISTRY !== 'undefined' && ECOSYSTEM_REGISTRY.idp) || {};
+    const rawUrl = idpMeta.url || 'https://iyou.me';
+    return rawUrl.replace(/\\/+$/, '');
+  }
 
   function openEcosystemModal(slug, e) {
     if (e) {
@@ -1205,9 +1233,76 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   let defaultViewBox = { x: -385, y: -385, w: 770, h: 770 };
   let currentViewBox = { ...defaultViewBox };
   let currentMapCategory = 'all';
+  let selectedNode = { type: 'app', slug: CURRENT_APP_SLUG };
+  let lockedNode = { type: 'app', slug: CURRENT_APP_SLUG };
   let selectedSlug = CURRENT_APP_SLUG;
   let lockedSlug = CURRENT_APP_SLUG;
   let nodeCoords = {};
+
+  function updateEnclavePillHighlights(activeEnclaveSlug) {
+    const homeBtn = document.getElementById('map-enclave-bridge-pill');
+    const mobileBtn = document.getElementById('map-enclave-mobile-pill');
+    if (homeBtn) {
+      if (activeEnclaveSlug === 'home') {
+        homeBtn.classList.add('bg-slate-800', 'border-emerald-500/70', 'ring-1', 'ring-emerald-400/50');
+      } else {
+        homeBtn.classList.remove('bg-slate-800', 'border-emerald-500/70', 'ring-1', 'ring-emerald-400/50');
+      }
+    }
+    if (mobileBtn) {
+      if (activeEnclaveSlug === 'mobile') {
+        mobileBtn.classList.add('bg-slate-800', 'border-cyan-500/70', 'ring-1', 'ring-cyan-400/50');
+      } else {
+        mobileBtn.classList.remove('bg-slate-800', 'border-cyan-500/70', 'ring-1', 'ring-cyan-400/50');
+      }
+    }
+  }
+
+  function executeEnclaveAction(enclaveSlug, e) {
+    if (e) e.stopPropagation();
+    const idpBase = getIdpBaseUrl();
+    const modalParam = (enclaveSlug === 'home') ? 'download-home' : 'download-mobile';
+    window.open(`${idpBase}/?modal=${modalParam}`, '_blank', 'noopener,noreferrer');
+  }
+
+  function handleEnclavePillClick(enclaveSlug, e) {
+    if (e) e.stopPropagation();
+    if (lockedNode && lockedNode.type === 'enclave' && lockedNode.slug === enclaveSlug) {
+      executeEnclaveAction(enclaveSlug, e);
+    } else {
+      lockedNode = { type: 'enclave', slug: enclaveSlug };
+      selectedNode = { type: 'enclave', slug: enclaveSlug };
+      selectedSlug = enclaveSlug;
+      lockedSlug = enclaveSlug;
+      updateNodeInspectorEnclave(enclaveSlug);
+      updateSelectionRing(null, false);
+      updateEnclavePillHighlights(enclaveSlug);
+    }
+  }
+
+  function handleEnclavePillMouseEnter(enclaveSlug, e) {
+    selectedNode = { type: 'enclave', slug: enclaveSlug };
+    selectedSlug = enclaveSlug;
+    updateNodeInspectorEnclave(enclaveSlug);
+    updateSelectionRing(null, true);
+    updateEnclavePillHighlights(enclaveSlug);
+  }
+
+  function handleEnclavePillMouseLeave(enclaveSlug) {
+    if (lockedNode) {
+      selectedNode = { ...lockedNode };
+      selectedSlug = lockedNode.slug;
+      if (lockedNode.type === 'enclave') {
+        updateNodeInspectorEnclave(lockedNode.slug);
+        updateSelectionRing(null, false);
+        updateEnclavePillHighlights(lockedNode.slug);
+      } else {
+        updateNodeInspector(lockedNode.slug);
+        updateSelectionRing(lockedNode.slug, false);
+        updateEnclavePillHighlights(null);
+      }
+    }
+  }
 
   function renderEcosystemMap() {
     const svg = document.getElementById('iyou-map-svg');
@@ -1417,10 +1512,77 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     updateSelectionRing(selectedSlug, false);
   }
 
+  function updateNodeInspectorEnclave(enclaveSlug) {
+    const meta = (ENCLAVE_REGISTRY && ENCLAVE_REGISTRY[enclaveSlug]) || {};
+    selectedNode = { type: 'enclave', slug: enclaveSlug };
+    selectedSlug = enclaveSlug;
+
+    const emblemEl = document.getElementById('inspector-emblem');
+    const slugEl = document.getElementById('inspector-slug');
+    const badgeEl = document.getElementById('inspector-status-badge');
+    const descEl = document.getElementById('inspector-descriptor');
+    const missionEl = document.getElementById('inspector-mission');
+    const actionBtn = document.getElementById('inspector-action-btn');
+    const actionLabel = document.getElementById('inspector-action-label');
+    const actionIcon = document.getElementById('inspector-action-icon');
+
+    if (emblemEl) {
+      if (meta.logo_data_uri) {
+        emblemEl.innerHTML = `<img src="${meta.logo_data_uri}" alt="${enclaveSlug}" class="w-full h-full object-cover"/>`;
+      } else if (enclaveSlug === 'home') {
+        emblemEl.innerHTML = `<div class="w-full h-full flex items-center justify-center font-bold text-xs text-emerald-400 bg-emerald-500/20">🏠</div>`;
+      } else {
+        emblemEl.innerHTML = `<div class="w-full h-full flex items-center justify-center font-bold text-xs text-cyan-400 bg-cyan-500/20">📱</div>`;
+      }
+    }
+
+    if (slugEl) slugEl.textContent = meta.name || `iyou_${enclaveSlug}`;
+
+    if (descEl) {
+      descEl.textContent = meta.descriptor || (enclaveSlug === 'home' ? 'DESKTOP ENCLAVE' : 'POCKET ENCLAVE');
+      descEl.style.color = (enclaveSlug === 'home') ? '#10B981' : '#38BDF8';
+    }
+
+    if (missionEl) {
+      missionEl.textContent = meta.mission || '';
+    }
+
+    if (enclaveSlug === 'home') {
+      if (badgeEl) {
+        if (isBridgeConnected) {
+          badgeEl.textContent = 'BRIDGE ACTIVE :9001';
+          badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        } else {
+          badgeEl.textContent = 'OFFLINE / INSTALL';
+          badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30';
+        }
+      }
+      if (actionBtn && actionLabel && actionIcon) {
+        actionLabel.textContent = isBridgeConnected ? 'Download / Update' : 'Get Desktop Enclave';
+        actionIcon.textContent = '↗';
+        actionBtn.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition shadow-md cursor-pointer flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white';
+      }
+    } else {
+      if (badgeEl) {
+        badgeEl.textContent = 'iOS & ANDROID';
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30';
+      }
+      if (actionBtn && actionLabel && actionIcon) {
+        actionLabel.textContent = 'Get Pocket Enclave';
+        actionIcon.textContent = '↗';
+        actionBtn.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition shadow-md cursor-pointer flex items-center gap-1.5 bg-cyan-600 hover:bg-cyan-500 text-white';
+      }
+    }
+  }
+
   function updateNodeInspector(slug) {
+    if (slug === 'home' || slug === 'mobile') {
+      return updateNodeInspectorEnclave(slug);
+    }
     const meta = ECOSYSTEM_REGISTRY[slug];
     if (!meta) return;
 
+    selectedNode = { type: 'app', slug: slug };
     selectedSlug = slug;
     const emblemEl = document.getElementById('inspector-emblem');
     const slugEl = document.getElementById('inspector-slug');
@@ -1483,6 +1645,10 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   function updateSelectionRing(slug, isPreview) {
     const layer = document.getElementById('map-selection-layer');
     if (!layer) return;
+    if (!slug || slug === 'home' || slug === 'mobile') {
+      layer.innerHTML = '';
+      return;
+    }
     const coords = nodeCoords[slug];
     if (!coords) {
       layer.innerHTML = '';
@@ -1501,15 +1667,27 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
   function handleMapNodeMouseEnter(slug, x, y, e) {
     showMapTooltip(slug, x, y, e);
+    selectedNode = { type: 'app', slug: slug };
+    selectedSlug = slug;
     updateNodeInspector(slug);
     updateSelectionRing(slug, true);
+    updateEnclavePillHighlights(null);
   }
 
   function handleMapNodeMouseLeave() {
     hideMapTooltip();
-    if (lockedSlug) {
-      updateNodeInspector(lockedSlug);
-      updateSelectionRing(lockedSlug, false);
+    if (lockedNode) {
+      selectedNode = { ...lockedNode };
+      selectedSlug = lockedNode.slug;
+      if (lockedNode.type === 'enclave') {
+        updateNodeInspectorEnclave(lockedNode.slug);
+        updateSelectionRing(null, false);
+        updateEnclavePillHighlights(lockedNode.slug);
+      } else {
+        updateNodeInspector(lockedNode.slug);
+        updateSelectionRing(lockedNode.slug, false);
+        updateEnclavePillHighlights(null);
+      }
     }
   }
 
@@ -1545,19 +1723,26 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
   function handleMapNodeClick(slug, e) {
     if (e) e.stopPropagation();
-    if (lockedSlug === slug) {
+    if (lockedNode && lockedNode.type === 'app' && lockedNode.slug === slug) {
       executeSatelliteAction(slug, e);
     } else {
+      lockedNode = { type: 'app', slug: slug };
+      selectedNode = { type: 'app', slug: slug };
       lockedSlug = slug;
       selectedSlug = slug;
       updateNodeInspector(slug);
       updateSelectionRing(slug, false);
+      updateEnclavePillHighlights(null);
     }
   }
 
   function handleInspectorActionClick(e) {
     if (e) e.stopPropagation();
-    executeSatelliteAction(selectedSlug, e);
+    if (selectedNode && selectedNode.type === 'enclave') {
+      executeEnclaveAction(selectedNode.slug, e);
+    } else {
+      executeSatelliteAction(selectedSlug, e);
+    }
   }
 
   /* Pan & Pinch-to-Zoom Direct ViewBox Mutation */
@@ -1729,16 +1914,35 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
     probeEnclaveBridge();
 
-    const effectiveSlug = (targetSlug && (ECOSYSTEM_REGISTRY[targetSlug] || ENCLAVE_REGISTRY[targetSlug])) ? targetSlug : CURRENT_APP_SLUG;
-    lockedSlug = effectiveSlug;
-    selectedSlug = effectiveSlug;
+    const isEnclave = (targetSlug === 'home' || targetSlug === 'mobile');
+    const effectiveSlug = (targetSlug && (ECOSYSTEM_REGISTRY[targetSlug] || (ENCLAVE_REGISTRY && ENCLAVE_REGISTRY[targetSlug])))
+      ? targetSlug
+      : CURRENT_APP_SLUG;
+
+    if (isEnclave) {
+      lockedNode = { type: 'enclave', slug: targetSlug };
+      selectedNode = { type: 'enclave', slug: targetSlug };
+      lockedSlug = targetSlug;
+      selectedSlug = targetSlug;
+    } else {
+      lockedNode = { type: 'app', slug: effectiveSlug };
+      selectedNode = { type: 'app', slug: effectiveSlug };
+      lockedSlug = effectiveSlug;
+      selectedSlug = effectiveSlug;
+    }
 
     const svg = document.getElementById('iyou-map-svg');
     if (svg && svg.children.length === 0) {
       renderEcosystemMap();
+    }
+    if (isEnclave) {
+      updateNodeInspectorEnclave(targetSlug);
+      updateSelectionRing(null, false);
+      updateEnclavePillHighlights(targetSlug);
     } else {
       updateNodeInspector(effectiveSlug);
       updateSelectionRing(effectiveSlug, false);
+      updateEnclavePillHighlights(null);
     }
   }
 
@@ -1839,8 +2043,12 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (!dot) return;
 
     if (window.bridgeClient && window.bridgeClient.socket && window.bridgeClient.socket.readyState === 1) {
+      isBridgeConnected = true;
       dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
       if (port) port.textContent = ':9001 Live';
+      if (selectedNode && selectedNode.type === 'enclave' && selectedNode.slug === 'home') {
+        updateNodeInspectorEnclave('home');
+      }
       return;
     }
 
@@ -1848,17 +2056,29 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       const wsUrl = (window.location && window.location.protocol === 'https:') ? 'wss://home.iyou.me:9001/' : 'ws://127.0.0.1:9001/';
       const ws = new WebSocket(wsUrl);
       ws.onopen = function() {
+        isBridgeConnected = true;
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
         if (port) port.textContent = ':9001 Live';
+        if (selectedNode && selectedNode.type === 'enclave' && selectedNode.slug === 'home') {
+          updateNodeInspectorEnclave('home');
+        }
         try { ws.close(); } catch(e) {}
       };
       ws.onerror = function() {
+        isBridgeConnected = false;
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
         if (port) port.textContent = ':9001 Standby';
+        if (selectedNode && selectedNode.type === 'enclave' && selectedNode.slug === 'home') {
+          updateNodeInspectorEnclave('home');
+        }
       };
     } catch(err) {
+      isBridgeConnected = false;
       dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
       if (port) port.textContent = ':9001 Standby';
+      if (selectedNode && selectedNode.type === 'enclave' && selectedNode.slug === 'home') {
+        updateNodeInspectorEnclave('home');
+      }
     }
   }
 
