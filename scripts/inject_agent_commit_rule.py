@@ -30,6 +30,7 @@ for entry in BASE_DIR.iterdir():
 
 RULE_MARKER = "## MANDATORY EXECUTION INVARIANT: AUTO-COMMIT ON PASSING VERIFICATION"
 SSOT_MARKER = "## CANONICAL COPY & TEMPLATE SSOT (FEDERATION POINTER)"
+BRAND_MARKER = "## ZERO-CAMELCASE BRAND INVARIANT (STRICT)"
 
 INVARIANT_TEXT = """
 
@@ -43,6 +44,13 @@ INVARIANT_TEXT = """
 5. **No Question-Containing Final Lines:** Any report whose final line is a question ("Want me to...", "Should I...", "Do you want...") is a failed handoff. Never end on an open-ended commit prompt.
 """
 
+BRAND_TEXT = """## ZERO-CAMELCASE BRAND INVARIANT (STRICT)
+1. **The CamelCase brand form is STRICTLY BANNED:** a lowercase `i` immediately followed by an uppercase `Y` (written `i` + `You`) must never appear in any UI copy, template, generated artifact, source string, config, spec, or documentation anywhere in the federation.
+2. **Always use lowercase:** `iyou`, `iyou_`, or `iyou.me` — for example `iyou_ Federation Map`, `iyou_ ecosystem`, `iyou_clar`, `iyou_wun`, `iyou_idp`, `iyou_home`, `iyou_mobile`, `iyou_hive`.
+3. **Preserve valid lowercase identifiers:** `https://iyou.me`, `wss://...`, cryptographic prefixes, and external third-party identifiers are unaffected.
+4. **Never re-introduce the banned form centrally:** fixes belong in `omni_social/scripts/generate_templates.py`, then propagate with `.venv/bin/python scripts/regenerate_all.py` and `.venv/bin/python scripts/sync_ecosystem_specs.py`.
+"""
+
 SSOT_TEXT = """## CANONICAL COPY & TEMPLATE SSOT (FEDERATION POINTER)
 1. **Read the canonical roster:** `docs/ecosystem_shared/ECOSYSTEM_CANONICAL_ROSTER.md` (generated from `omni_social/scripts/generate_templates.py`) is the sole source of truth for app names, URLs, colors, statuses, uppercase `descriptor` taglines, and `mission` subtitles. Never guess or paraphrase canonical app copy.
 2. **Never drift canonical copy locally:** Do not alter any `descriptor` or `mission` string without an explicit word-for-word instruction from the user.
@@ -51,7 +59,11 @@ SSOT_TEXT = """## CANONICAL COPY & TEMPLATE SSOT (FEDERATION POINTER)
 
 def update_agent_md(repo_path: Path):
     agent_file = repo_path / "AGENT.md"
-    injected = INVARIANT_TEXT.strip() + "\n\n" + SSOT_TEXT.strip() + "\n"
+    injected = (
+        INVARIANT_TEXT.strip() + "\n\n"
+        + SSOT_TEXT.strip() + "\n\n"
+        + BRAND_TEXT.strip() + "\n"
+    )
 
     if not agent_file.exists():
         print(f"[-] {repo_path.name}: AGENT.md not found, creating file...")
@@ -59,19 +71,19 @@ def update_agent_md(repo_path: Path):
         return True
 
     content = agent_file.read_text()
-    markers = [m for m in (RULE_MARKER, SSOT_MARKER) if m in content]
+    markers = [m for m in (RULE_MARKER, SSOT_MARKER, BRAND_MARKER) if m in content]
     if markers:
         # Replace any prior injected block(s) (earliest marker through EOF).
         head = content[: min(content.index(m) for m in markers)].rstrip()
         updated_content = head + "\n\n" + injected
         agent_file.write_text(updated_content)
-        print(f"[~] {repo_path.name}: Refreshed commit rule + canonical SSOT pointer in AGENT.md")
+        print(f"[~] {repo_path.name}: Refreshed commit rule + canonical SSOT pointer + brand invariant in AGENT.md")
         return True
 
     # Append cleanly to EOF
     updated_content = content.rstrip() + "\n\n" + injected
     agent_file.write_text(updated_content)
-    print(f"[+] {repo_path.name}: Injected commit rule + canonical SSOT pointer into AGENT.md")
+    print(f"[+] {repo_path.name}: Injected commit rule + canonical SSOT pointer + brand invariant into AGENT.md")
     return True
 
 def main():

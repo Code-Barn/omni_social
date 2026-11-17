@@ -941,7 +941,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
               <circle cx="12" cy="12" r="9" stroke-width="1.6" stroke-opacity="0.6"/>
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3c3.5 3 5 6 5 9s-1.5 6-5 9m0-18C8.5 6 7 9 7 12s1.5 6 5 9M3 12h18"/>
             </svg>
-            <span class="font-bold text-xs sm:text-sm text-slate-100 tracking-wide font-mono shrink-0">iYou Federation Map</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-100 tracking-wide font-mono shrink-0">iyou_ Federation Map</span>
           </div>
 
           <!-- Gatehouse Anchor Pill: iyou_idp -->
@@ -2746,6 +2746,21 @@ def export_canonical_roster_md(output_path: Path | None = None) -> Path:
         banner,
         "",
         "# Canonical Ecosystem Roster",
+        "",
+        "## §0 Zero-CamelCase Brand Invariant",
+        "",
+        "**The CamelCase brand form — a lowercase `i` immediately followed by an "
+        "uppercase `Y` (`i` + `You`) — is STRICTLY BANNED across the entire "
+        "federation.** No UI copy, template, generated artifact, source string, "
+        "config, spec, or documentation may contain that form. Always use "
+        "lowercase `iyou`, `iyou_`, or `iyou.me`.",
+        "",
+        "- The federation map title is ALWAYS `iyou_ Federation Map`.",
+        "- The ecosystem descriptor is ALWAYS `iyou_ ecosystem`.",
+        "- App brands are ALWAYS lowercase snake_case: `iyou_clar`, `iyou_wun`, "
+        "`iyou_idp`, `iyou_home`, `iyou_mobile`, `iyou_hive`, etc.",
+        "- Valid lowercase URLs (`https://iyou.me`, `wss://...`), cryptographic "
+        "prefixes, and external third-party identifiers are unaffected.",
         "",
         "## §1 Governance & Immutable Copy Rule",
         "",
