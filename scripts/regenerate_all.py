@@ -56,14 +56,14 @@ APPS = {
     "dev":     ("zinc",      "iyou_dev",         "flat"),
     "spot":    ("pink",      "iyou_spot",        "flat"),
     "baba":    ("blue",      "iyou_baba",        "flat"),
-    "link":    ("violet",    "iyou_link",        "flat", "LINK DECK"),
-    "chat":    ("cyan",      "iyou_chat",        "flat", "MESSENGER HUB"),
-    "dine":    ("amber",     "iyou_dine",        "flat", "RESTAURANT OS"),
-    "peer":    ("emerald",   "iyou_peer",        "skip", "P2P MESH"),
-    "show":    ("rose",      "iyou_show",        "flat", "VIDEO INDEX"),
-    "muse":    ("indigo",    "iyou_muse",        "flat", "EXHIBITION"),
-    "hear":    ("amber",     "iyou_hear",        "flat", "AUDIO & V4V"),
-    "meet":    ("teal",      "iyou_meet",        "flat", "VIDEO & RENDEZVOUS"),
+    "link":    ("violet",    "iyou_link",        "flat"),
+    "chat":    ("cyan",      "iyou_chat",        "flat"),
+    "dine":    ("amber",     "iyou_dine",        "flat"),
+    "peer":    ("emerald",   "iyou_peer",        "skip"),
+    "show":    ("rose",      "iyou_show",        "flat"),
+    "muse":    ("indigo",    "iyou_muse",        "flat"),
+    "hear":    ("amber",     "iyou_hear",        "flat"),
+    "meet":    ("teal",      "iyou_meet",        "flat"),
 }
 
 APP_REGISTRY = APPS

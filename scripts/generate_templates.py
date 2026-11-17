@@ -16,6 +16,7 @@ Colors must be valid Tailwind CSS color names (e.g., amber, purple, emerald, ros
 
 import argparse
 import base64
+from dataclasses import dataclass
 import io
 import json
 import sys
@@ -27,46 +28,408 @@ try:
 except ImportError:
     HAS_PIL = False
 
-# 28-App Canonical Roster with palette colors matching DOC.md.
-# Default classes include dark-mode variants for the Layer 0 contrast
-# inversion (drawer is crisp white in dark mode).
-ECOSYSTEM_APPS = [
-    ("idp", "https://iyou.me", "text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-slate-800"),
-    ("wun", "https://wun.iyou.me", "text-violet-400 hover:text-violet-300 dark:text-violet-700 dark:hover:text-violet-600"),
-    ("poly", "https://poly.iyou.me", "text-purple-400 hover:text-purple-300 dark:text-purple-700 dark:hover:text-purple-600"),
-    ("name", "https://name.iyou.me", "text-teal-400 hover:text-teal-300 dark:text-teal-700 dark:hover:text-teal-600"),
-    ("hive", "https://hive.iyou.me", "text-orange-400 hover:text-orange-300 dark:text-orange-700 dark:hover:text-orange-600"),
-    ("ride", "https://ride.iyou.me", "text-lime-400 hover:text-lime-300 dark:text-lime-700 dark:hover:text-lime-600"),
-    ("dctech", "https://dctech.iyou.me", "text-indigo-400 hover:text-indigo-300 dark:text-indigo-700 dark:hover:text-indigo-600"),
-    ("safe", "https://safe.iyou.me", "text-rose-400 hover:text-rose-300 dark:text-rose-700 dark:hover:text-rose-600"),
-    ("talk", "https://talk.iyou.me", "text-cyan-400 hover:text-cyan-300 dark:text-cyan-700 dark:hover:text-cyan-600"),
-    ("clar", "https://clar.iyou.me", "text-emerald-400 hover:text-emerald-300 dark:text-emerald-700 dark:hover:text-emerald-600"),
-    ("play", "https://play.iyou.me", "text-amber-400 hover:text-amber-300 dark:text-amber-700 dark:hover:text-amber-600"),
-    ("blog", "https://blog.iyou.me", "text-sky-400 hover:text-sky-300 dark:text-sky-700 dark:hover:text-sky-600"),
-    ("help", "https://help.iyou.me", "text-red-400 hover:text-red-300 dark:text-red-700 dark:hover:text-red-600"),
-    ("draw", "https://draw.iyou.me", "text-fuchsia-400 hover:text-fuchsia-300 dark:text-fuchsia-700 dark:hover:text-fuchsia-600"),
-    ("life", "https://life.iyou.me", "text-sky-400 hover:text-sky-300 dark:text-sky-700 dark:hover:text-sky-600"),
-    ("walk", "https://walk.iyou.me", "text-green-400 hover:text-green-300 dark:text-green-700 dark:hover:text-green-600"),
-    ("stay", "https://stay.iyou.me", "text-yellow-400 hover:text-yellow-300 dark:text-yellow-700 dark:hover:text-yellow-600"),
-    ("dev", "https://dev.iyou.me", "text-zinc-400 hover:text-zinc-300 dark:text-zinc-600 dark:hover:text-zinc-900"),
-    ("spot", "https://spot.iyou.me", "text-pink-400 hover:text-pink-300 dark:text-pink-700 dark:hover:text-pink-600"),
-    ("baba", "https://baba.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
-    ("link", "https://link.iyou.me", "text-violet-400 hover:text-violet-300 dark:text-violet-700 dark:hover:text-violet-600"),
-    ("chat", "https://chat.iyou.me", "text-cyan-400 hover:text-cyan-300 dark:text-cyan-700 dark:hover:text-cyan-600"),
-    ("dine", "https://dine.iyou.me", "text-amber-400 hover:text-amber-300 dark:text-amber-700 dark:hover:text-amber-600"),
-    ("peer", "https://peer.iyou.me", "text-emerald-400 hover:text-emerald-300 dark:text-emerald-700 dark:hover:text-emerald-600"),
-    ("show", "https://show.iyou.me", "text-rose-400 hover:text-rose-300 dark:text-rose-700 dark:hover:text-rose-600"),
-    ("muse", "https://muse.iyou.me", "text-indigo-400 hover:text-indigo-300 dark:text-indigo-700 dark:hover:text-indigo-600"),
-    ("hear", "https://hear.iyou.me", "text-amber-400 hover:text-amber-300 dark:text-amber-700 dark:hover:text-amber-600"),
-    ("meet", "https://meet.iyou.me", "text-teal-400 hover:text-teal-300 dark:text-teal-700 dark:hover:text-teal-600"),
+# Application Lifecycle Statuses
+STATUS_ACTIVE = "ACTIVE"
+STATUS_BETA = "BETA"
+STATUS_DEV_WIP = "DEV_WIP"
+STATUS_INCUBATING = "INCUBATING"
+
+
+@dataclass(frozen=True)
+class AppConfig:
+    slug: str
+    name: str
+    url: str
+    descriptor: str
+    mission: str
+    color: str
+    ring: str  # "gate" | "nucleus" | "ring1" | "ring2" | "ring3"
+    status: str = STATUS_INCUBATING
+    show_in_topbar: bool = True
+    cardinal: str | None = None  # "N" | "E" | "S" | "W" for ring2
+    provisional_note: str | None = None
+
+
+@dataclass(frozen=True)
+class EnclaveConfig:
+    slug: str
+    name: str
+    descriptor: str
+    mission: str
+    enclave_type: str
+    bridge: str | None = None
+    platforms: tuple[str, ...] | None = None
+
+
+# Native Hardware Key Vaults (Enclaves paired at Gatehouse Anchor)
+ENCLAVE_CATALOG: dict[str, EnclaveConfig] = {
+    "home": EnclaveConfig(
+        slug="home",
+        name="iyou_home",
+        descriptor="DESKTOP ENCLAVE",
+        mission="Local hardware key vault, SQLite vault & 127.0.0.1:9001 RPC bridge",
+        enclave_type="Desktop Enclave",
+        bridge="127.0.0.1:9001",
+    ),
+    "mobile": EnclaveConfig(
+        slug="mobile",
+        name="iyou_mobile",
+        descriptor="POCKET ENCLAVE",
+        mission="Mobile biometric secure enclave, offline key signer & push bridge",
+        enclave_type="Pocket Enclave",
+        platforms=("iOS", "Android"),
+    ),
+}
+
+# 28-App Canonical Protocol Roster & Ecosystem Catalog
+ECOSYSTEM_CATALOG: list[AppConfig] = [
+    # Gatehouse Root Anchor
+    AppConfig(
+        slug="idp",
+        name="iyou_idp",
+        url="https://iyou.me",
+        descriptor="ROOT IDENTITY GATE",
+        mission="Sovereign DID root identity provider, OAuth2 broker & mesh auth",
+        color="purple",
+        ring="gate",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    # Nucleus: Center Comms Trio (Equilateral Triangle at (0, 0))
+    AppConfig(
+        slug="wun",
+        name="iyou_wun",
+        url="https://wun.iyou.me",
+        descriptor="PUBLIC SOCIAL FEED",
+        mission="Decentralized microblogging, Kind 1 feed stream & community posts",
+        color="violet",
+        ring="nucleus",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="chat",
+        name="iyou_chat",
+        url="https://chat.iyou.me",
+        descriptor="E2EE PRIVATE CHAT",
+        mission="End-to-end encrypted direct messaging, channels & ephemeral rooms",
+        color="cyan",
+        ring="nucleus",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="meet",
+        name="iyou_meet",
+        url="https://meet.iyou.me",
+        descriptor="SOVEREIGN VIDEO",
+        mission="Decentralized WebRTC video conferencing, audio spaces & live rooms",
+        color="teal",
+        ring="nucleus",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    # Ring 1: Core Services Trio (120° intervals, interlocked 60° phase offset)
+    AppConfig(
+        slug="poly",
+        name="iyou_poly",
+        url="https://poly.iyou.me",
+        descriptor="MESH CONSENSUS",
+        mission="Liquid democracy polling, quadratic voting & decentralized governance",
+        color="purple",
+        ring="ring1",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="name",
+        name="iyou_name",
+        url="https://name.iyou.me",
+        descriptor="SOVEREIGN NAMING",
+        mission="Cryptographic name registry, petnames & decentralized identity routing",
+        color="teal",
+        ring="ring1",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="hive",
+        name="iyou_hive",
+        url="https://hive.iyou.me",
+        descriptor="LEGAL EVIDENCE VAULT",
+        mission="Communal legal evidence archive, courtroom workspace & verifiable proofs",
+        color="orange",
+        ring="ring1",
+        status=STATUS_BETA,
+        show_in_topbar=True,
+    ),
+    # Ring 2: Cardinal Creativity Cross (Zodiac-Aligned, 4 nodes)
+    AppConfig(
+        slug="show",
+        name="iyou_show",
+        url="https://show.iyou.me",
+        descriptor="BROADCAST STUDIO",
+        mission="Decentralized live video broadcasting, HLS streams & creator channels",
+        color="rose",
+        ring="ring2",
+        cardinal="N",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="hear",
+        name="iyou_hear",
+        url="https://hear.iyou.me",
+        descriptor="SONIC FOUNDRY",
+        mission="High-fidelity audio production, sovereign podcasts & sonic streaming",
+        color="amber",
+        ring="ring2",
+        cardinal="E",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="clar",
+        name="iyou_clar",
+        url="https://clar.iyou.me",
+        descriptor="CANONICAL DOCS",
+        mission="Structured living documentation, canonical wikis & knowledge synthesis",
+        color="emerald",
+        ring="ring2",
+        cardinal="S",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="muse",
+        name="iyou_muse",
+        url="https://muse.iyou.me",
+        descriptor="LITERARY GUILD",
+        mission="Long-form prose atelier, poetry foundry & collaborative writing",
+        color="indigo",
+        ring="ring2",
+        cardinal="W",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    # Ring 3: Outer Federation Orbit (17 nodes)
+    AppConfig(
+        slug="ride",
+        name="iyou_ride",
+        url="https://ride.iyou.me",
+        descriptor="P2P RIDESHARE",
+        mission="0% take-rate peer rideshare dispatch with Schnorr trip agreements",
+        color="lime",
+        ring="ring3",
+        status=STATUS_DEV_WIP,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="dctech",
+        name="iyou_dctech",
+        url="https://dctech.iyou.me",
+        descriptor="DEFENSE & SEC OPS",
+        mission="Cybersecurity advisory, infrastructure hardening & client intake",
+        color="indigo",
+        ring="ring3",
+        status=STATUS_DEV_WIP,
+        show_in_topbar=True,
+        provisional_note="Corporate affiliate portal — evaluate keeping vs. removing before public v1.0 release.",
+    ),
+    AppConfig(
+        slug="safe",
+        name="iyou_safe",
+        url="https://safe.iyou.me",
+        descriptor="PUBLIC SAFETY MESH",
+        mission="Decentralized distress beacons, trusted escorts & community safety",
+        color="rose",
+        ring="ring3",
+        status=STATUS_DEV_WIP,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="talk",
+        name="iyou_talk",
+        url="https://talk.iyou.me",
+        descriptor="PEER MENTAL HEALTH",
+        mission="Confidential mental wellness peer support, consultations & crisis care",
+        color="cyan",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="play",
+        name="iyou_play",
+        url="https://play.iyou.me",
+        descriptor="SPORTS & RECREATION",
+        mission="Community athletics matching, pickup game coordination & field booking",
+        color="amber",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="blog",
+        name="iyou_blog",
+        url="https://blog.iyou.me",
+        descriptor="LONG-FORM ARTICLES",
+        mission="Censorship-resistant long-form essays, Nostr articles & media embeds",
+        color="sky",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="help",
+        name="iyou_help",
+        url="https://help.iyou.me",
+        descriptor="MUTUAL AID CORE",
+        mission="Zero-custody direct community mutual aid, assistance & local relief",
+        color="red",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="draw",
+        name="iyou_draw",
+        url="https://draw.iyou.me",
+        descriptor="CREATIVE CANVAS",
+        mission="Multi-layer vector canvas, collage art studio & sticker composition",
+        color="fuchsia",
+        ring="ring3",
+        status=STATUS_BETA,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="life",
+        name="iyou_life",
+        url="https://life.iyou.me",
+        descriptor="MEMORIAL ARCHIVE",
+        mission="Permanent tribute archives, memorial celebrations & living legacy biopics",
+        color="sky",
+        ring="ring3",
+        status=STATUS_DEV_WIP,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="walk",
+        name="iyou_walk",
+        url="https://walk.iyou.me",
+        descriptor="WALKING MESH",
+        mission="Community walking groups, pedestrian navigation & group stride routing",
+        color="green",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="stay",
+        name="iyou_stay",
+        url="https://stay.iyou.me",
+        descriptor="P2P HOSPITALITY",
+        mission="Peer-to-peer home & space sharing with direct cryptographic booking",
+        color="yellow",
+        ring="ring3",
+        status=STATUS_DEV_WIP,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="dev",
+        name="iyou_dev",
+        url="https://dev.iyou.me",
+        descriptor="DEVELOPER PORTAL",
+        mission="Ecosystem developer diagnostics, cross-satellite issues & API specs",
+        color="zinc",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="spot",
+        name="iyou_spot",
+        url="https://spot.iyou.me",
+        descriptor="MUSTER'D MAGAZINE",
+        mission="Independent underground culture, music, arts & regional commentary",
+        color="pink",
+        ring="ring3",
+        status=STATUS_DEV_WIP,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="baba",
+        name="iyou_baba",
+        url="https://baba.iyou.me",
+        descriptor="STICKER FOUNDRY",
+        mission="Curated sticker packs, custom emoji matrices & vector badge foundry",
+        color="blue",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="link",
+        name="iyou_link",
+        url="https://link.iyou.me",
+        descriptor="LINK TREE DECK",
+        mission="Decentralized social link tree, profile projection & custom badges",
+        color="violet",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="dine",
+        name="iyou_dine",
+        url="https://dine.iyou.me",
+        descriptor="RESTAURANT OS",
+        mission="0% commission culinary OS, digital menus & kitchen display system",
+        color="amber",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
+    AppConfig(
+        slug="peer",
+        name="iyou_peer",
+        url="https://peer.iyou.me",
+        descriptor="GOSSIP PROTOCOL",
+        mission="Pure P2P transport testbed, gossip routing & node mesh discovery",
+        color="emerald",
+        ring="ring3",
+        status=STATUS_INCUBATING,
+        show_in_topbar=True,
+    ),
 ]
+
+
+def _tailwind_classes_for_app(slug: str, color: str) -> str:
+    if slug == "idp":
+        return "text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-slate-800"
+    if color == "zinc":
+        return "text-zinc-400 hover:text-zinc-300 dark:text-zinc-600 dark:hover:text-zinc-900"
+    return f"text-{color}-400 hover:text-{color}-300 dark:text-{color}-700 dark:hover:text-{color}-600"
+
+
+# Backward Compatibility: Derived Registries
+ECOSYSTEM_APPS = [
+    (app.slug, app.url, _tailwind_classes_for_app(app.slug, app.color))
+    for app in ECOSYSTEM_CATALOG
+    if app.show_in_topbar
+]
+
+APP_DESCRIPTORS = {app.slug: app.descriptor for app in ECOSYSTEM_CATALOG}
+APP_MISSIONS = {app.slug: app.mission for app in ECOSYSTEM_CATALOG}
+APP_COLORS = {app.slug: app.color for app in ECOSYSTEM_CATALOG}
+APP_STATUS = {app.slug: app.status for app in ECOSYSTEM_CATALOG}
 
 # ── Map Ring & Roster Configuration (Layer 0 Extension) ─────────────────────
 MAP_GATE_SLUG = "idp"
 MAP_ENCLAVE_REPOS = ["iyou_home", "iyou_mobile_swift", "iyou_mobile_kotlin"]
 MAP_EXCLUDED_REPOS = {"byers_brands_portal"}
-MAP_NUCLEUS_SLUGS = ["wun", "chat", "meet"]
-MAP_RING_1_SLUGS = ["poly", "name", "hive"]
+MAP_NUCLEUS_SLUGS = [app.slug for app in ECOSYSTEM_CATALOG if app.ring == "nucleus"]
+MAP_RING_1_SLUGS = [app.slug for app in ECOSYSTEM_CATALOG if app.ring == "ring1"]
 MAP_RING_2_CARDINAL = {
     "N": {"slug": "show", "angle": 270, "sign": "Cancer", "element": "Water"},
     "E": {"slug": "hear", "angle": 0,   "sign": "Aries",  "element": "Fire"},
@@ -74,115 +437,30 @@ MAP_RING_2_CARDINAL = {
     "W": {"slug": "muse", "angle": 180, "sign": "Libra",  "element": "Air"},
 }
 
-# Application Lifecycle Statuses
-STATUS_ACTIVE = "ACTIVE"
-STATUS_BETA = "BETA"
-STATUS_DEV_WIP = "DEV_WIP"
-STATUS_INCUBATING = "INCUBATING"
+MAP_SUPPLEMENTARY_NODES: dict[str, dict] = {}
 
-MAP_SUPPLEMENTARY_NODES = {
-    "baba": {
-        "url": "https://baba.iyou.me",
-        "color": "blue",
-        "color_hex": "#3B82F6",
-        "descriptor": "STICKER VAULT",
-        "mission": "Sovereign Sticker Vault & Curation Foundry",
-        "status": STATUS_INCUBATING,
-        "repo": "https://github.com/iyou-mesh/iyou_baba",
-        "stack": "Django 5.2 / Sticker Vault & Foundry",
-    },
-    "chat": {
-        "url": "https://chat.iyou.me",
-        "color": "cyan",
-        "color_hex": "#06B6D4",
-        "descriptor": "MESSENGER HUB",
-        "mission": "Sovereign Messenger Hub, MAM Archive & Standalone Dock",
-        "status": STATUS_ACTIVE,
-        "repo": "https://github.com/iyou-mesh/iyou_chat",
-        "stack": "Django 5.2 / XMPP WebSocket / MAM Archive",
-    },
-    "meet": {
-        "url": "https://meet.iyou.me",
-        "color": "teal",
-        "color_hex": "#14B8A6",
-        "descriptor": "VIDEO & RENDEZVOUS",
-        "mission": "Sovereign Video Conferencing & Physical Meetup Orchestration",
-        "status": STATUS_ACTIVE,
-        "repo": "https://github.com/iyou-mesh/iyou_meet",
-        "stack": "Django 6.1 / WebRTC (Jitsi Meet API) / Geohash Rendezvous",
-    },
-    "link": {
-        "url": "https://link.iyou.me",
-        "color": "violet",
-        "color_hex": "#8B5CF6",
-        "descriptor": "LINK DECK",
-        "mission": "Sovereign Link Deck, Profile Projection & Universal Routing",
-        "status": STATUS_INCUBATING,
-        "repo": "https://github.com/iyou-mesh/iyou_link",
-        "stack": "Django 6.1 / OIDC / SQLite",
-    },
-    "peer": {
-        "url": "https://peer.iyou.me",
-        "color": "emerald",
-        "color_hex": "#10B981",
-        "descriptor": "P2P MESH",
-        "mission": "Autonomous Peer-to-Peer Mesh & Gossip Federation",
-        "status": STATUS_INCUBATING,
-        "repo": "https://github.com/iyou-mesh/iyou_peer",
-        "stack": "Python 3.12 / P2P Mesh Protocol",
-    },
-    "dine": {
-        "url": "https://dine.iyou.me",
-        "color": "amber",
-        "color_hex": "#F59E0B",
-        "descriptor": "RESTAURANT OS",
-        "mission": "Sovereign Restaurant Operating System, 0% Take-Rate Settlement & Line-to-Floor Telemetry",
-        "status": STATUS_ACTIVE,
-        "repo": "https://github.com/iyou-mesh/iyou_dine",
-        "stack": "Django 6.0 / 0% Take-Rate POS / Line-to-Floor Telemetry",
-    },
-    "show": {
-        "url": "https://show.iyou.me",
-        "color": "rose",
-        "color_hex": "#F43F5E",
-        "descriptor": "VIDEO INDEX",
-        "mission": "Zero-Custody Video Channel Indexer & Multi-Source Player",
-        "status": STATUS_ACTIVE,
-        "repo": "https://github.com/iyou-mesh/iyou_show",
-        "stack": "Django 6.1 / Plyr.js / Blossom Video / Zero-Custody",
-    },
-    "muse": {
-        "url": "https://muse.iyou.me",
-        "color": "indigo",
-        "color_hex": "#6366F1",
-        "descriptor": "EXHIBITION",
-        "mission": "Attribution-First Public Exhibition Gallery",
-        "status": STATUS_ACTIVE,
-        "repo": "https://github.com/iyou-mesh/iyou_muse",
-        "stack": "Django 6.1 / Blossom BUD-01 / Kind 1063 Exhibition",
-    },
-    "hear": {
-        "url": "https://hear.iyou.me",
-        "color": "amber",
-        "color_hex": "#F59E0B",
-        "descriptor": "AUDIO & V4V",
-        "mission": "Sovereign Audio, Podcast & Value-for-Value Stream Router",
-        "status": STATUS_ACTIVE,
-        "repo": "https://github.com/iyou-mesh/iyou_hear",
-        "stack": "Django 6.1 / Howler.js / Blossom Audio / V4V Router",
-    },
-}
+
+ECOSYSTEM_LINKS = [(app.slug, app.url) for app in ECOSYSTEM_CATALOG if app.show_in_topbar]
 
 
 def harvest_app_logo_data_uri(slug: str) -> str | None:
-    """Scan sibling ../iyou_{slug} (or ../dc_tech_website for dctech) repo for canonical logo assets.
+    """Scan sibling ../iyou_{slug} (or ../dc_tech_website for dctech, ../iyou_home for home,
+    ../iyou_mobile for mobile) repo for canonical logo assets.
     Downscales to (64, 64) via Pillow Lanczos and returns an embedded data: URI, or None for vector monogram fallback.
     """
     base_dir = Path(__file__).resolve().parent.parent.parent
-    repo_name = "dc_tech_website" if slug == "dctech" else f"iyou_{slug}"
-    repo_path = base_dir / repo_name
-    if not repo_path.is_dir():
-        return None
+    if slug == "dctech":
+        repo_dirs = [base_dir / "dc_tech_website"]
+    elif slug == "home":
+        repo_dirs = [base_dir / "iyou_home"]
+    elif slug == "mobile":
+        repo_dirs = [
+            base_dir / "iyou_mobile",
+            base_dir / "iyou_mobile_swift",
+            base_dir / "iyou_mobile_kotlin",
+        ]
+    else:
+        repo_dirs = [base_dir / f"iyou_{slug}"]
 
     candidate_rel_paths = [
         "static/img/logo_square_dark.png",
@@ -194,62 +472,57 @@ def harvest_app_logo_data_uri(slug: str) -> str | None:
         f"static/img/iyou_{slug}_symbol_sm.png",
         "apps/core/static/img/logo_square_dark.png",
         "apps/core/static/img/logo_square.png",
+        "apps/core/static/images/M_LOGO.png",
+        "apps/core/static/images/icon.png",
+        "apps/core/static/core/icon-192x192.png",
+        "src-tauri/icons/Square150x150Logo.png",
+        "src-tauri/icons/icon.png",
         "frontend/public/logo_square_dark.png",
         "frontend/public/DARK_mode_LOGO.png",
         "frontend/public/logo_square.png",
         "auth_bridge/static/auth_bridge/img/logo_square.png",
     ]
 
-    for rel_path in candidate_rel_paths:
-        file_path = repo_path / rel_path
-        if file_path.is_file():
-            try:
-                suffix = file_path.suffix.lower()
-                raw_bytes = file_path.read_bytes()
-                if suffix == ".svg":
-                    b64 = base64.b64encode(raw_bytes).decode("ascii")
-                    return f"data:image/svg+xml;base64,{b64}"
-                elif suffix in [".png", ".webp", ".jpg", ".jpeg"]:
-                    if HAS_PIL:
-                        with Image.open(io.BytesIO(raw_bytes)) as img:
-                            img = img.convert("RGBA")
-                            img.thumbnail((64, 64), Image.Resampling.LANCZOS)
-                            buf = io.BytesIO()
-                            img.save(buf, format="PNG", optimize=True)
-                            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-                            return f"data:image/png;base64,{b64}"
-                    else:
-                        mime = "image/png" if suffix == ".png" else ("image/webp" if suffix == ".webp" else "image/jpeg")
+    for repo_path in repo_dirs:
+        if not repo_path.is_dir():
+            continue
+        for rel_path in candidate_rel_paths:
+            file_path = repo_path / rel_path
+            if file_path.is_file():
+                try:
+                    suffix = file_path.suffix.lower()
+                    raw_bytes = file_path.read_bytes()
+                    if suffix == ".svg":
                         b64 = base64.b64encode(raw_bytes).decode("ascii")
-                        return f"data:{mime};base64,{b64}"
-            except Exception:
-                continue
+                        return f"data:image/svg+xml;base64,{b64}"
+                    elif suffix in [".png", ".webp", ".jpg", ".jpeg"]:
+                        if HAS_PIL:
+                            with Image.open(io.BytesIO(raw_bytes)) as img:
+                                img = img.convert("RGBA")
+                                img.thumbnail((64, 64), Image.Resampling.LANCZOS)
+                                buf = io.BytesIO()
+                                img.save(buf, format="PNG", optimize=True)
+                                b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+                                return f"data:image/png;base64,{b64}"
+                        else:
+                            mime = "image/png" if suffix == ".png" else ("image/webp" if suffix == ".webp" else "image/jpeg")
+                            b64 = base64.b64encode(raw_bytes).decode("ascii")
+                            return f"data:{mime};base64,{b64}"
+                except Exception:
+                    continue
 
     return None
 
 
 def get_map_ring_3_slugs() -> list[str]:
-    """Derive Ring 3 automatically by merging ECOSYSTEM_APPS + MAP_SUPPLEMENTARY_NODES
-    in protocol order and filtering out MAP_GATE_SLUG, MAP_NUCLEUS_SLUGS, MAP_RING_1_SLUGS,
-    MAP_RING_2_CARDINAL slugs, and MAP_EXCLUDED_REPOS."""
-    ring_2_slugs = {item["slug"] for item in MAP_RING_2_CARDINAL.values()}
-    excluded_slugs = (
-        {MAP_GATE_SLUG}
-        | set(MAP_NUCLEUS_SLUGS)
-        | set(MAP_RING_1_SLUGS)
-        | ring_2_slugs
-        | MAP_EXCLUDED_REPOS
-    )
-    all_slugs = [slug for slug, _, _ in ECOSYSTEM_APPS]
-    for supp_slug in MAP_SUPPLEMENTARY_NODES:
-        if supp_slug not in all_slugs:
-            all_slugs.append(supp_slug)
-
-    return [s for s in all_slugs if s not in excluded_slugs]
+    """Derive Ring 3 automatically from ECOSYSTEM_CATALOG in protocol order."""
+    return [app.slug for app in ECOSYSTEM_CATALOG if app.ring == "ring3"]
 
 
 def get_map_layout_data() -> dict:
     """Generate layout configuration structure for the radial ecosystem map."""
+    home_logo = harvest_app_logo_data_uri("home")
+    mobile_logo = harvest_app_logo_data_uri("mobile")
     return {
         "gatehouse": {
             "slug": MAP_GATE_SLUG,
@@ -259,14 +532,20 @@ def get_map_layout_data() -> dict:
         },
         "enclaves": {
             "home": {
-                "name": "iyou_home",
-                "type": "Desktop Enclave",
-                "bridge": "127.0.0.1:9001",
+                "name": ENCLAVE_CATALOG["home"].name,
+                "type": ENCLAVE_CATALOG["home"].enclave_type,
+                "bridge": ENCLAVE_CATALOG["home"].bridge,
+                "descriptor": ENCLAVE_CATALOG["home"].descriptor,
+                "mission": ENCLAVE_CATALOG["home"].mission,
+                "logo_data_uri": home_logo,
             },
             "mobile": {
-                "name": "iyou_mobile",
-                "type": "Pocket Enclave",
-                "platforms": ["iOS", "Android"],
+                "name": ENCLAVE_CATALOG["mobile"].name,
+                "type": ENCLAVE_CATALOG["mobile"].enclave_type,
+                "platforms": list(ENCLAVE_CATALOG["mobile"].platforms or ()),
+                "descriptor": ENCLAVE_CATALOG["mobile"].descriptor,
+                "mission": ENCLAVE_CATALOG["mobile"].mission,
+                "logo_data_uri": mobile_logo,
             },
         },
         "nucleus": MAP_NUCLEUS_SLUGS,
@@ -275,42 +554,15 @@ def get_map_layout_data() -> dict:
         "ring3": get_map_ring_3_slugs(),
     }
 
-APP_STATUS = {
-    "idp": STATUS_ACTIVE,
-    "wun": STATUS_ACTIVE,
-    "poly": STATUS_ACTIVE,
-    "name": STATUS_ACTIVE,
-    "hive": STATUS_BETA,
-    "ride": STATUS_DEV_WIP,
-    # NOTE: dctech (dc_tech_website) is currently retained in Ring 3 for promotion, but noted for potential extraction before public release.
-    "dctech": STATUS_DEV_WIP,
-    "safe": STATUS_DEV_WIP,
-    "talk": STATUS_INCUBATING,
-    "clar": STATUS_ACTIVE,
-    "play": STATUS_INCUBATING,
-    "blog": STATUS_INCUBATING,
-    "help": STATUS_INCUBATING,
-    "draw": STATUS_BETA,
-    "life": STATUS_DEV_WIP,
-    "walk": STATUS_INCUBATING,
-    "stay": STATUS_DEV_WIP,
-    "dev": STATUS_INCUBATING,
-    "spot": STATUS_DEV_WIP,
-    "baba": STATUS_INCUBATING,
-    "link": STATUS_INCUBATING,
-    "chat": STATUS_ACTIVE,
-    "dine": STATUS_ACTIVE,
-    "peer": STATUS_INCUBATING,
-    "show": STATUS_ACTIVE,
-    "muse": STATUS_ACTIVE,
-    "hear": STATUS_ACTIVE,
-    "meet": STATUS_ACTIVE,
-}
 
 APP_REPOS = {
-    slug: f"https://github.com/iyou-mesh/iyou_{slug}" for slug in APP_STATUS
+    app.slug: (
+        "https://github.com/iyou-mesh/dc_tech_website"
+        if app.slug == "dctech"
+        else f"https://github.com/iyou-mesh/iyou_{app.slug}"
+    )
+    for app in ECOSYSTEM_CATALOG
 }
-APP_REPOS["dctech"] = "https://github.com/iyou-mesh/dc_tech_website"
 
 APP_TECH_STACK = {
     "idp": "Django 6.0 / Rust did_rust / PostgreSQL / Redis",
@@ -343,80 +595,6 @@ APP_TECH_STACK = {
     "meet": "Django 6.1 / WebRTC (Jitsi Meet API) / Geohash Rendezvous",
 }
 
-# Canonical Brand Descriptors for Layer 1 unauthenticated brand cluster pill
-APP_DESCRIPTORS = {
-    "idp": "IDENTITY PROVIDER",
-    "wun": "SOCIAL HUB",
-    "poly": "CONSENSUS ENGINE",
-    "name": "GENEALOGY REGISTRY",
-    "hive": "LEGAL VAULT",
-    "ride": "TRANSIT AUCTION",
-    "dctech": "CORPORATE SITE",
-    "safe": "CRISIS TRIAGE",
-    "talk": "PEER SUPPORT",
-    "clar": "DIRECTORY LEDGER",
-    "play": "ATHLETICS MASTER",
-    "blog": "SOVEREIGN PUBLISHING",
-    "help": "HELP & SUPPORT",
-    "draw": "CANVAS",
-    "life": "LEGACY ARCHIVE",
-    "walk": "PEDESTRIAN MESH",
-    "stay": "HOSPITALITY",
-    "dev": "DEVELOPER PORTAL",
-    "spot": "LOCAL DISCOVERY",
-    "baba": "STICKER VAULT",
-    "link": "LINK DECK",
-    "chat": "MESSENGER HUB",
-    "dine": "RESTAURANT OS",
-    "peer": "P2P MESH",
-    "show": "VIDEO INDEX",
-    "muse": "EXHIBITION",
-    "hear": "AUDIO & V4V",
-    "meet": "VIDEO & RENDEZVOUS",
-}
-
-APP_COLORS = {
-    "idp": "purple", "wun": "violet", "poly": "purple", "name": "teal",
-    "hive": "orange", "ride": "lime", "dctech": "indigo", "safe": "rose",
-    "talk": "cyan", "clar": "emerald", "play": "amber", "blog": "sky",
-    "help": "red", "draw": "fuchsia", "life": "sky", "walk": "green",
-    "stay": "yellow", "dev": "zinc", "spot": "pink", "baba": "blue",
-    "link": "violet", "chat": "cyan", "dine": "amber", "peer": "emerald",
-    "show": "rose", "muse": "indigo", "hear": "amber", "meet": "teal",
-}
-
-# Canonical Satellite Missions for Layer 3 Footer (§8.4)
-APP_MISSIONS = {
-    "idp": "Root Identity Provider & Sovereign Authentication",
-    "wun": "Social Hub & Sovereign Profile Space",
-    "poly": "Stateless Consensus Engine & Governance Ledger",
-    "name": "Kinship Graph & Lineage Provenance Ledger",
-    "hive": "Communal Vaults & Legal Proofs",
-    "ride": "Sovereign Transport & Auction Dispatch",
-    "dctech": "Corporate Portal & Security Hardening",
-    "safe": "Key Escrow & Emergency Recovery",
-    "talk": "P2P Encrypted Comms & Peer Support",
-    "clar": "Curated Ledger of Authority & Ranking",
-    "play": "Athletics Master & Sovereign Events",
-    "blog": "Censorship-Resistant Sovereign Publishing",
-    "help": "Help, Documentation & User Guidance",
-    "draw": "Visual Creation Studio",
-    "life": "Memorial & Sovereign Legacy Archive",
-    "walk": "Pedestrian Navigation & Sovereign Mesh",
-    "stay": "Hospitality & Sovereign Spaces",
-    "dev": "Mesh Operations & Developer Portal",
-    "spot": "Local Geolocation & Community Discovery",
-    "baba": "Sovereign Sticker Vault & Curation Foundry",
-    "link": "Sovereign Link Deck, Profile Projection & Universal Routing",
-    "chat": "Sovereign Messenger Hub, MAM Archive & Standalone Dock",
-    "dine": "Sovereign Restaurant Operating System, 0% Take-Rate Settlement & Line-to-Floor Telemetry",
-    "peer": "Autonomous Peer-to-Peer Mesh & Gossip Federation",
-    "show": "Zero-Custody Video Channel Indexer & Multi-Source Player",
-    "muse": "Attribution-First Public Exhibition Gallery",
-    "hear": "Sovereign Audio, Podcast & Value-for-Value Stream Router",
-    "meet": "Sovereign Video Conferencing & Physical Meetup Orchestration",
-}
-
 # Companion Mascots (§8.3)
 APP_MASCOTS = {
     "poly": "Polly the Consensus Parrot",
@@ -431,14 +609,14 @@ APP_GLYPHS = {
 # App Domain Badge Registry — rectangular monospace domain badges for Layer 1.
 # slug -> {name, color, badge, mission, glyph}
 APP_METADATA = {
-    slug: {
-        "name": slug,
-        "color": color,
-        "badge": APP_DESCRIPTORS.get(slug, slug.upper()),
-        "mission": APP_MISSIONS.get(slug, f"Sovereign {slug.capitalize()} Node"),
-        "glyph": APP_GLYPHS.get(slug, ""),
+    app.slug: {
+        "name": app.slug,
+        "color": app.color,
+        "badge": app.descriptor,
+        "mission": app.mission,
+        "glyph": APP_GLYPHS.get(app.slug, ""),
     }
-    for slug, color in APP_COLORS.items()
+    for app in ECOSYSTEM_CATALOG
 }
 
 # Preserve custom Layer 1 headers for designated satellites
@@ -727,15 +905,14 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
           <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-slate-700/80 bg-slate-900/80 text-[11px] font-mono text-slate-300 shrink-0">
             <!-- iyou_home bridge status -->
             <span id="map-enclave-bridge-pill" class="flex items-center gap-1" title="iyou_home Desktop Enclave (127.0.0.1:9001 bridge)">
-              <span id="map-enclave-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              __ENCLAVE_HOME_ICON__<span id="map-enclave-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               <span class="font-semibold text-slate-200">home</span>
               <span id="map-enclave-port" class="text-[9px] text-slate-400 hidden md:inline">:9001</span>
             </span>
             <span class="text-slate-600">|</span>
             <!-- iyou_mobile badge -->
             <span class="flex items-center gap-1" title="iyou_mobile (iOS & Android Pocket Enclaves)">
-              <span class="text-slate-400">📱</span>
-              <span class="font-semibold text-slate-200">mobile</span>
+              __ENCLAVE_MOBILE_ICON__<span class="font-semibold text-slate-200">mobile</span>
               <span class="text-[9px] text-slate-400 hidden lg:inline">(iOS/Android)</span>
             </span>
           </div>
@@ -2267,21 +2444,34 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
     map_layout_json = json.dumps(map_layout_data)
 
     registry_data = {
-        s: {
-            "slug": s,
-            "url": dict(ECOSYSTEM_LINKS).get(s, f"https://{s}.iyou.me"),
-            "status": APP_STATUS.get(s, STATUS_DEV_WIP),
-            "repo": APP_REPOS.get(s, f"https://github.com/iyou-mesh/iyou_{s}"),
-            "stack": APP_TECH_STACK.get(s, "Django / Python"),
-            "mission": APP_MISSIONS.get(s, f"Sovereign {s.capitalize()} Node"),
-            "color": APP_COLORS.get(s, "violet"),
-            "color_hex": COLOR_HEX_MAP.get(APP_COLORS.get(s, "violet"), "#8B5CF6"),
-            "descriptor": APP_DESCRIPTORS.get(s, s.upper()),
-            "logo_data_uri": harvest_app_logo_data_uri(s),
+        app.slug: {
+            "slug": app.slug,
+            "url": app.url,
+            "status": app.status,
+            "repo": APP_REPOS.get(app.slug, f"https://github.com/iyou-mesh/iyou_{app.slug}"),
+            "stack": APP_TECH_STACK.get(app.slug, "Django / Python"),
+            "mission": app.mission,
+            "color": app.color,
+            "color_hex": COLOR_HEX_MAP.get(app.color, "#8B5CF6"),
+            "descriptor": app.descriptor,
+            "logo_data_uri": harvest_app_logo_data_uri(app.slug),
         }
-        for s in APP_STATUS
+        for app in ECOSYSTEM_CATALOG
     }
     registry_json = json.dumps(registry_data)
+
+    home_logo = harvest_app_logo_data_uri("home")
+    mobile_logo = harvest_app_logo_data_uri("mobile")
+    home_icon_html = (
+        f'<img src="{home_logo}" class="w-4 h-4 rounded object-cover shrink-0" alt="home" />'
+        if home_logo
+        else ""
+    )
+    mobile_icon_html = (
+        f'<img src="{mobile_logo}" class="w-4 h-4 rounded object-cover shrink-0" alt="mobile" />'
+        if mobile_logo
+        else '<span class="text-slate-400">📱</span>'
+    )
 
     return (
         ECOSYSTEM_BAR_TEMPLATE
@@ -2289,6 +2479,8 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
         .replace("___SLUG__", f"_{slug}")
         .replace("__SLUG__", slug)
         .replace("<!--ECOSYSTEM_LINKS-->", eco_links_block)
+        .replace("__ENCLAVE_HOME_ICON__", home_icon_html)
+        .replace("__ENCLAVE_MOBILE_ICON__", mobile_icon_html)
         .replace("/*__ECOSYSTEM_REGISTRY_JSON__*/", registry_json)
         .replace("/*__MAP_LAYOUT_DATA_JSON__*/", map_layout_json)
     )
