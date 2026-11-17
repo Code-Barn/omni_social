@@ -29,6 +29,9 @@ try:
 except ImportError:
     HAS_PIL = False
 
+# Repository root — the canonical SSOT lives in this repo.
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
 # Application Lifecycle Statuses
 STATUS_ACTIVE = "ACTIVE"
 STATUS_BETA = "BETA"
@@ -2730,6 +2733,103 @@ COLOR_HEX_MAP = {
 }
 
 
+def export_canonical_roster_md(output_path: Path | None = None) -> Path:
+    """Auto-generate the canonical ecosystem roster SSOT markdown.
+
+    The sole data source is ECOSYSTEM_CATALOG + ENCLAVE_CATALOG above. Every
+    repository receives a copy via scripts/sync_ecosystem_specs.py, so no agent
+    ever needs to guess or paraphrase canonical app copy.
+    """
+    if output_path is None:
+        output_path = REPO_ROOT / "docs" / "ECOSYSTEM_CANONICAL_ROSTER.md"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    banner = (
+        "<!-- AUTO-GENERATED FROM scripts/generate_templates.py "
+        "(ECOSYSTEM_CATALOG) — DO NOT EDIT MANUALLY -->"
+    )
+    lines = [
+        banner,
+        "",
+        "# Canonical Ecosystem Roster",
+        "",
+        "## §1 Governance & Immutable Copy Rule",
+        "",
+        "**This document is the Single Source of Truth (SSOT) for canonical "
+        "ecosystem copy.** It is generated directly from `ECOSYSTEM_CATALOG` and "
+        "`ENCLAVE_CATALOG` in `omni_social/scripts/generate_templates.py`.",
+        "",
+        "- `descriptor` is the **canonical uppercase tagline**; `mission` is the "
+        "**canonical footer/map subtitle**. Both are owned by the user and are "
+        "immutable copy.",
+        "- Agents must **never** rewrite, reword, shorten, capitalize differently, "
+        "or otherwise 'improve' any `descriptor` or `mission` string without an "
+        "explicit word-for-word instruction from the user.",
+        "- Agents must **never** hand-edit generated template artifacts: "
+        "`_ecosystem_bar.html`, `_standard_header.html`, `_footer.html`, "
+        "`_persona_enclave.html`, `_tailwind_safe_init.html`. Read canonical "
+        "metadata from `docs/ecosystem_shared/ECOSYSTEM_CANONICAL_ROSTER.md` "
+        "instead.",
+        "",
+        "## §2 Canonical Satellite Roster Table",
+        "",
+        "Protocol order, all 28 registered satellites:",
+        "",
+        "| # | Slug | App Name | URL | Ring / Axis | Status | Color | "
+        "Canonical Tagline (descriptor) | Canonical Mission (mission) |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for index, app in enumerate(ECOSYSTEM_CATALOG, start=1):
+        axis = f"{app.ring} ({app.cardinal})" if app.cardinal else app.ring
+        lines.append(
+            f"| {index} | {app.slug} | {app.name} | {app.url} | {axis} | "
+            f"{app.status} | {app.color} | {app.descriptor} | {app.mission} |"
+        )
+
+    idp = next(app for app in ECOSYSTEM_CATALOG if app.slug == "idp")
+    home = ENCLAVE_CATALOG["home"]
+    mobile = ENCLAVE_CATALOG["mobile"]
+    lines += [
+        "",
+        "## §3 Gatehouse & Native Enclaves Table",
+        "",
+        "| App | Descriptor | Mission | Bridge / Platform Role |",
+        "| --- | --- | --- | --- |",
+        f"| {idp.name} | {idp.descriptor} | {idp.mission} | "
+        f"Gatehouse root identity anchor ({idp.url}) |",
+        f"| {home.name} | {home.descriptor} | {home.mission} | "
+        f"Desktop enclave — loopback bridge `{home.bridge}` |",
+        f"| {mobile.name} | {mobile.descriptor} | {mobile.mission} | "
+        f"Pocket enclave — platforms {', '.join(mobile.platforms or ())} |",
+        "",
+        "## §4 Central Update Workflow (How to Apply Approved Changes)",
+        "",
+        "All approved copy/metadata changes are applied centrally in `omni_social` "
+        "only. Never patch a satellite template or a shared doc by hand.",
+        "",
+        "```bash",
+        "cd ~/CODE_BASE/omni_social",
+        "# 1. Edit ECOSYSTEM_CATALOG in scripts/generate_templates.py "
+        "(the sole source of truth).",
+        "# 2. Regenerate all 25 satellite templates, refresh this roster file, "
+        "and export the hive registry:",
+        ".venv/bin/python scripts/regenerate_all.py",
+        "# 3. Propagate this roster into docs/ecosystem_shared/ across all "
+        "repositories:",
+        ".venv/bin/python scripts/sync_ecosystem_specs.py",
+        "```",
+        "",
+        "Step 2 regenerates `_ecosystem_bar.html` and `_footer.html` across all 25 "
+        "active satellites and refreshes "
+        "`../iyou_hive/frontend/src/data/ecosystemRegistry.generated.ts`. Step 3 "
+        "pushes this file into every repository's `docs/ecosystem_shared/` so no "
+        "satellite agent can drift from the canonical copy.",
+        "",
+    ]
+    output_path.write_text("\n".join(lines), encoding="utf-8")
+    return output_path
+
+
 def export_hive_registry(target_path: Path | None = None) -> Path | None:
     """Auto-generate ecosystemRegistry.generated.ts for iyou_hive.
 
@@ -3399,6 +3499,9 @@ def main() -> None:
         help="Export ecosystemRegistry.generated.ts to iyou_hive frontend",
     )
     args = parser.parse_args()
+
+    # Keep the canonical roster SSOT byte-synchronized on every generation run.
+    export_canonical_roster_md()
 
     if args.sync_hive:
         export_hive_registry()

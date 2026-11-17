@@ -29,6 +29,7 @@ for entry in BASE_DIR.iterdir():
         repo_names.add(entry.name)
 
 RULE_MARKER = "## MANDATORY EXECUTION INVARIANT: AUTO-COMMIT ON PASSING VERIFICATION"
+SSOT_MARKER = "## CANONICAL COPY & TEMPLATE SSOT (FEDERATION POINTER)"
 
 INVARIANT_TEXT = """
 
@@ -42,27 +43,35 @@ INVARIANT_TEXT = """
 5. **No Question-Containing Final Lines:** Any report whose final line is a question ("Want me to...", "Should I...", "Do you want...") is a failed handoff. Never end on an open-ended commit prompt.
 """
 
+SSOT_TEXT = """## CANONICAL COPY & TEMPLATE SSOT (FEDERATION POINTER)
+1. **Read the canonical roster:** `docs/ecosystem_shared/ECOSYSTEM_CANONICAL_ROSTER.md` (generated from `omni_social/scripts/generate_templates.py`) is the sole source of truth for app names, URLs, colors, statuses, uppercase `descriptor` taglines, and `mission` subtitles. Never guess or paraphrase canonical app copy.
+2. **Never drift canonical copy locally:** Do not alter any `descriptor` or `mission` string without an explicit word-for-word instruction from the user.
+3. **Never hand-edit generated templates:** `_ecosystem_bar.html`, `_standard_header.html`, `_footer.html`, `_persona_enclave.html`, and `_tailwind_safe_init.html` are generated artifacts. Apply approved changes centrally in `omni_social`: edit `ECOSYSTEM_CATALOG`, run `.venv/bin/python scripts/regenerate_all.py`, then `.venv/bin/python scripts/sync_ecosystem_specs.py`.
+"""
+
 def update_agent_md(repo_path: Path):
     agent_file = repo_path / "AGENT.md"
-    
+    injected = INVARIANT_TEXT.strip() + "\n\n" + SSOT_TEXT.strip() + "\n"
+
     if not agent_file.exists():
         print(f"[-] {repo_path.name}: AGENT.md not found, creating file...")
-        agent_file.write_text(f"# AGENT DIRECTIVES: {repo_path.name}\n" + INVARIANT_TEXT.strip() + "\n")
+        agent_file.write_text(f"# AGENT DIRECTIVES: {repo_path.name}\n\n" + injected)
         return True
 
     content = agent_file.read_text()
-    if RULE_MARKER in content:
-        # Replace any prior injected block (marker through EOF) with the current text
-        head = content[: content.index(RULE_MARKER)].rstrip()
-        updated_content = head + "\n" + INVARIANT_TEXT.rstrip() + "\n"
+    markers = [m for m in (RULE_MARKER, SSOT_MARKER) if m in content]
+    if markers:
+        # Replace any prior injected block(s) (earliest marker through EOF).
+        head = content[: min(content.index(m) for m in markers)].rstrip()
+        updated_content = head + "\n\n" + injected
         agent_file.write_text(updated_content)
-        print(f"[~] {repo_path.name}: Replaced commit rule in AGENT.md with current text")
+        print(f"[~] {repo_path.name}: Refreshed commit rule + canonical SSOT pointer in AGENT.md")
         return True
 
     # Append cleanly to EOF
-    updated_content = content.rstrip() + "\n" + INVARIANT_TEXT
+    updated_content = content.rstrip() + "\n\n" + injected
     agent_file.write_text(updated_content)
-    print(f"[+] {repo_path.name}: Injected commit rule into AGENT.md")
+    print(f"[+] {repo_path.name}: Injected commit rule + canonical SSOT pointer into AGENT.md")
     return True
 
 def main():

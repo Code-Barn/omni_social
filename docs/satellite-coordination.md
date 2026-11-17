@@ -153,6 +153,7 @@ Canonical spec: `docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md`. Filename-gramm
 
 | Specification / Plan | Path | Status | Core Focus |
 |:---|:---|:---|:---|
+| **Canonical Ecosystem Roster (SSOT)** | [`ECOSYSTEM_CANONICAL_ROSTER.md`](ECOSYSTEM_CANONICAL_ROSTER.md) | Canonical Living Roster (SSOT) | Auto-generated from `ECOSYSTEM_CATALOG` / `ENCLAVE_CATALOG`: authoritative names, URLs, accent colors, ring positions, statuses, uppercase `descriptor` taglines and `mission` subtitles for all 28 satellites plus gatehouse/enclaves. |
 | **Canonical Geographic Routing Spec** | [`specs/CANONICAL_GEOGRAPHIC_ROUTING_SPEC.md`](specs/CANONICAL_GEOGRAPHIC_ROUTING_SPEC.md) | Canonical Living Spec (SPEC-008) | Multi-tier geographic subdomain routing (`dkc.il.us.<app>.iyou.me`), RTL token evaluation against ISO-3166-1 / US postal codes, leading-dot `ALLOWED_HOSTS`, Traefik `HostRegexp` IngressRoute, and Multi-SAN HTTP-01 TLS standard. |
 | **Project Zero Specification** | [`PROJECT_ZERO_SPEC.md`](PROJECT_ZERO_SPEC.md) | Canonical Living Spec | Tiered derivation (anchor / public persona / burners), Trust Lens selective disclosure cards, and the two coercion-resistance extensions: §3.4 Dynamic Ephemeral L2 Burners (`DYNAMIC-L2-VOTING`) and §4.4 `KinshipAttestation` lineage gating (`NAME-KINSHIP-GATE`). Port 9001 wire contract. |
 | **Brand Asset Standardization Spec** | [`specs/BRAND_ASSET_STANDARDIZATION_SPEC.md`](specs/BRAND_ASSET_STANDARDIZATION_SPEC.md) | Canonical Living Spec | Filename-grammar declaration for brand assets (`logo_square{,_light,_dark}.png`, `mascot_{light,dark}.png`, glyph fallback); `LOGO_MODE` capability enum with filesystem auto-detection; pure-CSS zero-flash `dark:hidden`/`hidden dark:block` theme logo swapping for Layer 1 and Layer 3; gradient blueprint for `generate_templates.py`. |
@@ -166,6 +167,20 @@ Canonical spec: `docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md`. Filename-gramm
 | **Ecosystem Vision & Dual-Entity Charter** | [`strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md`](strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md) | Canonical Living Charter | Defines Perpetual Purpose Trust vs. Byers Brands LLC separation, OMNI mythos, moderation posture, and launch perimeter roadmap. |
 | **Mission-Aligned Monetization & Pre-PPT Charter** | [`strategy/MISSION_MONETIZATION_AND_PPT_BRIDGE.md`](strategy/MISSION_MONETIZATION_AND_PPT_BRIDGE.md) | Canonical Operating Charter (`OMNI-STRAT-MONETIZATION-V1`) | Codified operating charter: The 4 Immutable Mission Invariants (0% protocol take-rate, $0 forever single-operator baseline, zero-surveillance ads, copyleft poison pill), 6 Approved Commercial Engines (Multi-Unit Pro, Municipal Appliances, Infrastructure Leases, Managed Custodial, Physical Hardware, Contextual Sponsorships), and 3-Phase Pre-PPT Bootstrap Bridge. |
 | **Communication Escalation Spec** | [`specs/COMMUNICATION_ESCALATION_SPEC.md`](specs/COMMUNICATION_ESCALATION_SPEC.md) | Canonical Living Spec (`OMNI-COMM-ESCALATION-V1`) | Progressive Consensual Presence & 3-Tier Escalation Ladder: Tier 3 (Text/Async `wun`/`chat`), Tier 2 (Live WebRTC Video `meet`), Tier 1 (In-Person Rendezvous `meet`); Sanctuary Exception safeguarding `iyou_talk` exclusively for mental health / peer therapy. |
+
+### Canonical Copy & Template SSOT Invariant
+
+1. **Sole source of truth:** `omni_social/scripts/generate_templates.py` (`ECOSYSTEM_CATALOG` and `ENCLAVE_CATALOG`) is the only authoritative source for every app name, URL, accent color, ring position, lifecycle status, `descriptor` tagline, and `mission` description. The generated `docs/ECOSYSTEM_CANONICAL_ROSTER.md` (mirrored into every repo's `docs/ecosystem_shared/`) is the canonical copy agents must read.
+2. **Canonical copy is immutable to agents:** Never alter, reword, shorten, or "improve" any `descriptor` or `mission` string without an explicit word-for-word user instruction. These are user-owned canonical strings.
+3. **No satellite template hand-edits:** Satellite agents must never hand-edit `_ecosystem_bar.html`, `_standard_header.html`, `_footer.html`, `_persona_enclave.html`, or `_tailwind_safe_init.html`. Read `docs/ecosystem_shared/ECOSYSTEM_CANONICAL_ROSTER.md` for canonical metadata instead.
+
+**Central update workflow (approved changes only):**
+```bash
+cd ~/CODE_BASE/omni_social
+# 1. Edit ECOSYSTEM_CATALOG in scripts/generate_templates.py (sole source of truth).
+.venv/bin/python scripts/regenerate_all.py
+.venv/bin/python scripts/sync_ecosystem_specs.py
+```
 
 ---
 

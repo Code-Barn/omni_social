@@ -27,7 +27,11 @@ BASE_DIR = Path("/Users/macuser/CODE_BASE")
 PRESERVE_LAYER_1_APPS: set[str] = {"clar", "show", "muse", "hear"}
 
 sys.path.insert(0, str(SCRIPT_DIR))
-from generate_templates import APP_METADATA, export_hive_registry  # noqa: E402
+from generate_templates import (  # noqa: E402
+    APP_METADATA,
+    export_canonical_roster_md,
+    export_hive_registry,
+)
 
 # ── App Registry ────────────────────────────────────────────────────────
 # slug: (color, repo_name, layout)
@@ -281,9 +285,11 @@ def main() -> None:
             else:
                 results[-1] = (slug, "changed", f"{msg}; {commit_msg}")
 
-    # Export Hive ecosystem registry
+    # Export Hive ecosystem registry and refresh the canonical roster SSOT
     if not args.dry_run:
         export_hive_registry()
+        roster_path = export_canonical_roster_md()
+        print(_c("cyan", f"  Refreshed canonical roster: {roster_path}"))
 
     # Print report
     print()

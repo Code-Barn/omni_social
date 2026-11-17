@@ -22,6 +22,7 @@ from pathlib import Path
 # Source files relative to omni_social root.
 # Each entry: (source_path, destination_filename)
 SPEC_FILES = [
+    ("docs/ECOSYSTEM_CANONICAL_ROSTER.md", "ECOSYSTEM_CANONICAL_ROSTER.md"),
     ("docs/AUTH_FLOW_SPECIFICATION.md", "AUTH_FLOW_SPECIFICATION.md"),
     ("docs/OMNI_SOCIAL_AUTH_STANDARDIZATION.md", "OMNI_SOCIAL_AUTH_STANDARDIZATION.md"),
     ("docs/OMNI_SOCIAL_PROTOCOL_V2.md", "OMNI_SOCIAL_PROTOCOL_V2.md"),
