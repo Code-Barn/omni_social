@@ -27,7 +27,7 @@ BASE_DIR = Path("/Users/macuser/CODE_BASE")
 PRESERVE_LAYER_1_APPS: set[str] = {"clar", "show", "muse", "hear"}
 
 sys.path.insert(0, str(SCRIPT_DIR))
-from generate_templates import APP_METADATA  # noqa: E402
+from generate_templates import APP_METADATA, export_hive_registry  # noqa: E402
 
 # ── App Registry ────────────────────────────────────────────────────────
 # slug: (color, repo_name, layout)
@@ -280,6 +280,10 @@ def main() -> None:
                 results[-1] = (slug, "committed", f"{msg}; {commit_msg}")
             else:
                 results[-1] = (slug, "changed", f"{msg}; {commit_msg}")
+
+    # Export Hive ecosystem registry
+    if not args.dry_run:
+        export_hive_registry()
 
     # Print report
     print()

@@ -13,19 +13,22 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ## Ecosystem Architecture
 
-### 26-App Ecosystem Roster (protocol order):
+### 28-Satellite Ecosystem Roster (protocol order):
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear / meet
+idp / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / link / dine / peer
 ```
 
-### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
+### Sovereign Hardware Enclaves (Top of Map / Native Bridge Cluster)
+| Enclave | Stack | Role |
+|:---|:---|:---|
+| `iyou_home` | Tauri / Rust | Local Desktop Enclave — live `127.0.0.1:9001` bridge status & DID orchestrator |
+| `iyou_mobile` | Swift / Kotlin | Pocket Enclaves (`iyou_mobile_swift` iOS / `iyou_mobile_kotlin` Android) |
+
+### Supporting Projects & Shared Crates
 | Repo | Stack | Role |
 |:---|:---|:---|
-| `iyou_home` | Tauri/TypeScript | Local desktop enclave — OIDC consumer, DID orchestrator |
 | `did_rust` | Rust crate | Core DID library — shared by iyou_idp and iyou_home |
-| `iyou_mobile` | Tauri/React 19 | Mobile counterpart — barcode scanner, deep-link, secure storage |
 | `iyou_name_rust` | Rust + PyO3 | `iyou_chart_kernel` — family tree chart engine, Python bridge |
-| `iyou_link` | Django 6.1 / OIDC | Ecosystem micro-satellite — sovereign link & routing service |
 
 ---
 
@@ -97,6 +100,8 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_muse | indigo | muse | Attribution-First Public Exhibition Gallery (`iyou-muse-satellite-client`, port `8030`, badge `EXHIBITION`) |
 | iyou_hear | amber | hear | Sovereign Audio, Podcast & Value-for-Value Stream Router (`iyou-hear-satellite-client`, port `8031`, badge `AUDIO & V4V`) |
 | iyou_meet | emerald | meet | Sovereign Video Conferencing & Physical Meetup Orchestration (`iyou-meet-satellite-client`, port `8018`, badge `VIDEO & RENDEZVOUS`) |
+| iyou_link | sky | link | Sovereign URL Shortener & Redirect Gateway |
+| iyou_peer | teal | peer | Peer Advisory (1-on-1 practitioner mentorship, diagnostic audits & blueprint reviews) |
 
 ### Available colors for new apps
 `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
@@ -123,11 +128,25 @@ Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Laye
 
 ### `_ecosystem_bar.html`
 - Fixed top bar that slides down on hover (shows 4px hint by default)
-- Lists all 19 ecosystem apps with `/` separators
+- Lists ecosystem satellites with `/` separators and quick-access `Map` button
 - Current app is bolded: `text-white font-bold tracking-normal`
 - All other links: `hover:text-white transition-colors duration-150`
 - Label text uses the app's accent color
 - Wrapped in `<div id="sovereign-ecosystem-topbar">`
+
+### Layer 0 Radial Ecosystem Map & Deep Linking
+- **Gatehouse Anchor & Native Enclaves (Top of Map):**
+  - `iyou_idp` (`https://iyou.me`) — Root identity gatekeeper.
+  - Paired with sovereign enclave cluster: `iyou_home` (Desktop Enclave, live `127.0.0.1:9001` bridge status) and `iyou_mobile` Pocket Enclaves (`iyou_mobile_swift` / `iyou_mobile_kotlin`).
+- **Nucleus (Center Comms Trio — 3 nodes):** `wun`, `chat`, `meet` arranged in an equilateral triangle at `(0, 0)`.
+- **Ring 1 (Core Services Trio — 3 nodes):** `poly`, `name`, `hive` at `90°`, `210°`, `330°` (interlocked 60° phase offset).
+- **Ring 2 (Cardinal Creativity Cross — 4 nodes):** North `show` (`270°`), East `hear` (`0°`), South `clar` (`90°`), West `muse` (`180°`).
+- **Ring 3 (Specialized Satellites — Outer Orbit — 17 nodes):** `ride`, `dctech`, `safe`, `talk`, `play`, `blog`, `help`, `draw`, `life`, `walk`, `stay`, `dev`, `spot`, `baba`, `link`, `dine`, `peer`.
+- **Deep-Link Protocol & Post-Auth Integration:**
+  - Standard URL parameter: `?map=open` (with optional `&focus=<slug>` or `#map`).
+  - Automatically opens the map drawer, focuses and inspects target node (if valid), records discovery in `localStorage.iyou_ecosystem_map_seen`, and cleans query parameters immediately via `window.history.replaceState`.
+  - Seamlessly hooked into post-authentication landing redirects in `iyou_idp` (`_get_default_wun_landing_url()`) and `iyou_wun` (`PKCEOIDCAuthenticationCallbackView.success_url`).
+  - Auto-exported to React/Vite satellite `iyou_hive` via `scripts/generate_templates.py export_hive_registry()` into `frontend/src/data/ecosystemRegistry.generated.ts`.
 
 ### `_standard_header.html`
 - Sticky header with `backdrop-blur-sm` translucent bar

@@ -394,8 +394,8 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         slug="peer",
         name="iyou_peer",
         url="https://peer.iyou.me",
-        descriptor="GOSSIP PROTOCOL",
-        mission="Pure P2P transport testbed, gossip routing & node mesh discovery",
+        descriptor="PEER ADVISORY",
+        mission="1-on-1 practitioner mentorship, diagnostic audits & blueprint reviews",
         color="emerald",
         ring="ring3",
         status=STATUS_INCUBATING,
@@ -1665,7 +1665,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (tip) tip.style.opacity = '0';
   }
 
-  function openMapDrawer() {
+  function openMapDrawer(targetSlug) {
     const drawer = document.getElementById('iyou-ecosystem-map-drawer');
     const frame = document.getElementById('iyou-map-modal-frame');
     if (!drawer || !frame) return;
@@ -1678,20 +1678,21 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
     probeEnclaveBridge();
 
-    lockedSlug = CURRENT_APP_SLUG;
-    selectedSlug = CURRENT_APP_SLUG;
+    const effectiveSlug = (targetSlug && (ECOSYSTEM_REGISTRY[targetSlug] || ENCLAVE_REGISTRY[targetSlug])) ? targetSlug : CURRENT_APP_SLUG;
+    lockedSlug = effectiveSlug;
+    selectedSlug = effectiveSlug;
 
     const svg = document.getElementById('iyou-map-svg');
     if (svg && svg.children.length === 0) {
       renderEcosystemMap();
     } else {
-      updateNodeInspector(CURRENT_APP_SLUG);
-      updateSelectionRing(CURRENT_APP_SLUG, false);
+      updateNodeInspector(effectiveSlug);
+      updateSelectionRing(effectiveSlug, false);
     }
   }
 
-  function openEcosystemMapDrawer() {
-    openMapDrawer();
+  function openEcosystemMapDrawer(targetSlug) {
+    openMapDrawer(targetSlug);
   }
 
   function closeMapDrawer(e) {
@@ -1830,17 +1831,36 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     }
   });
 
-  (function initWunAutoOpen() {
-    if (CURRENT_APP_SLUG === 'wun') {
-      try {
+  (function initMapDeepLinkAndAutoOpen() {
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const deepLinkOpen = urlParams.get('map') === 'open' || window.location.hash === '#map';
+      const focusSlug = (urlParams.get('focus') || '').trim().toLowerCase();
+
+      if (deepLinkOpen) {
+        setTimeout(function() {
+          openMapDrawer(focusSlug || undefined);
+          try { localStorage.setItem('iyou_ecosystem_map_seen', '1'); } catch(e) {}
+        }, 120);
+
+        urlParams.delete('map');
+        urlParams.delete('focus');
+        const cleanQuery = urlParams.toString();
+        const cleanHash = window.location.hash === '#map' ? '' : window.location.hash;
+        const cleanUrl = window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + cleanHash;
+        window.history.replaceState({}, document.title, cleanUrl);
+        return;
+      }
+
+      if (CURRENT_APP_SLUG === 'wun') {
         if (!localStorage.getItem('iyou_ecosystem_map_seen')) {
           setTimeout(function() {
             openMapDrawer();
-            localStorage.setItem('iyou_ecosystem_map_seen', '1');
+            try { localStorage.setItem('iyou_ecosystem_map_seen', '1'); } catch(e) {}
           }, 450);
         }
-      } catch (err) {}
-    }
+      }
+    } catch (err) {}
   })();
 
   if (document.readyState === 'loading') {
@@ -2394,6 +2414,156 @@ COLOR_HEX_MAP = {
 }
 
 
+def export_hive_registry(target_path: Path | None = None) -> Path | None:
+    """Auto-generate ecosystemRegistry.generated.ts for iyou_hive.
+
+    Exports typed ECOSYSTEM_REGISTRY, ENCLAVE_REGISTRY, MAP_LAYOUT_DATA,
+    and MESH_APPS with all harvested base64 logos and ground-truth missions.
+    """
+    if target_path is None:
+        target_path = (
+            Path(__file__).resolve().parent.parent.parent
+            / "iyou_hive"
+            / "frontend"
+            / "src"
+            / "data"
+            / "ecosystemRegistry.generated.ts"
+        )
+
+    try:
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+    except Exception as err:
+        print(f"Warning: Could not create hive data directory {target_path.parent}: {err}")
+        return None
+
+    registry_items = {}
+    for app in ECOSYSTEM_CATALOG:
+        logo = harvest_app_logo_data_uri(app.slug)
+        registry_items[app.slug] = {
+            "slug": app.slug,
+            "name": app.name,
+            "url": app.url,
+            "status": app.status,
+            "repo": APP_REPOS.get(app.slug, f"https://github.com/iyou-mesh/iyou_{app.slug}"),
+            "stack": APP_TECH_STACK.get(app.slug, "Django / Python"),
+            "mission": app.mission,
+            "color": app.color,
+            "colorHex": COLOR_HEX_MAP.get(app.color, "#8B5CF6"),
+            "descriptor": app.descriptor,
+            "ring": app.ring,
+            "cardinal": app.cardinal,
+            "provisionalNote": app.provisional_note,
+            "logoDataUri": logo,
+        }
+
+    home_logo = harvest_app_logo_data_uri("home")
+    mobile_logo = harvest_app_logo_data_uri("mobile")
+    enclaves = {
+        "home": {
+            "slug": "home",
+            "name": ENCLAVE_CATALOG["home"].name,
+            "descriptor": ENCLAVE_CATALOG["home"].descriptor,
+            "mission": ENCLAVE_CATALOG["home"].mission,
+            "repo": "https://github.com/iyou-mesh/iyou_home",
+            "stack": "Rust / Tauri 2.0 / SQLite / Loopback 127.0.0.1:9001",
+            "status": STATUS_ACTIVE,
+            "colorHex": "#10B981",
+            "logoDataUri": home_logo,
+        },
+        "mobile": {
+            "slug": "mobile",
+            "name": ENCLAVE_CATALOG["mobile"].name,
+            "descriptor": ENCLAVE_CATALOG["mobile"].descriptor,
+            "mission": ENCLAVE_CATALOG["mobile"].mission,
+            "repo": "https://github.com/iyou-mesh/iyou_mobile_swift",
+            "stack": "Swift 6 / Kotlin Multiplatform / Biometric Keychain",
+            "status": STATUS_DEV_WIP,
+            "colorHex": "#38BDF8",
+            "logoDataUri": mobile_logo,
+        },
+    }
+
+    mesh_apps = [
+        {"slug": slug, "href": href, "className": classes}
+        for slug, href, classes in ECOSYSTEM_APPS
+    ]
+
+    ring2_cardinal = {
+        k: {
+            "slug": v["slug"],
+            "angle": v["angle"],
+            "sign": v["sign"],
+            "element": v["element"],
+        }
+        for k, v in MAP_RING_2_CARDINAL.items()
+    }
+
+    ts_content = f'''/**
+ * AUTO-GENERATED FILE — DO NOT EDIT DIRECTLY.
+ * Generated by omni_social/scripts/generate_templates.py
+ * Run `python3 scripts/generate_templates.py --sync-hive` to regenerate.
+ */
+
+export type AppStatus = 'ACTIVE' | 'BETA' | 'DEV_WIP' | 'INCUBATING';
+
+export interface AppMetadata {{
+  slug: string;
+  name: string;
+  url: string;
+  status: AppStatus;
+  repo: string;
+  stack: string;
+  mission: string;
+  color: string;
+  colorHex: string;
+  descriptor: string;
+  ring: 'gate' | 'nucleus' | 'ring1' | 'ring2' | 'ring3';
+  cardinal?: 'N' | 'E' | 'S' | 'W' | null;
+  provisionalNote?: string | null;
+  logoDataUri?: string | null;
+}}
+
+export interface EnclaveMetadata {{
+  slug: string;
+  name: string;
+  descriptor: string;
+  mission: string;
+  repo: string;
+  stack: string;
+  status: AppStatus;
+  colorHex: string;
+  logoDataUri?: string | null;
+}}
+
+export interface MeshApp {{
+  slug: string;
+  href: string;
+  className: string;
+}}
+
+export const MAP_GATE_SLUG = '{MAP_GATE_SLUG}';
+export const MAP_ENCLAVE_REPOS = {json.dumps(MAP_ENCLAVE_REPOS)};
+export const MAP_EXCLUDED_REPOS = {json.dumps(sorted(list(MAP_EXCLUDED_REPOS)))};
+export const MAP_NUCLEUS_SLUGS = {json.dumps(MAP_NUCLEUS_SLUGS)};
+export const MAP_RING_1_SLUGS = {json.dumps(MAP_RING_1_SLUGS)};
+export const MAP_RING_2_CARDINAL = {json.dumps(ring2_cardinal, indent=2)};
+export const MAP_RING_3_SLUGS = {json.dumps(get_map_ring_3_slugs())};
+
+export const ECOSYSTEM_REGISTRY: Record<string, AppMetadata> = {json.dumps(registry_items, indent=2)};
+
+export const ENCLAVE_REGISTRY: Record<string, EnclaveMetadata> = {json.dumps(enclaves, indent=2)};
+
+export const MESH_APPS: MeshApp[] = {json.dumps(mesh_apps, indent=2)};
+'''
+    try:
+        target_path.write_text(ts_content, encoding="utf-8")
+        print(f"Exported Hive ecosystem registry to {target_path}")
+        return target_path
+    except Exception as err:
+        print(f"Warning: Failed to write {target_path}: {err}")
+        return None
+
+
 def generate_ecosystem_bar(slug: str, color: str) -> str:
     """Generate Layer 0 Sovereign Ecosystem Bar partial with status gating."""
     link_items = []
@@ -2867,6 +3037,10 @@ def generate(
         init_path.write_text(init_content)
         print(f"Wrote {init_path}")
 
+    # Synchronize hive ecosystem registry
+    if not dry_run:
+        export_hive_registry()
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
@@ -2899,7 +3073,17 @@ def main() -> None:
         action="store_true",
         help="Simulate template generation without writing to disk",
     )
+    parser.add_argument(
+        "--sync-hive",
+        action="store_true",
+        help="Export ecosystemRegistry.generated.ts to iyou_hive frontend",
+    )
     args = parser.parse_args()
+
+    if args.sync_hive:
+        export_hive_registry()
+        if not args.color and not args.output_dir and not args.output_dir_pos and args.slug == "wun":
+            return
 
     slug = args.slug
     color = args.color or APP_COLORS.get(slug, "violet")

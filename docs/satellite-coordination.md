@@ -10,15 +10,15 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 
 ## TODO Registry
 
-### Ecosystem Bar Apps (20-App Ecosystem Roster)
+### Ecosystem Satellites & Enclaves (28-Satellite + 2-Enclave Roster)
 
 | App | Repo | TODO.md | Auth Status | Key Items |
 |:---|:---|:---|:---|:---|
-| iyou_idp | `~/CODE_BASE/iyou_idp/` | [TODO.md](../../../iyou_idp/TODO.md) | ✅ Hardened / Operational | System root. Public client config, secret removal. SEC-001 pending. |
-| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | ✅ Hardened / Operational | **Golden baseline.** Federated login, inline redirection, single-window UX loop, and admin panel privilege matching verified in production over revision 24. |
+| iyou_idp | `~/CODE_BASE/iyou_idp/` | [TODO.md](../../../iyou_idp/TODO.md) | ✅ Hardened / Operational | System root. Public client config, secret removal. Post-auth `/?map=open` landing redirect. |
+| iyou_wun | `~/CODE_BASE/iyou_wun/` | [TODO.md](../../../iyou_wun/TODO.md) | ✅ Hardened / Operational | **Golden baseline.** Social Hub. Post-auth `/?map=open` landing redirect. |
 | iyou_poly | `~/CODE_BASE/iyou_poly/` | [TODO.md](../../../iyou_poly/TODO.md) | ✅ Hardened / Operational | PKCE configuration confirmed, backend resolution verified over ModelBackend. |
 | iyou_name | `~/CODE_BASE/iyou_name/` | [TODO.md](../../../iyou_name/TODO.md) | ✅ Hardened / Operational | Import error resolved by transitioning class hierarchy to canonical ModelBackend foundations. |
-| iyou_hive | `~/CODE_BASE/iyou_hive/` | [TODO.md](../../../iyou_hive/TODO.md) | 🟢 Hardened Greenfield (Phase 7 Complete) | React 19 + Vite SPA (Omni-Canvas), Django 5.2 Headless DRF API. Color: orange (#F97316 / #F59E0B amber accents). Domain: https://hive.iyou.me. Flagship React SPA reference implementation. |
+| iyou_hive | `~/CODE_BASE/iyou_hive/` | [TODO.md](../../../iyou_hive/TODO.md) | 🟢 Hardened Greenfield (Phase 7 Complete) | React 19 + Vite SPA (Omni-Canvas), Django 5.2 Headless DRF API. Color: orange (#F97316 / #F59E0B amber accents). Domain: https://hive.iyou.me. Flagship React SPA reference implementation with generated ecosystem registry and deep-linking map drawer. |
 | iyou_ride | `~/CODE_BASE/iyou_ride/` | [TODO.md](../../../iyou_ride/TODO.md) | ✅ Hardened / Operational | SessionMiddleware at index 2. 4-rule alignment complete. |
 | dc_tech_website | `~/CODE_BASE/dc_tech_website/` | [TODO.md](../../../dc_tech_website/TODO.md) | ✅ Hardened / Operational | Proxy header, public client, state relay — all verified. |
 | iyou_safe | `~/CODE_BASE/iyou_safe/` | [TODO.md](../../../iyou_safe/TODO.md) | ✅ Hardened / Operational | Exception guard, proxy header, public client, state relay — all verified. |
@@ -40,15 +40,16 @@ Edit tasks here first, then propagate to the satellite repos via their agents.
 | iyou_muse | `~/CODE_BASE/iyou_muse/` | [TODO.md](../../../iyou_muse/TODO.md) | 🟡 Incubating (target: PKCE Secretless) | Attribution-First Public Exhibition Gallery (Blossom `BUD-01` + Kind `1063`). Color: `indigo` (`#6366F1`). Port: `8030`. Domain: `muse.iyou.me`. Client ID: `iyou-muse-satellite-client`. Cookie namespaces: `muse_sessionid`, `muse_csrftoken`. Badge: `EXHIBITION`. |
 | iyou_hear | `~/CODE_BASE/iyou_hear/` | [TODO.md](../../../iyou_hear/TODO.md) | 🟡 Incubating (target: PKCE Secretless) | Sovereign Audio, Podcast & Value-for-Value Stream Router (`Howler.js` + WebLN). Color: `amber` (`#F59E0B`). Port: `8031`. Domain: `hear.iyou.me`. Client ID: `iyou-hear-satellite-client`. Cookie namespaces: `hear_sessionid`, `hear_csrftoken`. Badge: `AUDIO & V4V`. |
 | iyou_meet | `~/CODE_BASE/iyou_meet/` | [TODO.md](../../../iyou_meet/TODO.md) | 🟡 Incubating (target: PKCE Secretless) | Sovereign Video Conferencing & Physical Meetup Orchestration (WebRTC Jitsi + Geohash). Color: `emerald` (`#10B981`). Port: `8018`. Domain: `meet.iyou.me`. Client ID: `iyou-meet-satellite-client`. Cookie namespaces: `meet_sessionid`, `meet_csrftoken`. Badge: `VIDEO & RENDEZVOUS`. |
+| iyou_link | `~/CODE_BASE/iyou_link/` | [TODO.md](../../../iyou_link/TODO.md) | 🟡 Onboarding (target: PKCE Secretless) | Sovereign Short URL & Redirect Gateway (`iyou-link-satellite-client`, port `8032`, badge `SHORT URL & ROUTING`). |
+| iyou_peer | `~/CODE_BASE/iyou_peer/` | [TODO.md](../../../iyou_peer/TODO.md) | 🟡 Incubating | Peer Advisory (1-on-1 practitioner mentorship, diagnostic audits & blueprint reviews). |
 
-### Supporting Projects & Micro-Satellites (Not in Ecosystem Bar)
+### Sovereign Hardware Enclaves & Native Bridges (Outside / Top of Map)
 
 | Repo | Stack | TODO.md | Key Items |
 |:---|:---|:---|:---|
-| iyou_home | Tauri/TypeScript | [TODO.md](../../../iyou_home/TODO.md) | Local desktop enclave. Released v0.2.2 (RFC-001 through RFC-006 implemented). SEC-002/003/004/005/006. |
+| iyou_home | Tauri/TypeScript/Rust | [TODO.md](../../../iyou_home/TODO.md) | Local desktop enclave — live `127.0.0.1:9001` bridge status & DID orchestrator. Released v0.2.2. |
+| iyou_mobile | Swift / Kotlin | [TODO.md](../../../iyou_mobile/TODO.md) | Pocket enclaves (`iyou_mobile_swift` iOS / `iyou_mobile_kotlin` Android) — biometric keyrings & QR bridge. |
 | did_rust | Rust crate | [TODO.md](../../../did_rust/TODO.md) | Core DID library. SEC-003 alignment enforcement. Shared by idp + home. |
-| iyou_mobile | Tauri/React | [TODO.md](../../../iyou_mobile/TODO.md) | Mobile counterpart. Barcode scanner, deep-link, secure storage. |
-| iyou_link | Django 6.1 / OIDC | [TODO.md](../../../iyou_link/TODO.md) | 🟡 Onboarding (target: PKCE Secretless). Ecosystem micro-satellite (`~/CODE_BASE/iyou_link/`). |
 
 ---
 
