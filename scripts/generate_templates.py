@@ -193,8 +193,8 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         slug="clar",
         name="iyou_clar",
         url="https://clar.iyou.me",
-        descriptor="CANONICAL DOCS",
-        mission="Structured living documentation, canonical wikis & knowledge synthesis",
+        descriptor="CREATOR LEADERBOARD",
+        mission="Community-ranked creator directory, personal registries & Nostr 30024 lists",
         color="emerald",
         ring="ring2",
         cardinal="S",
@@ -205,8 +205,8 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         slug="muse",
         name="iyou_muse",
         url="https://muse.iyou.me",
-        descriptor="LITERARY GUILD",
-        mission="Long-form prose atelier, poetry foundry & collaborative writing",
+        descriptor="EXHIBITION GALLERY",
+        mission="Attribution-first visual art gallery backed by Blossom BUD-01 & Kind 1063",
         color="indigo",
         ring="ring2",
         cardinal="W",
@@ -1754,79 +1754,54 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     let isPointerDown = false;
     let startPoint = { x: 0, y: 0 };
     let startViewBox = { ...currentViewBox };
-    const activePointers = new Map();
-    let initialPinchDist = 0;
+    const minVbSize = defaultViewBox.w / 2.5; // Max zoom: 2.5x
+    const maxVbSize = defaultViewBox.w / 0.6; // Min zoom: 0.6x
+    const maxPan = 800;
 
-    function getSvgPoint(clientX, clientY) {
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+    function clientToSvg(clientX, clientY) {
       const rect = svg.getBoundingClientRect();
-      const xRatio = (clientX - rect.left) / rect.width;
-      const yRatio = (clientY - rect.top) / rect.height;
+      const renderedSize = Math.min(rect.width, rect.height) || 1;
+      const offsetX = (rect.width - renderedSize) / 2;
+      const offsetY = (rect.height - renderedSize) / 2;
+      const normX = (clientX - rect.left - offsetX) / renderedSize;
+      const normY = (clientY - rect.top - offsetY) / renderedSize;
       return {
-        x: currentViewBox.x + xRatio * currentViewBox.w,
-        y: currentViewBox.y + yRatio * currentViewBox.h,
-        xRatio,
-        yRatio,
+        x: currentViewBox.x + normX * currentViewBox.w,
+        y: currentViewBox.y + normY * currentViewBox.h,
+        scale: currentViewBox.w / renderedSize,
+        normX,
+        normY
       };
     }
 
-    function clampViewBox(w, h, x, y) {
-      const minW = defaultViewBox.w / 2.5; // Max zoom: 2.5x
-      const maxW = defaultViewBox.w / 0.6; // Min zoom: 0.6x
-      let clampedW = Math.max(minW, Math.min(maxW, w));
-      let clampedH = clampedW * (defaultViewBox.h / defaultViewBox.w);
-      return { x, y, w: clampedW, h: clampedH };
-    }
-
+    /* Mouse / Pen Pointer Events (ignore touch pointers to avoid double-handling) */
     svg.addEventListener('pointerdown', (e) => {
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (activePointers.size === 1) {
-        isPointerDown = true;
-        startPoint = { x: e.clientX, y: e.clientY };
-        startViewBox = { ...currentViewBox };
-      } else if (activePointers.size === 2) {
-        const pts = Array.from(activePointers.values());
-        initialPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        startViewBox = { ...currentViewBox };
-      }
+      if (e.pointerType === 'touch') return;
+      isPointerDown = true;
+      startPoint = { x: e.clientX, y: e.clientY };
+      startViewBox = { ...currentViewBox };
       try { svg.setPointerCapture(e.pointerId); } catch(err) {}
     });
 
     svg.addEventListener('pointermove', (e) => {
-      if (!activePointers.has(e.pointerId)) return;
-      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
+      if (e.pointerType === 'touch') return;
+      if (!isPointerDown) return;
       const rect = svg.getBoundingClientRect();
-      if (activePointers.size === 1 && isPointerDown) {
-        const dx = (e.clientX - startPoint.x) * (startViewBox.w / rect.width);
-        const dy = (e.clientY - startPoint.y) * (startViewBox.h / rect.height);
-        currentViewBox.x = startViewBox.x - dx;
-        currentViewBox.y = startViewBox.y - dy;
-        svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
-      } else if (activePointers.size === 2 && initialPinchDist > 0) {
-        const pts = Array.from(activePointers.values());
-        const currentDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        const scale = initialPinchDist / Math.max(10, currentDist);
-        const midX = (pts[0].x + pts[1].x) / 2;
-        const midY = (pts[0].y + pts[1].y) / 2;
-        const pt = getSvgPoint(midX, midY);
-
-        const newW = startViewBox.w * scale;
-        const newH = startViewBox.h * scale;
-        const clamped = clampViewBox(newW, newH, pt.x - pt.xRatio * newW, pt.y - pt.yRatio * newH);
-        currentViewBox = clamped;
-        svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
-      }
+      const renderedSize = Math.min(rect.width, rect.height) || 1;
+      const scale = startViewBox.w / renderedSize;
+      const dx = (e.clientX - startPoint.x) * scale;
+      const dy = (e.clientY - startPoint.y) * scale;
+      currentViewBox.x = clamp(startViewBox.x - dx, -maxPan, maxPan - currentViewBox.w);
+      currentViewBox.y = clamp(startViewBox.y - dy, -maxPan, maxPan - currentViewBox.h);
+      svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
     });
 
     function endPointer(e) {
-      activePointers.delete(e.pointerId);
-      if (activePointers.size === 0) {
-        isPointerDown = false;
-      } else if (activePointers.size === 1) {
-        const remaining = Array.from(activePointers.values())[0];
-        startPoint = { x: remaining.x, y: remaining.y };
-        startViewBox = { ...currentViewBox };
-      }
+      if (e.pointerType === 'touch') return;
+      isPointerDown = false;
+      try { svg.releasePointerCapture(e.pointerId); } catch(err) {}
     }
 
     svg.addEventListener('pointerup', endPointer);
@@ -1834,14 +1809,84 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
     svg.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const pt = getSvgPoint(e.clientX, e.clientY);
+      const pt = clientToSvg(e.clientX, e.clientY);
       const zoomFactor = e.deltaY < 0 ? 0.9 : 1.1;
-      const targetW = currentViewBox.w * zoomFactor;
-      const targetH = currentViewBox.h * zoomFactor;
-      const clamped = clampViewBox(targetW, targetH, pt.x - pt.xRatio * targetW, pt.y - pt.yRatio * targetH);
-      currentViewBox = clamped;
+      const newW = clamp(currentViewBox.w * zoomFactor, minVbSize, maxVbSize);
+      const newH = newW;
+      currentViewBox.x = clamp(pt.x - pt.normX * newW, -maxPan, maxPan - newW);
+      currentViewBox.y = clamp(pt.y - pt.normY * newH, -maxPan, maxPan - newH);
+      currentViewBox.w = newW;
+      currentViewBox.h = newH;
       svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
     }, { passive: false });
+
+    /* Touch Pan & Pinch-Zoom */
+    let gestureMode = "none";
+    let panStartClient = { x: 0, y: 0 };
+    let panStartVb = { x: 0, y: 0 };
+    let pinchStartDist = 0;
+    let pinchStartVb = { ...currentViewBox };
+    let pinchWorldAnchor = { x: 0, y: 0 };
+
+    svg.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        gestureMode = "pan";
+        const t0 = e.touches[0];
+        panStartClient = { x: t0.clientX, y: t0.clientY };
+        panStartVb = { x: currentViewBox.x, y: currentViewBox.y };
+      } else if (e.touches.length === 2) {
+        e.preventDefault();
+        gestureMode = "pinch";
+        const t0 = e.touches[0];
+        const t1 = e.touches[1];
+        pinchStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+        const mid0 = { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 };
+        pinchWorldAnchor = clientToSvg(mid0.x, mid0.y);
+        pinchStartVb = { ...currentViewBox };
+      }
+    }, { passive: false });
+
+    svg.addEventListener('touchmove', (e) => {
+      if (gestureMode === "pinch" && e.touches.length === 2) {
+        e.preventDefault();
+        const t0 = e.touches[0];
+        const t1 = e.touches[1];
+        const currDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+        const currMid = { x: (t0.clientX + t1.clientX) / 2, y: (t0.clientY + t1.clientY) / 2 };
+        const midSvg = clientToSvg(currMid.x, currMid.y);
+        const newW = clamp(pinchStartVb.w * (pinchStartDist / Math.max(10, currDist)), minVbSize, maxVbSize);
+        const newH = newW;
+        currentViewBox.x = clamp(pinchWorldAnchor.x - midSvg.normX * newW, -maxPan, maxPan - newW);
+        currentViewBox.y = clamp(pinchWorldAnchor.y - midSvg.normY * newH, -maxPan, maxPan - newH);
+        currentViewBox.w = newW;
+        currentViewBox.h = newH;
+        svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
+      } else if (gestureMode === "pan" && e.touches.length === 1) {
+        e.preventDefault();
+        const t0 = e.touches[0];
+        const rect = svg.getBoundingClientRect();
+        const renderedSize = Math.min(rect.width, rect.height) || 1;
+        const scale = currentViewBox.w / renderedSize;
+        const dx = (t0.clientX - panStartClient.x) * scale;
+        const dy = (t0.clientY - panStartClient.y) * scale;
+        currentViewBox.x = clamp(panStartVb.x - dx, -maxPan, maxPan - currentViewBox.w);
+        currentViewBox.y = clamp(panStartVb.y - dy, -maxPan, maxPan - currentViewBox.h);
+        svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
+      }
+    }, { passive: false });
+
+    function handleTouchEnd(e) {
+      if (e.touches.length === 1) {
+        gestureMode = "pan";
+        panStartClient = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        panStartVb = { x: currentViewBox.x, y: currentViewBox.y };
+      } else if (e.touches.length === 0) {
+        gestureMode = "none";
+      }
+    }
+
+    svg.addEventListener('touchend', handleTouchEnd, { passive: true });
+    svg.addEventListener('touchcancel', handleTouchEnd, { passive: true });
   })();
 
   function resetMapView() {
