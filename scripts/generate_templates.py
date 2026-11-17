@@ -17,6 +17,7 @@ Colors must be valid Tailwind CSS color names (e.g., amber, purple, emerald, ros
 import argparse
 import base64
 from dataclasses import dataclass
+import functools
 import io
 import json
 import sys
@@ -425,6 +426,10 @@ APP_COLORS = {app.slug: app.color for app in ECOSYSTEM_CATALOG}
 APP_STATUS = {app.slug: app.status for app in ECOSYSTEM_CATALOG}
 
 # ── Map Ring & Roster Configuration (Layer 0 Extension) ─────────────────────
+# Experimental toggle: when True, prefers animated dark-mode .gif emblems
+# (e.g., logo_square_dark.gif) before static .png fallbacks.
+MAP_ALLOW_ANIMATED_LOGOS = True
+
 MAP_GATE_SLUG = "idp"
 MAP_ENCLAVE_REPOS = ["iyou_home", "iyou_mobile_swift", "iyou_mobile_kotlin"]
 MAP_EXCLUDED_REPOS = {"byers_brands_portal"}
@@ -443,10 +448,12 @@ MAP_SUPPLEMENTARY_NODES: dict[str, dict] = {}
 ECOSYSTEM_LINKS = [(app.slug, app.url) for app in ECOSYSTEM_CATALOG if app.show_in_topbar]
 
 
+@functools.lru_cache(maxsize=None)
 def harvest_app_logo_data_uri(slug: str) -> str | None:
     """Scan sibling ../iyou_{slug} (or ../dc_tech_website for dctech, ../iyou_home for home,
     ../iyou_mobile for mobile) repo for canonical logo assets.
-    Downscales to (64, 64) via Pillow Lanczos and returns an embedded data: URI, or None for vector monogram fallback.
+    Downscales raster images to (64, 64) via Pillow Lanczos and returns an embedded data: URI,
+    or None for vector monogram fallback. If MAP_ALLOW_ANIMATED_LOGOS is True, prefers animated GIFs.
     """
     base_dir = Path(__file__).resolve().parent.parent.parent
     if slug == "dctech":
@@ -462,7 +469,17 @@ def harvest_app_logo_data_uri(slug: str) -> str | None:
     else:
         repo_dirs = [base_dir / f"iyou_{slug}"]
 
-    candidate_rel_paths = [
+    candidate_rel_paths = []
+    if MAP_ALLOW_ANIMATED_LOGOS:
+        candidate_rel_paths.extend([
+            "static/img/logo_square_dark.gif",
+            "static/img/DARK_mode_LOGO.gif",
+            "apps/core/static/img/logo_square_dark.gif",
+            "apps/core/static/img/DARK_mode_LOGO.gif",
+            "frontend/public/logo_square_dark.gif",
+        ])
+
+    candidate_rel_paths.extend([
         "static/img/logo_square_dark.png",
         "static/img/DARK_mode_LOGO.png",
         "static/img/logo_square.png",
@@ -481,7 +498,7 @@ def harvest_app_logo_data_uri(slug: str) -> str | None:
         "frontend/public/DARK_mode_LOGO.png",
         "frontend/public/logo_square.png",
         "auth_bridge/static/auth_bridge/img/logo_square.png",
-    ]
+    ])
 
     for repo_path in repo_dirs:
         if not repo_path.is_dir():
@@ -492,7 +509,14 @@ def harvest_app_logo_data_uri(slug: str) -> str | None:
                 try:
                     suffix = file_path.suffix.lower()
                     raw_bytes = file_path.read_bytes()
-                    if suffix == ".svg":
+                    if suffix == ".gif":
+                        size_kb = len(raw_bytes) / 1024
+                        print(f"[map-harvester] {slug}: embedded animated GIF {rel_path} ({size_kb:.1f} KB)")
+                        if size_kb > 300:
+                            print(f"[map-harvester] WARNING: {slug} GIF exceeds 300 KB ({size_kb:.1f} KB) - Layer 0 payload will be enlarged across all satellites")
+                        b64 = base64.b64encode(raw_bytes).decode("ascii")
+                        return f"data:image/gif;base64,{b64}"
+                    elif suffix == ".svg":
                         b64 = base64.b64encode(raw_bytes).decode("ascii")
                         return f"data:image/svg+xml;base64,{b64}"
                     elif suffix in [".png", ".webp", ".jpg", ".jpeg"]:
