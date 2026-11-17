@@ -15,9 +15,17 @@ Colors must be valid Tailwind CSS color names (e.g., amber, purple, emerald, ros
 """
 
 import argparse
+import base64
+import io
 import json
 import sys
 from pathlib import Path
+
+try:
+    from PIL import Image
+    HAS_PIL = True
+except ImportError:
+    HAS_PIL = False
 
 # 28-App Canonical Roster with palette colors matching DOC.md.
 # Default classes include dark-mode variants for the Layer 0 contrast
@@ -164,6 +172,60 @@ MAP_SUPPLEMENTARY_NODES = {
         "stack": "Django 6.1 / Howler.js / Blossom Audio / V4V Router",
     },
 }
+
+
+def harvest_app_logo_data_uri(slug: str) -> str | None:
+    """Scan sibling ../iyou_{slug} (or ../dc_tech_website for dctech) repo for canonical logo assets.
+    Downscales to (64, 64) via Pillow Lanczos and returns an embedded data: URI, or None for vector monogram fallback.
+    """
+    base_dir = Path(__file__).resolve().parent.parent.parent
+    repo_name = "dc_tech_website" if slug == "dctech" else f"iyou_{slug}"
+    repo_path = base_dir / repo_name
+    if not repo_path.is_dir():
+        return None
+
+    candidate_rel_paths = [
+        "static/img/logo_square_dark.png",
+        "static/img/DARK_mode_LOGO.png",
+        "static/img/logo_square.png",
+        "static/img/logo_square_light.png",
+        "static/img/tinynamelogo.png",
+        f"static/img/iyou_{slug}_symbol.png",
+        f"static/img/iyou_{slug}_symbol_sm.png",
+        "apps/core/static/img/logo_square_dark.png",
+        "apps/core/static/img/logo_square.png",
+        "frontend/public/logo_square_dark.png",
+        "frontend/public/DARK_mode_LOGO.png",
+        "frontend/public/logo_square.png",
+        "auth_bridge/static/auth_bridge/img/logo_square.png",
+    ]
+
+    for rel_path in candidate_rel_paths:
+        file_path = repo_path / rel_path
+        if file_path.is_file():
+            try:
+                suffix = file_path.suffix.lower()
+                raw_bytes = file_path.read_bytes()
+                if suffix == ".svg":
+                    b64 = base64.b64encode(raw_bytes).decode("ascii")
+                    return f"data:image/svg+xml;base64,{b64}"
+                elif suffix in [".png", ".webp", ".jpg", ".jpeg"]:
+                    if HAS_PIL:
+                        with Image.open(io.BytesIO(raw_bytes)) as img:
+                            img = img.convert("RGBA")
+                            img.thumbnail((64, 64), Image.Resampling.LANCZOS)
+                            buf = io.BytesIO()
+                            img.save(buf, format="PNG", optimize=True)
+                            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+                            return f"data:image/png;base64,{b64}"
+                    else:
+                        mime = "image/png" if suffix == ".png" else ("image/webp" if suffix == ".webp" else "image/jpeg")
+                        b64 = base64.b64encode(raw_bytes).decode("ascii")
+                        return f"data:{mime};base64,{b64}"
+            except Exception:
+                continue
+
+    return None
 
 
 def get_map_ring_3_slugs() -> list[str]:
@@ -511,12 +573,20 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     <!-- Top Row: Ecosystem Title & Close Trigger -->
     <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 dark:text-slate-600 pb-1 mb-1 border-b border-slate-800 dark:border-slate-300">
       <span class="text-violet-400 dark:text-violet-700 font-bold tracking-wider">SOVEREIGN MESH ECOSYSTEM</span>
-      <button type="button"
-              id="close-ecosystem-bar"
-              class="text-xs text-slate-400 hover:text-white dark:text-slate-600 dark:hover:text-slate-900 px-2 py-0.5 rounded bg-slate-800/80 dark:bg-slate-200 dark:hover:bg-slate-300 transition cursor-pointer"
-              onclick="closeEcosystemBar(event)">
-        ✕ Close
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button"
+                onclick="closeEcosystemBar(event); openEcosystemMapDrawer();"
+                class="text-xs text-__COLOR__-400 hover:text-white dark:text-__COLOR__-700 dark:hover:text-slate-900 px-2 py-0.5 rounded bg-slate-800/80 dark:bg-slate-200 dark:hover:bg-slate-300 transition inline-flex items-center gap-1 cursor-pointer"
+                title="Open Radial Ecosystem Map (M)">
+          <span>🗺️</span><span>Map</span>
+        </button>
+        <button type="button"
+                id="close-ecosystem-bar"
+                class="text-xs text-slate-400 hover:text-white dark:text-slate-600 dark:hover:text-slate-900 px-2 py-0.5 rounded bg-slate-800/80 dark:bg-slate-200 dark:hover:bg-slate-300 transition cursor-pointer"
+                onclick="closeEcosystemBar(event)">
+          ✕ Close
+        </button>
+      </div>
     </div>
 
     <!-- 28-App Links Flow -->
@@ -743,6 +813,36 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
         </div>
       </div>
     </div>
+
+    <!-- Docked Bottom Node Inspector Bar (Layer 0 Extension) -->
+    <div id="iyou-node-inspector"
+         class="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#0F1422] border-t border-slate-800 shrink-0 flex items-center justify-between gap-3 text-xs font-mono select-none z-10">
+      <!-- Left: Emblem / Monogram (28x28) + Title + Status Pill + Descriptor -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="inspector-emblem" class="w-7 h-7 rounded-lg overflow-hidden shrink-0 border border-slate-700/80 bg-slate-900 flex items-center justify-center">
+          <!-- Dynamically populated -->
+        </div>
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="inspector-slug" class="font-bold text-slate-100 text-xs sm:text-sm">iyou___SLUG__</span>
+            <span id="inspector-status-badge" class="px-1.5 py-0.2 rounded text-[9px] font-bold">STATUS</span>
+            <span id="inspector-descriptor" class="hidden sm:inline text-[10px] font-bold text-violet-400 uppercase tracking-wider">DESCRIPTOR</span>
+          </div>
+          <p id="inspector-mission" class="text-[11px] text-slate-400 font-sans truncate max-w-[180px] sm:max-w-xs md:max-w-md">Mission</p>
+        </div>
+      </div>
+
+      <!-- Right: Action Button -->
+      <div class="shrink-0 flex items-center gap-2">
+        <button type="button"
+                id="inspector-action-btn"
+                onclick="handleInspectorActionClick(event)"
+                class="px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition shadow-md cursor-pointer flex items-center gap-1.5">
+          <span id="inspector-action-label">Launch App</span>
+          <span id="inspector-action-icon">↗</span>
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -873,18 +973,22 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
   /* ── Interactive Ecosystem Map Drawer Logic ── */
 
-  let defaultViewBox = { x: -345, y: -345, w: 690, h: 690 };
+  let defaultViewBox = { x: -385, y: -385, w: 770, h: 770 };
   let currentViewBox = { ...defaultViewBox };
   let currentMapCategory = 'all';
+  let selectedSlug = CURRENT_APP_SLUG;
+  let lockedSlug = CURRENT_APP_SLUG;
+  let nodeCoords = {};
 
   function renderEcosystemMap() {
     const svg = document.getElementById('iyou-map-svg');
     if (!svg) return;
 
+    nodeCoords = {};
     const ring3Slugs = MAP_LAYOUT_DATA.ring3 || [];
     const ring3Count = ring3Slugs.length;
-    const R3 = Math.max(265, (ring3Count * 56) / (2 * Math.PI));
-    const pad = 80;
+    const R3 = Math.max(300, (ring3Count * 58) / (2 * Math.PI));
+    const pad = 85;
     defaultViewBox = {
       x: -R3 - pad,
       y: -R3 - pad,
@@ -932,15 +1036,25 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       <text x="${-R3 - 54}" y="0" text-anchor="middle" dominant-baseline="central" fill="rgba(99, 102, 241, 0.85)" font-family="monospace" font-size="11" font-weight="bold">W</text>
     `;
 
-    // Ring Captions
+    // Ring Captions at 225° NW ray with tangent rotation -45° and #0B0F19 halo
+    const cosNW = -0.707107;
+    const sinNW = -0.707107;
+    const r1X = Math.round(R1 * cosNW * 10) / 10;
+    const r1Y = Math.round(R1 * sinNW * 10) / 10;
+    const r2X = Math.round(R2 * cosNW * 10) / 10;
+    const r2Y = Math.round(R2 * sinNW * 10) / 10;
+    const r3X = Math.round(R3 * cosNW * 10) / 10;
+    const r3Y = Math.round(R3 * sinNW * 10) / 10;
+
     svgHtml += `
-      <text x="0" y="${-R_nucleus + 12}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">NUCLEUS · COMMS</text>
-      <text x="0" y="${-R1 + 13}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 1 · SERVICES</text>
-      <text x="0" y="${-R2 + 13}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 2 · CARDINAL CREATIVITY</text>
-      <text x="0" y="${-R3 - 10}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 3 · FEDERATION</text>
+      <text x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 3px; stroke-linejoin: round;">NUCLEUS · COMMS</text>
+      <text x="${r1X}" y="${r1Y}" transform="rotate(-45 ${r1X} ${r1Y})" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.55)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 4px; stroke-linejoin: round;">RING 1 · SERVICES</text>
+      <text x="${r2X}" y="${r2Y}" transform="rotate(-45 ${r2X} ${r2Y})" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.55)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 4px; stroke-linejoin: round;">RING 2 · CARDINAL CREATIVITY</text>
+      <text x="${r3X}" y="${r3Y}" transform="rotate(-45 ${r3X} ${r3Y})" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.55)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 4px; stroke-linejoin: round;">RING 3 · FEDERATION</text>
     `;
 
     function makeNodeMarkup(slug, x, y, rNode) {
+      nodeCoords[slug] = { x, y, r: rNode };
       const meta = ECOSYSTEM_REGISTRY[slug] || {};
       const status = meta.status || 'DEV_WIP';
       const colorHex = meta.color_hex || '#8B5CF6';
@@ -953,8 +1067,8 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
            data-slug="${slug}"
            data-status="${status}"
            onclick="handleMapNodeClick('${slug}', event)"
-           onmouseenter="showMapTooltip('${slug}', ${x}, ${y}, event)"
-           onmouseleave="hideMapTooltip()">
+           onmouseenter="handleMapNodeMouseEnter('${slug}', ${x}, ${y}, event)"
+           onmouseleave="handleMapNodeMouseLeave()">
       `;
 
       if (isCurrent) {
@@ -979,22 +1093,33 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
                 opacity="${baseOpacity}"
                 class="transition-transform duration-200 group-hover:scale-110"
                 style="transform-origin: ${x}px ${y}px;"/>
+        <circle cx="${x}" cy="${y}" r="${rNode - 1.5}"
+                fill="#111827"
+                stroke="rgba(255,255,255,0.14)"
+                stroke-width="1"/>
         <clipPath id="map-clip-${slug}">
           <circle cx="${x}" cy="${y}" r="${rNode - 2}"/>
         </clipPath>
-        <image href="https://${slug}.iyou.me/static/img/logo_square_dark.png"
-               x="${x - rNode + 2}" y="${y - rNode + 2}"
-               width="${(rNode - 2) * 2}" height="${(rNode - 2) * 2}"
-               clip-path="url(#map-clip-${slug})"
-               onerror="this.style.display='none'; var f=document.getElementById('map-fb-${slug}'); if(f) f.style.display='block';"
-               preserveAspectRatio="xMidYMid slice"
-               class="transition-transform duration-200 group-hover:scale-110"
-               style="transform-origin: ${x}px ${y}px;"/>
-        <g id="map-fb-${slug}" style="display:none;" clip-path="url(#map-clip-${slug})">
-          <rect x="${x - rNode}" y="${y - rNode}" width="${rNode * 2}" height="${rNode * 2}" fill="${colorHex}" fill-opacity="0.25"/>
-          <text x="${x}" y="${y + 3.5}" text-anchor="middle" dominant-baseline="central" fill="${colorHex}" font-size="${rNode > 20 ? 10.5 : 9}" font-family="monospace" font-weight="bold">${slug.slice(0, 3).toUpperCase()}</text>
-        </g>
       `;
+
+      if (meta.logo_data_uri) {
+        nodeMarkup += `
+          <image href="${meta.logo_data_uri}"
+                 x="${x - rNode + 2}" y="${y - rNode + 2}"
+                 width="${(rNode - 2) * 2}" height="${(rNode - 2) * 2}"
+                 clip-path="url(#map-clip-${slug})"
+                 preserveAspectRatio="xMidYMid slice"
+                 class="transition-transform duration-200 group-hover:scale-110"
+                 style="transform-origin: ${x}px ${y}px;"/>
+        `;
+      } else {
+        nodeMarkup += `
+          <g clip-path="url(#map-clip-${slug})">
+            <rect x="${x - rNode}" y="${y - rNode}" width="${rNode * 2}" height="${rNode * 2}" fill="${colorHex}" fill-opacity="0.25"/>
+            <text x="${x}" y="${y + 3.5}" text-anchor="middle" dominant-baseline="central" fill="${colorHex}" font-size="${rNode > 20 ? 10.5 : 9}" font-family="monospace" font-weight="bold">${slug.slice(0, 3).toUpperCase()}</text>
+          </g>
+        `;
+      }
 
       if (isBeta) {
         nodeMarkup += `
@@ -1021,9 +1146,9 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       svgHtml += makeNodeMarkup(slug, x, y, 22);
     });
 
-    // 2. Ring 1 (poly, name, hive at 120° intervals: 270°, 30°, 150°)
+    // 2. Ring 1 (poly, name, hive at 120° intervals: 90°, 210°, 330° - interlocked 60° phase offset)
     const ring1Slugs = MAP_LAYOUT_DATA.ring1 || ["poly", "name", "hive"];
-    const ring1Angles = [270, 30, 150];
+    const ring1Angles = [90, 210, 330];
     ring1Slugs.forEach((slug, idx) => {
       const angleDeg = ring1Angles[idx % ring1Angles.length];
       const rad = angleDeg * Math.PI / 180;
@@ -1054,8 +1179,156 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       svgHtml += makeNodeMarkup(slug, x, y, 19);
     });
 
+    // Selection Ring Layer
+    svgHtml += `<g id="map-selection-layer" pointer-events="none"></g>`;
+
     svg.innerHTML = svgHtml;
     updateMapFilters();
+    updateNodeInspector(selectedSlug);
+    updateSelectionRing(selectedSlug, false);
+  }
+
+  function updateNodeInspector(slug) {
+    const meta = ECOSYSTEM_REGISTRY[slug];
+    if (!meta) return;
+
+    selectedSlug = slug;
+    const emblemEl = document.getElementById('inspector-emblem');
+    const slugEl = document.getElementById('inspector-slug');
+    const badgeEl = document.getElementById('inspector-status-badge');
+    const descEl = document.getElementById('inspector-descriptor');
+    const missionEl = document.getElementById('inspector-mission');
+    const actionBtn = document.getElementById('inspector-action-btn');
+    const actionLabel = document.getElementById('inspector-action-label');
+    const actionIcon = document.getElementById('inspector-action-icon');
+
+    const colorHex = meta.color_hex || '#8B5CF6';
+    const status = meta.status || 'DEV_WIP';
+    const isLive = (status === 'ACTIVE' || status === 'BETA');
+
+    if (emblemEl) {
+      if (meta.logo_data_uri) {
+        emblemEl.innerHTML = `<img src="${meta.logo_data_uri}" alt="${slug}" class="w-full h-full object-cover"/>`;
+      } else {
+        emblemEl.innerHTML = `<div class="w-full h-full flex items-center justify-center font-bold text-[10px]" style="background-color: ${colorHex}33; color: ${colorHex};">${slug.slice(0, 3).toUpperCase()}</div>`;
+      }
+    }
+
+    if (slugEl) slugEl.textContent = `iyou_${slug}`;
+
+    if (badgeEl) {
+      badgeEl.textContent = status;
+      if (status === 'ACTIVE') {
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+      } else if (status === 'BETA') {
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30';
+      } else if (status === 'INCUBATING') {
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-500/20 text-teal-400 border border-teal-500/30';
+      } else {
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30';
+      }
+    }
+
+    if (descEl) {
+      descEl.textContent = meta.descriptor || slug.toUpperCase();
+      descEl.style.color = colorHex;
+    }
+
+    if (missionEl) {
+      missionEl.textContent = meta.mission || '';
+    }
+
+    if (actionBtn && actionLabel && actionIcon) {
+      if (isLive) {
+        actionLabel.textContent = 'Launch App';
+        actionIcon.textContent = '↗';
+        actionBtn.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition shadow-md cursor-pointer flex items-center gap-1.5 bg-violet-600 hover:bg-violet-500 text-white';
+      } else {
+        actionLabel.textContent = 'View Status';
+        actionIcon.textContent = '🛠️';
+        actionBtn.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition shadow-md cursor-pointer flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
+      }
+    }
+  }
+
+  function updateSelectionRing(slug, isPreview) {
+    const layer = document.getElementById('map-selection-layer');
+    if (!layer) return;
+    const coords = nodeCoords[slug];
+    if (!coords) {
+      layer.innerHTML = '';
+      return;
+    }
+    const meta = ECOSYSTEM_REGISTRY[slug] || {};
+    const colorHex = meta.color_hex || '#8B5CF6';
+    const r = coords.r + 5;
+    const strokeDash = isPreview ? 'stroke-dasharray="3 3"' : '';
+    const opacity = isPreview ? '0.7' : '1.0';
+    layer.innerHTML = `
+      <circle cx="${coords.x}" cy="${coords.y}" r="${r + 4}" fill="none" stroke="${colorHex}" stroke-width="1.5" opacity="0.35" class="animate-ping"/>
+      <circle cx="${coords.x}" cy="${coords.y}" r="${r}" fill="none" stroke="${colorHex}" stroke-width="2.2" ${strokeDash} opacity="${opacity}"/>
+    `;
+  }
+
+  function handleMapNodeMouseEnter(slug, x, y, e) {
+    showMapTooltip(slug, x, y, e);
+    updateNodeInspector(slug);
+    updateSelectionRing(slug, true);
+  }
+
+  function handleMapNodeMouseLeave() {
+    hideMapTooltip();
+    if (lockedSlug) {
+      updateNodeInspector(lockedSlug);
+      updateSelectionRing(lockedSlug, false);
+    }
+  }
+
+  function getScopedSatelliteUrl(slug) {
+    const meta = ECOSYSTEM_REGISTRY[slug];
+    if (!meta) return 'https://' + slug + '.iyou.me';
+    let targetUrl = meta.url;
+    try {
+      const host = window.location.hostname.toLowerCase();
+      const match = host.match(/^([a-z0-9-]+(?:\\.[a-z0-9-]+)*)\\.(?:[a-z0-9_-]+)\\.iyou\\.me$/);
+      if (match) {
+        const scope = match[1];
+        const reserved = ['api', 'admin', 'ws', 'relay', 'localhost', '127.0.0.1', 'auth', 'media', 'static', 'blossom'];
+        if (!reserved.includes(scope) && slug !== 'idp' && slug !== 'dev') {
+          targetUrl = 'https://' + scope + '.' + slug + '.iyou.me/';
+        }
+      }
+    } catch (err) {}
+    return targetUrl;
+  }
+
+  function executeSatelliteAction(slug, e) {
+    if (e) e.stopPropagation();
+    const meta = ECOSYSTEM_REGISTRY[slug];
+    if (!meta) return;
+
+    if (meta.status === 'ACTIVE' || meta.status === 'BETA') {
+      window.location.href = getScopedSatelliteUrl(slug);
+    } else {
+      openEcosystemModal(slug, e);
+    }
+  }
+
+  function handleMapNodeClick(slug, e) {
+    if (e) e.stopPropagation();
+    if (lockedSlug === slug) {
+      executeSatelliteAction(slug, e);
+    } else {
+      lockedSlug = slug;
+      selectedSlug = slug;
+      updateNodeInspector(slug);
+      updateSelectionRing(slug, false);
+    }
+  }
+
+  function handleInspectorActionClick(e) {
+    if (e) e.stopPropagation();
+    executeSatelliteAction(selectedSlug, e);
   }
 
   /* Pan & Pinch-to-Zoom Direct ViewBox Mutation */
@@ -1214,32 +1487,6 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (tip) tip.style.opacity = '0';
   }
 
-  function handleMapNodeClick(slug, e) {
-    if (e) {
-      e.stopPropagation();
-    }
-    const meta = ECOSYSTEM_REGISTRY[slug];
-    if (!meta) return;
-
-    if (meta.status === 'ACTIVE' || meta.status === 'BETA') {
-      let targetUrl = meta.url;
-      try {
-        const host = window.location.hostname.toLowerCase();
-        const match = host.match(/^([a-z0-9-]+(?:\\.[a-z0-9-]+)*)\\.(?:[a-z0-9_-]+)\\.iyou\\.me$/);
-        if (match) {
-          const scope = match[1];
-          const reserved = ['api', 'admin', 'ws', 'relay', 'localhost', '127.0.0.1', 'auth', 'media', 'static', 'blossom'];
-          if (!reserved.includes(scope) && slug !== 'idp' && slug !== 'dev') {
-            targetUrl = 'https://' + scope + '.' + slug + '.iyou.me/';
-          }
-        }
-      } catch (err) {}
-      window.location.href = targetUrl;
-    } else {
-      openEcosystemModal(slug, e);
-    }
-  }
-
   function openMapDrawer() {
     const drawer = document.getElementById('iyou-ecosystem-map-drawer');
     const frame = document.getElementById('iyou-map-modal-frame');
@@ -1253,10 +1500,20 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
     probeEnclaveBridge();
 
+    lockedSlug = CURRENT_APP_SLUG;
+    selectedSlug = CURRENT_APP_SLUG;
+
     const svg = document.getElementById('iyou-map-svg');
     if (svg && svg.children.length === 0) {
       renderEcosystemMap();
+    } else {
+      updateNodeInspector(CURRENT_APP_SLUG);
+      updateSelectionRing(CURRENT_APP_SLUG, false);
     }
+  }
+
+  function openEcosystemMapDrawer() {
+    openMapDrawer();
   }
 
   function closeMapDrawer(e) {
@@ -1421,12 +1678,15 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   window.closeEcosystemBar = closeEcosystemBar;
   window.toggleEcosystemBar = toggleEcosystemBar;
   window.openMapDrawer = openMapDrawer;
+  window.openEcosystemMapDrawer = openEcosystemMapDrawer;
   window.closeMapDrawer = closeMapDrawer;
   window.toggleMapDrawer = toggleMapDrawer;
   window.handleMapDrawerBackdropClick = handleMapDrawerBackdropClick;
   window.resetMapView = resetMapView;
   window.setMapCategory = setMapCategory;
   window.handleMapFilterChange = handleMapFilterChange;
+  window.handleMapNodeClick = handleMapNodeClick;
+  window.handleInspectorActionClick = handleInspectorActionClick;
 
   (function initEcosystemScopePreservation() {
     try {
@@ -2016,6 +2276,7 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
             "color": APP_COLORS.get(s, "violet"),
             "color_hex": COLOR_HEX_MAP.get(APP_COLORS.get(s, "violet"), "#8B5CF6"),
             "descriptor": APP_DESCRIPTORS.get(s, s.upper()),
+            "logo_data_uri": harvest_app_logo_data_uri(s),
         }
         for s in APP_STATUS
     }
