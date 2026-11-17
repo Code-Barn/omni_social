@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-26-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / chat / dine / show / muse / hear / meet
+28-App Ecosystem Roster (protocol order):
+    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / link / chat / dine / peer / show / muse / hear / meet
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -19,7 +19,7 @@ import json
 import sys
 from pathlib import Path
 
-# 20-App Canonical Roster with palette colors matching DOC.md.
+# 28-App Canonical Roster with palette colors matching DOC.md.
 # Default classes include dark-mode variants for the Layer 0 contrast
 # inversion (drawer is crisp white in dark mode).
 ECOSYSTEM_APPS = [
@@ -43,19 +43,175 @@ ECOSYSTEM_APPS = [
     ("dev", "https://dev.iyou.me", "text-zinc-400 hover:text-zinc-300 dark:text-zinc-600 dark:hover:text-zinc-900"),
     ("spot", "https://spot.iyou.me", "text-pink-400 hover:text-pink-300 dark:text-pink-700 dark:hover:text-pink-600"),
     ("baba", "https://baba.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
-    ("chat", "https://chat.iyou.me", "text-blue-400 hover:text-blue-300 dark:text-blue-700 dark:hover:text-blue-600"),
+    ("link", "https://link.iyou.me", "text-violet-400 hover:text-violet-300 dark:text-violet-700 dark:hover:text-violet-600"),
+    ("chat", "https://chat.iyou.me", "text-cyan-400 hover:text-cyan-300 dark:text-cyan-700 dark:hover:text-cyan-600"),
     ("dine", "https://dine.iyou.me", "text-amber-400 hover:text-amber-300 dark:text-amber-700 dark:hover:text-amber-600"),
+    ("peer", "https://peer.iyou.me", "text-emerald-400 hover:text-emerald-300 dark:text-emerald-700 dark:hover:text-emerald-600"),
     ("show", "https://show.iyou.me", "text-rose-400 hover:text-rose-300 dark:text-rose-700 dark:hover:text-rose-600"),
     ("muse", "https://muse.iyou.me", "text-indigo-400 hover:text-indigo-300 dark:text-indigo-700 dark:hover:text-indigo-600"),
     ("hear", "https://hear.iyou.me", "text-amber-400 hover:text-amber-300 dark:text-amber-700 dark:hover:text-amber-600"),
-    ("meet", "https://meet.iyou.me", "text-emerald-400 hover:text-emerald-300 dark:text-emerald-700 dark:hover:text-emerald-600"),
+    ("meet", "https://meet.iyou.me", "text-teal-400 hover:text-teal-300 dark:text-teal-700 dark:hover:text-teal-600"),
 ]
+
+# ── Map Ring & Roster Configuration (Layer 0 Extension) ─────────────────────
+MAP_GATE_SLUG = "idp"
+MAP_ENCLAVE_REPOS = ["iyou_home", "iyou_mobile_swift", "iyou_mobile_kotlin"]
+MAP_EXCLUDED_REPOS = {"byers_brands_portal"}
+MAP_NUCLEUS_SLUGS = ["wun", "chat", "meet"]
+MAP_RING_1_SLUGS = ["poly", "name", "hive"]
+MAP_RING_2_CARDINAL = {
+    "N": {"slug": "show", "angle": 270, "sign": "Cancer", "element": "Water"},
+    "E": {"slug": "hear", "angle": 0,   "sign": "Aries",  "element": "Fire"},
+    "S": {"slug": "clar", "angle": 90,  "sign": "Capricorn", "element": "Earth"},
+    "W": {"slug": "muse", "angle": 180, "sign": "Libra",  "element": "Air"},
+}
 
 # Application Lifecycle Statuses
 STATUS_ACTIVE = "ACTIVE"
 STATUS_BETA = "BETA"
 STATUS_DEV_WIP = "DEV_WIP"
 STATUS_INCUBATING = "INCUBATING"
+
+MAP_SUPPLEMENTARY_NODES = {
+    "baba": {
+        "url": "https://baba.iyou.me",
+        "color": "blue",
+        "color_hex": "#3B82F6",
+        "descriptor": "STICKER VAULT",
+        "mission": "Sovereign Sticker Vault & Curation Foundry",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_baba",
+        "stack": "Django 5.2 / Sticker Vault & Foundry",
+    },
+    "chat": {
+        "url": "https://chat.iyou.me",
+        "color": "cyan",
+        "color_hex": "#06B6D4",
+        "descriptor": "MESSENGER HUB",
+        "mission": "Sovereign Messenger Hub, MAM Archive & Standalone Dock",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_chat",
+        "stack": "Django 5.2 / XMPP WebSocket / MAM Archive",
+    },
+    "meet": {
+        "url": "https://meet.iyou.me",
+        "color": "teal",
+        "color_hex": "#14B8A6",
+        "descriptor": "VIDEO & RENDEZVOUS",
+        "mission": "Sovereign Video Conferencing & Physical Meetup Orchestration",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_meet",
+        "stack": "Django 6.1 / WebRTC (Jitsi Meet API) / Geohash Rendezvous",
+    },
+    "link": {
+        "url": "https://link.iyou.me",
+        "color": "violet",
+        "color_hex": "#8B5CF6",
+        "descriptor": "LINK DECK",
+        "mission": "Sovereign Link Deck, Profile Projection & Universal Routing",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_link",
+        "stack": "Django 6.1 / OIDC / SQLite",
+    },
+    "peer": {
+        "url": "https://peer.iyou.me",
+        "color": "emerald",
+        "color_hex": "#10B981",
+        "descriptor": "P2P MESH",
+        "mission": "Autonomous Peer-to-Peer Mesh & Gossip Federation",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_peer",
+        "stack": "Python 3.12 / P2P Mesh Protocol",
+    },
+    "dine": {
+        "url": "https://dine.iyou.me",
+        "color": "amber",
+        "color_hex": "#F59E0B",
+        "descriptor": "RESTAURANT OS",
+        "mission": "Sovereign Restaurant Operating System, 0% Take-Rate Settlement & Line-to-Floor Telemetry",
+        "status": STATUS_ACTIVE,
+        "repo": "https://github.com/iyou-mesh/iyou_dine",
+        "stack": "Django 6.0 / 0% Take-Rate POS / Line-to-Floor Telemetry",
+    },
+    "show": {
+        "url": "https://show.iyou.me",
+        "color": "rose",
+        "color_hex": "#F43F5E",
+        "descriptor": "VIDEO INDEX",
+        "mission": "Zero-Custody Video Channel Indexer & Multi-Source Player",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_show",
+        "stack": "Django 6.1 / Plyr.js / Blossom Video / Zero-Custody",
+    },
+    "muse": {
+        "url": "https://muse.iyou.me",
+        "color": "indigo",
+        "color_hex": "#6366F1",
+        "descriptor": "EXHIBITION",
+        "mission": "Attribution-First Public Exhibition Gallery",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_muse",
+        "stack": "Django 6.1 / Blossom BUD-01 / Kind 1063 Exhibition",
+    },
+    "hear": {
+        "url": "https://hear.iyou.me",
+        "color": "amber",
+        "color_hex": "#F59E0B",
+        "descriptor": "AUDIO & V4V",
+        "mission": "Sovereign Audio, Podcast & Value-for-Value Stream Router",
+        "status": STATUS_INCUBATING,
+        "repo": "https://github.com/iyou-mesh/iyou_hear",
+        "stack": "Django 6.1 / Howler.js / Blossom Audio / V4V Router",
+    },
+}
+
+
+def get_map_ring_3_slugs() -> list[str]:
+    """Derive Ring 3 automatically by merging ECOSYSTEM_APPS + MAP_SUPPLEMENTARY_NODES
+    in protocol order and filtering out MAP_GATE_SLUG, MAP_NUCLEUS_SLUGS, MAP_RING_1_SLUGS,
+    MAP_RING_2_CARDINAL slugs, and MAP_EXCLUDED_REPOS."""
+    ring_2_slugs = {item["slug"] for item in MAP_RING_2_CARDINAL.values()}
+    excluded_slugs = (
+        {MAP_GATE_SLUG}
+        | set(MAP_NUCLEUS_SLUGS)
+        | set(MAP_RING_1_SLUGS)
+        | ring_2_slugs
+        | MAP_EXCLUDED_REPOS
+    )
+    all_slugs = [slug for slug, _, _ in ECOSYSTEM_APPS]
+    for supp_slug in MAP_SUPPLEMENTARY_NODES:
+        if supp_slug not in all_slugs:
+            all_slugs.append(supp_slug)
+
+    return [s for s in all_slugs if s not in excluded_slugs]
+
+
+def get_map_layout_data() -> dict:
+    """Generate layout configuration structure for the radial ecosystem map."""
+    return {
+        "gatehouse": {
+            "slug": MAP_GATE_SLUG,
+            "name": f"iyou_{MAP_GATE_SLUG}",
+            "url": "https://iyou.me",
+            "label": "Identity Gate",
+        },
+        "enclaves": {
+            "home": {
+                "name": "iyou_home",
+                "type": "Desktop Enclave",
+                "bridge": "127.0.0.1:9001",
+            },
+            "mobile": {
+                "name": "iyou_mobile",
+                "type": "Pocket Enclave",
+                "platforms": ["iOS", "Android"],
+            },
+        },
+        "nucleus": MAP_NUCLEUS_SLUGS,
+        "ring1": MAP_RING_1_SLUGS,
+        "ring2": MAP_RING_2_CARDINAL,
+        "ring3": get_map_ring_3_slugs(),
+    }
 
 APP_STATUS = {
     "idp": STATUS_ACTIVE,
@@ -78,8 +234,10 @@ APP_STATUS = {
     "dev": STATUS_INCUBATING,
     "spot": STATUS_DEV_WIP,
     "baba": STATUS_INCUBATING,
+    "link": STATUS_INCUBATING,
     "chat": STATUS_INCUBATING,
     "dine": STATUS_ACTIVE,
+    "peer": STATUS_INCUBATING,
     "show": STATUS_INCUBATING,
     "muse": STATUS_INCUBATING,
     "hear": STATUS_INCUBATING,
@@ -112,8 +270,10 @@ APP_TECH_STACK = {
     "dev": "Django 5.2 / Developer Portal / API Hub",
     "spot": "Django 5.2 / Discovery / Geolocation",
     "baba": "Django 5.2 / Sticker Vault & Foundry",
+    "link": "Django 6.1 / OIDC / SQLite",
     "chat": "Django 5.2 / XMPP WebSocket / MAM Archive",
     "dine": "Django 6.0 / 0% Take-Rate POS / Line-to-Floor Telemetry",
+    "peer": "Python 3.12 / P2P Mesh Protocol",
     "show": "Django 6.1 / Plyr.js / Blossom Video / Zero-Custody",
     "muse": "Django 6.1 / Blossom BUD-01 / Kind 1063 Exhibition",
     "hear": "Django 6.1 / Howler.js / Blossom Audio / V4V Router",
@@ -142,8 +302,10 @@ APP_DESCRIPTORS = {
     "dev": "DEVELOPER PORTAL",
     "spot": "LOCAL DISCOVERY",
     "baba": "STICKER VAULT",
+    "link": "LINK DECK",
     "chat": "MESSENGER HUB",
     "dine": "RESTAURANT OS",
+    "peer": "P2P MESH",
     "show": "VIDEO INDEX",
     "muse": "EXHIBITION",
     "hear": "AUDIO & V4V",
@@ -156,8 +318,8 @@ APP_COLORS = {
     "talk": "cyan", "clar": "emerald", "play": "amber", "blog": "sky",
     "help": "red", "draw": "fuchsia", "life": "sky", "walk": "green",
     "stay": "yellow", "dev": "zinc", "spot": "pink", "baba": "blue",
-    "chat": "blue", "dine": "amber", "show": "rose", "muse": "indigo",
-    "hear": "amber", "meet": "emerald",
+    "link": "violet", "chat": "cyan", "dine": "amber", "peer": "emerald",
+    "show": "rose", "muse": "indigo", "hear": "amber", "meet": "teal",
 }
 
 # Canonical Satellite Missions for Layer 3 Footer (§8.4)
@@ -182,8 +344,10 @@ APP_MISSIONS = {
     "dev": "Mesh Operations & Developer Portal",
     "spot": "Local Geolocation & Community Discovery",
     "baba": "Sovereign Sticker Vault & Curation Foundry",
+    "link": "Sovereign Link Deck, Profile Projection & Universal Routing",
     "chat": "Sovereign Messenger Hub, MAM Archive & Standalone Dock",
     "dine": "Sovereign Restaurant Operating System, 0% Take-Rate Settlement & Line-to-Floor Telemetry",
+    "peer": "Autonomous Peer-to-Peer Mesh & Gossip Federation",
     "show": "Zero-Custody Video Channel Indexer & Multi-Source Player",
     "muse": "Attribution-First Public Exhibition Gallery",
     "hear": "Sovereign Audio, Podcast & Value-for-Value Stream Router",
@@ -349,13 +513,13 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       <span class="text-violet-400 dark:text-violet-700 font-bold tracking-wider">SOVEREIGN MESH ECOSYSTEM</span>
       <button type="button"
               id="close-ecosystem-bar"
-              class="text-xs text-slate-400 hover:text-white dark:text-slate-600 dark:hover:text-slate-900 px-2 py-0.5 rounded bg-slate-800/80 dark:bg-slate-200 dark:hover:bg-slate-300 transition"
+              class="text-xs text-slate-400 hover:text-white dark:text-slate-600 dark:hover:text-slate-900 px-2 py-0.5 rounded bg-slate-800/80 dark:bg-slate-200 dark:hover:bg-slate-300 transition cursor-pointer"
               onclick="closeEcosystemBar(event)">
         ✕ Close
       </button>
     </div>
 
-    <!-- 20-App Links Flow -->
+    <!-- 28-App Links Flow -->
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-mono py-1">
 <!--ECOSYSTEM_LINKS-->
     </div>
@@ -386,7 +550,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
         <button type="button"
                 id="close-eco-modal-btn"
                 onclick="closeEcosystemModal(event)"
-                class="text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-slate-900 p-1 transition text-sm">
+                class="text-slate-400 hover:text-white dark:text-slate-500 dark:hover:text-slate-900 p-1 transition text-sm cursor-pointer">
           ✕
         </button>
       </div>
@@ -431,9 +595,162 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   </div>
 </div>
 
+<!-- Bottom-Left Ecosystem Map Trigger Pill (Layer 0 Extension) -->
+<button
+  type="button"
+  id="iyou-map-launcher"
+  onclick="toggleMapDrawer(event)"
+  title="Toggle Ecosystem Map (shortcut: m)"
+  aria-label="Toggle Ecosystem Map"
+  class="fixed bottom-4 left-4 z-[9980] flex items-center gap-2 px-3 py-2 rounded-full border border-slate-700/80 bg-[#0B0F19]/90 text-slate-200 hover:text-white hover:border-violet-500/60 hover:bg-slate-900 shadow-xl backdrop-blur-md transition-all duration-200 cursor-pointer select-none group focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+>
+  <svg class="w-4 h-4 text-violet-400 group-hover:scale-110 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9" stroke-width="1.6" stroke-opacity="0.6"/>
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3c3.5 3 5 6 5 9s-1.5 6-5 9m0-18C8.5 6 7 9 7 12s1.5 6 5 9M3 12h18"/>
+  </svg>
+  <span class="text-xs font-mono font-medium tracking-wide">
+    <span class="hidden sm:inline">Ecosystem </span>Map
+  </span>
+  <span class="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700/50">m</span>
+</button>
+
+<!-- Interactive Radial Ecosystem Map Drawer (Layer 0 Extension) -->
+<div
+  id="iyou-ecosystem-map-drawer"
+  class="fixed inset-0 z-[9990] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none"
+  onclick="handleMapDrawerBackdropClick(event)"
+  aria-hidden="true"
+>
+  <div
+    id="iyou-map-modal-frame"
+    class="relative flex flex-col w-[96vw] h-[86vh] sm:w-[min(88vw,86vh)] sm:h-[min(88vw,86vh)] max-w-[780px] max-h-[780px] rounded-2xl border border-slate-700/60 bg-[#0B0F19] text-slate-100 shadow-2xl overflow-hidden transition-transform duration-300 translate-y-full"
+    onclick="event.stopPropagation()"
+  >
+    <!-- Top Gatehouse & Control Header inside Drawer -->
+    <div class="px-4 py-3 border-b border-slate-800 bg-[#0F1422] shrink-0 space-y-2">
+      <!-- Row 1: Title, Gatehouse Anchor, Enclave Cluster & Controls -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap min-w-0">
+          <div class="flex items-center gap-2 shrink-0">
+            <svg class="w-4 h-4 text-violet-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" stroke-width="1.6" stroke-opacity="0.6"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3c3.5 3 5 6 5 9s-1.5 6-5 9m0-18C8.5 6 7 9 7 12s1.5 6 5 9M3 12h18"/>
+            </svg>
+            <span class="font-bold text-xs sm:text-sm text-slate-100 tracking-wide font-mono shrink-0">iYou Federation Map</span>
+          </div>
+
+          <!-- Gatehouse Anchor Pill: iyou_idp -->
+          <a
+            href="https://iyou.me"
+            target="_blank"
+            rel="noreferrer"
+            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-[11px] font-mono transition shrink-0"
+            title="iyou_idp (Root Identity Gatekeeper)"
+          >
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+            <span class="font-bold">iyou_idp</span>
+            <span class="text-[9px] text-purple-400/80 hidden sm:inline">· Identity Gate</span>
+          </a>
+
+          <!-- Sovereign Enclave Cluster Badge -->
+          <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-slate-700/80 bg-slate-900/80 text-[11px] font-mono text-slate-300 shrink-0">
+            <!-- iyou_home bridge status -->
+            <span id="map-enclave-bridge-pill" class="flex items-center gap-1" title="iyou_home Desktop Enclave (127.0.0.1:9001 bridge)">
+              <span id="map-enclave-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span class="font-semibold text-slate-200">home</span>
+              <span id="map-enclave-port" class="text-[9px] text-slate-400 hidden md:inline">:9001</span>
+            </span>
+            <span class="text-slate-600">|</span>
+            <!-- iyou_mobile badge -->
+            <span class="flex items-center gap-1" title="iyou_mobile (iOS & Android Pocket Enclaves)">
+              <span class="text-slate-400">📱</span>
+              <span class="font-semibold text-slate-200">mobile</span>
+              <span class="text-[9px] text-slate-400 hidden lg:inline">(iOS/Android)</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Controls: Reset View & Close -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onclick="resetMapView()"
+            class="px-2 py-1 rounded bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer"
+            title="Reset pan and zoom"
+          >
+            <span>⊙</span>
+            <span class="hidden sm:inline">Reset</span>
+          </button>
+          <button
+            type="button"
+            onclick="closeMapDrawer(event)"
+            class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition text-sm leading-none cursor-pointer"
+            title="Close Map (Esc)"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Sub-bar with Filter Input & Category Chips -->
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slate-800/60">
+        <!-- Filter Search Input -->
+        <div class="relative flex-1 min-w-[140px] max-w-[240px]">
+          <input
+            type="text"
+            id="map-filter-input"
+            placeholder="/ Find app..."
+            oninput="handleMapFilterChange(this.value)"
+            class="w-full pl-7 pr-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700/80 text-[11px] text-slate-200 placeholder-slate-500 font-mono focus:outline-none focus:border-violet-500 transition"
+          />
+          <svg class="w-3.5 h-3.5 absolute left-2 top-1.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
+          </svg>
+        </div>
+
+        <!-- Category Chips -->
+        <div class="flex items-center gap-1 text-[11px] font-mono flex-wrap">
+          <button type="button" data-cat="all" onclick="setMapCategory('all')" class="map-cat-btn px-2 py-0.5 rounded-full border border-violet-500/50 bg-violet-500/20 text-violet-300 font-semibold transition cursor-pointer">All</button>
+          <button type="button" data-cat="live" onclick="setMapCategory('live')" class="map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer">Live</button>
+          <button type="button" data-cat="creative" onclick="setMapCategory('creative')" class="map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer">Creative</button>
+          <button type="button" data-cat="incubating" onclick="setMapCategory('incubating')" class="map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer">Incubating</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SVG Canvas Stage Container -->
+    <div id="iyou-map-canvas-container" class="relative flex-1 w-full h-full overflow-hidden select-none bg-[#070A11] cursor-grab active:cursor-grabbing">
+      <svg id="iyou-map-svg" class="w-full h-full select-none" style="touch-action: none;"></svg>
+
+      <!-- Docked / Floating Tooltip Card -->
+      <div
+        id="iyou-map-tooltip"
+        class="absolute pointer-events-none opacity-0 transition-opacity duration-150 z-20 px-3 py-2 rounded-xl border border-slate-700/80 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md max-w-[260px] text-xs font-mono"
+        style="bottom: 12px; right: 12px;"
+      >
+        <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-800">
+          <div class="flex items-center gap-1.5">
+            <span id="map-tip-pip" class="w-2 h-2 rounded-full"></span>
+            <span id="map-tip-slug" class="font-bold text-slate-100">iyou_wun</span>
+          </div>
+          <span id="map-tip-status" class="px-1.5 py-0.2 rounded text-[9px] font-bold">ACTIVE</span>
+        </div>
+        <div id="map-tip-desc" class="text-[10px] text-violet-400 font-semibold uppercase tracking-wider mt-1">SOCIAL HUB</div>
+        <p id="map-tip-mission" class="text-[11px] text-slate-300 font-sans leading-snug my-1 line-clamp-2">Mission</p>
+        <div class="text-[9px] text-slate-400 font-mono flex items-center justify-between pt-1 border-t border-slate-800/60 gap-1">
+          <span id="map-tip-stack" class="truncate max-w-[150px]">Stack</span>
+          <span id="map-tip-action" class="text-violet-400 font-bold shrink-0">Enter ↗</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   window.IS_STAFF_ADMIN = {% if user.is_staff or request.user.is_staff %}true{% else %}false{% endif %};
   const ECOSYSTEM_REGISTRY = /*__ECOSYSTEM_REGISTRY_JSON__*/;
+  const MAP_LAYOUT_DATA = /*__MAP_LAYOUT_DATA_JSON__*/;
+  const CURRENT_APP_SLUG = '__SLUG__';
 
   function openEcosystemModal(slug, e) {
     if (e) {
@@ -525,16 +842,6 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     }
   }
 
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape' || e.key === 'Esc') {
-      closeEcosystemModal();
-    }
-  });
-
-  window.openEcosystemModal = openEcosystemModal;
-  window.closeEcosystemModal = closeEcosystemModal;
-  window.handleModalBackdropClick = handleModalBackdropClick;
-
   function openEcosystemBar() {
     const bar = document.getElementById('sovereign-ecosystem-topbar');
     if (!bar) return;
@@ -563,6 +870,563 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       openEcosystemBar();
     }
   }
+
+  /* ── Interactive Ecosystem Map Drawer Logic ── */
+
+  let defaultViewBox = { x: -345, y: -345, w: 690, h: 690 };
+  let currentViewBox = { ...defaultViewBox };
+  let currentMapCategory = 'all';
+
+  function renderEcosystemMap() {
+    const svg = document.getElementById('iyou-map-svg');
+    if (!svg) return;
+
+    const ring3Slugs = MAP_LAYOUT_DATA.ring3 || [];
+    const ring3Count = ring3Slugs.length;
+    const R3 = Math.max(265, (ring3Count * 56) / (2 * Math.PI));
+    const pad = 80;
+    defaultViewBox = {
+      x: -R3 - pad,
+      y: -R3 - pad,
+      w: (R3 + pad) * 2,
+      h: (R3 + pad) * 2
+    };
+    currentViewBox = { ...defaultViewBox };
+    svg.setAttribute('viewBox', `${defaultViewBox.x} ${defaultViewBox.y} ${defaultViewBox.w} ${defaultViewBox.h}`);
+
+    const R_nucleus = 50;
+    const R1 = 120;
+    const R2 = 195;
+
+    let svgHtml = '';
+
+    // Defs: background glow
+    svgHtml += `
+      <defs>
+        <radialGradient id="map-bg-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.08"/>
+          <stop offset="60%" stop-color="#3B82F6" stop-opacity="0.03"/>
+          <stop offset="100%" stop-color="#070A11" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="0" cy="0" r="${R3 + 30}" fill="url(#map-bg-glow)" pointer-events="none"/>
+    `;
+
+    // Concentric orbital guide rings
+    svgHtml += `
+      <circle cx="0" cy="0" r="${R_nucleus}" fill="none" stroke="rgba(148, 163, 184, 0.12)" stroke-dasharray="3 3" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R1}" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-dasharray="4 4" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R2}" fill="none" stroke="rgba(148, 163, 184, 0.18)" stroke-dasharray="4 4" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="${R3}" fill="none" stroke="rgba(148, 163, 184, 0.16)" stroke-dasharray="5 5" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="${R3 - 24}" fill="none" stroke="rgba(148, 163, 184, 0.05)" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R3 + 24}" fill="none" stroke="rgba(148, 163, 184, 0.05)" stroke-width="1"/>
+    `;
+
+    // Cardinal spokes and markers
+    svgHtml += `
+      <line x1="0" y1="${-R3 - 48}" x2="0" y2="${R3 + 48}" stroke="rgba(148, 163, 184, 0.12)" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="${-R3 - 48}" y1="0" x2="${R3 + 48}" y2="0" stroke="rgba(148, 163, 184, 0.12)" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="0" y="${-R3 - 54}" text-anchor="middle" dominant-baseline="central" fill="rgba(244, 63, 94, 0.85)" font-family="monospace" font-size="11" font-weight="bold">N</text>
+      <text x="${R3 + 54}" y="0" text-anchor="middle" dominant-baseline="central" fill="rgba(245, 158, 11, 0.85)" font-family="monospace" font-size="11" font-weight="bold">E</text>
+      <text x="0" y="${R3 + 54}" text-anchor="middle" dominant-baseline="central" fill="rgba(16, 185, 129, 0.85)" font-family="monospace" font-size="11" font-weight="bold">S</text>
+      <text x="${-R3 - 54}" y="0" text-anchor="middle" dominant-baseline="central" fill="rgba(99, 102, 241, 0.85)" font-family="monospace" font-size="11" font-weight="bold">W</text>
+    `;
+
+    // Ring Captions
+    svgHtml += `
+      <text x="0" y="${-R_nucleus + 12}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">NUCLEUS · COMMS</text>
+      <text x="0" y="${-R1 + 13}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 1 · SERVICES</text>
+      <text x="0" y="${-R2 + 13}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 2 · CARDINAL CREATIVITY</text>
+      <text x="0" y="${-R3 - 10}" text-anchor="middle" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 3 · FEDERATION</text>
+    `;
+
+    function makeNodeMarkup(slug, x, y, rNode) {
+      const meta = ECOSYSTEM_REGISTRY[slug] || {};
+      const status = meta.status || 'DEV_WIP';
+      const colorHex = meta.color_hex || '#8B5CF6';
+      const isCurrent = (slug === CURRENT_APP_SLUG);
+      const isBeta = (status === 'BETA');
+      const isLive = (status === 'ACTIVE' || status === 'BETA');
+
+      let nodeMarkup = `
+        <g class="map-node group cursor-pointer transition-opacity duration-200"
+           data-slug="${slug}"
+           data-status="${status}"
+           onclick="handleMapNodeClick('${slug}', event)"
+           onmouseenter="showMapTooltip('${slug}', ${x}, ${y}, event)"
+           onmouseleave="hideMapTooltip()">
+      `;
+
+      if (isCurrent) {
+        nodeMarkup += `
+          <circle cx="${x}" cy="${y}" r="${rNode + 9}" fill="none" stroke="${colorHex}" stroke-width="2" class="animate-ping" opacity="0.6"/>
+          <circle cx="${x}" cy="${y}" r="${rNode + 5}" fill="none" stroke="${colorHex}" stroke-width="1.5" opacity="0.9"/>
+          <text x="${x}" y="${y - rNode - 8}" text-anchor="middle" fill="${colorHex}" font-size="7" font-family="monospace" font-weight="bold" letter-spacing="1">YOU ARE HERE</text>
+        `;
+      }
+
+      const strokeColor = isLive ? colorHex : 'rgba(148, 163, 184, 0.4)';
+      const strokeDash = isBeta ? 'stroke-dasharray="3 3"' : '';
+      const strokeWidth = (status === 'ACTIVE') ? '2.5' : '1.8';
+      const baseOpacity = isLive ? '1.0' : '0.65';
+
+      nodeMarkup += `
+        <circle cx="${x}" cy="${y}" r="${rNode}"
+                fill="#0B0F19"
+                stroke="${strokeColor}"
+                stroke-width="${strokeWidth}"
+                ${strokeDash}
+                opacity="${baseOpacity}"
+                class="transition-transform duration-200 group-hover:scale-110"
+                style="transform-origin: ${x}px ${y}px;"/>
+        <clipPath id="map-clip-${slug}">
+          <circle cx="${x}" cy="${y}" r="${rNode - 2}"/>
+        </clipPath>
+        <image href="https://${slug}.iyou.me/static/img/logo_square_dark.png"
+               x="${x - rNode + 2}" y="${y - rNode + 2}"
+               width="${(rNode - 2) * 2}" height="${(rNode - 2) * 2}"
+               clip-path="url(#map-clip-${slug})"
+               onerror="this.style.display='none'; var f=document.getElementById('map-fb-${slug}'); if(f) f.style.display='block';"
+               preserveAspectRatio="xMidYMid slice"
+               class="transition-transform duration-200 group-hover:scale-110"
+               style="transform-origin: ${x}px ${y}px;"/>
+        <g id="map-fb-${slug}" style="display:none;" clip-path="url(#map-clip-${slug})">
+          <rect x="${x - rNode}" y="${y - rNode}" width="${rNode * 2}" height="${rNode * 2}" fill="${colorHex}" fill-opacity="0.25"/>
+          <text x="${x}" y="${y + 3.5}" text-anchor="middle" dominant-baseline="central" fill="${colorHex}" font-size="${rNode > 20 ? 10.5 : 9}" font-family="monospace" font-weight="bold">${slug.slice(0, 3).toUpperCase()}</text>
+        </g>
+      `;
+
+      if (isBeta) {
+        nodeMarkup += `
+          <rect x="${x + rNode - 11}" y="${y - rNode - 2}" width="18" height="9" rx="3" fill="#F97316" fill-opacity="0.95"/>
+          <text x="${x + rNode - 2}" y="${y - rNode + 4.5}" text-anchor="middle" dominant-baseline="central" fill="#FFFFFF" font-size="6.5" font-family="monospace" font-weight="bold">BETA</text>
+        `;
+      }
+
+      nodeMarkup += `
+        <text x="${x}" y="${y + rNode + 11}" text-anchor="middle" fill="#CBD5E1" font-size="${rNode > 20 ? 9 : 8}" font-family="monospace" font-weight="600" letter-spacing="0.3" class="select-none pointer-events-none drop-shadow">iyou_${slug}</text>
+        </g>
+      `;
+      return nodeMarkup;
+    }
+
+    // 1. Nucleus (wun, chat, meet in equilateral triangle at (0, 0))
+    const nucleusSlugs = MAP_LAYOUT_DATA.nucleus || ["wun", "chat", "meet"];
+    const nucleusAngles = [270, 30, 150];
+    nucleusSlugs.forEach((slug, idx) => {
+      const angleDeg = nucleusAngles[idx % nucleusAngles.length];
+      const rad = angleDeg * Math.PI / 180;
+      const x = Math.round(R_nucleus * Math.cos(rad) * 10) / 10;
+      const y = Math.round(R_nucleus * Math.sin(rad) * 10) / 10;
+      svgHtml += makeNodeMarkup(slug, x, y, 22);
+    });
+
+    // 2. Ring 1 (poly, name, hive at 120° intervals: 270°, 30°, 150°)
+    const ring1Slugs = MAP_LAYOUT_DATA.ring1 || ["poly", "name", "hive"];
+    const ring1Angles = [270, 30, 150];
+    ring1Slugs.forEach((slug, idx) => {
+      const angleDeg = ring1Angles[idx % ring1Angles.length];
+      const rad = angleDeg * Math.PI / 180;
+      const x = Math.round(R1 * Math.cos(rad) * 10) / 10;
+      const y = Math.round(R1 * Math.sin(rad) * 10) / 10;
+      svgHtml += makeNodeMarkup(slug, x, y, 22);
+    });
+
+    // 3. Ring 2 (Cardinal Creativity Cross: show, hear, clar, muse)
+    const ring2Config = MAP_LAYOUT_DATA.ring2 || {};
+    Object.keys(ring2Config).forEach(cardinalKey => {
+      const item = ring2Config[cardinalKey];
+      const slug = item.slug;
+      const angleDeg = item.angle;
+      const rad = angleDeg * Math.PI / 180;
+      const x = Math.round(R2 * Math.cos(rad) * 10) / 10;
+      const y = Math.round(R2 * Math.sin(rad) * 10) / 10;
+      svgHtml += makeNodeMarkup(slug, x, y, 22);
+    });
+
+    // 4. Ring 3 (Outer Federation Orbit: 17+ nodes with staggered dual-track offset ±24px)
+    ring3Slugs.forEach((slug, idx) => {
+      const angleDeg = -90 + ((idx + 0.5) * 360 / ring3Count);
+      const rStaggered = (idx % 2 === 0) ? (R3 - 24) : (R3 + 24);
+      const rad = angleDeg * Math.PI / 180;
+      const x = Math.round(rStaggered * Math.cos(rad) * 10) / 10;
+      const y = Math.round(rStaggered * Math.sin(rad) * 10) / 10;
+      svgHtml += makeNodeMarkup(slug, x, y, 19);
+    });
+
+    svg.innerHTML = svgHtml;
+    updateMapFilters();
+  }
+
+  /* Pan & Pinch-to-Zoom Direct ViewBox Mutation */
+  (function initMapPanZoom() {
+    const container = document.getElementById('iyou-map-canvas-container');
+    const svg = document.getElementById('iyou-map-svg');
+    if (!container || !svg) return;
+
+    let isPointerDown = false;
+    let startPoint = { x: 0, y: 0 };
+    let startViewBox = { ...currentViewBox };
+    const activePointers = new Map();
+    let initialPinchDist = 0;
+
+    function getSvgPoint(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      const xRatio = (clientX - rect.left) / rect.width;
+      const yRatio = (clientY - rect.top) / rect.height;
+      return {
+        x: currentViewBox.x + xRatio * currentViewBox.w,
+        y: currentViewBox.y + yRatio * currentViewBox.h,
+        xRatio,
+        yRatio,
+      };
+    }
+
+    function clampViewBox(w, h, x, y) {
+      const minW = defaultViewBox.w / 2.5; // Max zoom: 2.5x
+      const maxW = defaultViewBox.w / 0.6; // Min zoom: 0.6x
+      let clampedW = Math.max(minW, Math.min(maxW, w));
+      let clampedH = clampedW * (defaultViewBox.h / defaultViewBox.w);
+      return { x, y, w: clampedW, h: clampedH };
+    }
+
+    svg.addEventListener('pointerdown', (e) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size === 1) {
+        isPointerDown = true;
+        startPoint = { x: e.clientX, y: e.clientY };
+        startViewBox = { ...currentViewBox };
+      } else if (activePointers.size === 2) {
+        const pts = Array.from(activePointers.values());
+        initialPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        startViewBox = { ...currentViewBox };
+      }
+      try { svg.setPointerCapture(e.pointerId); } catch(err) {}
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      const rect = svg.getBoundingClientRect();
+      if (activePointers.size === 1 && isPointerDown) {
+        const dx = (e.clientX - startPoint.x) * (startViewBox.w / rect.width);
+        const dy = (e.clientY - startPoint.y) * (startViewBox.h / rect.height);
+        currentViewBox.x = startViewBox.x - dx;
+        currentViewBox.y = startViewBox.y - dy;
+        svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
+      } else if (activePointers.size === 2 && initialPinchDist > 0) {
+        const pts = Array.from(activePointers.values());
+        const currentDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const scale = initialPinchDist / Math.max(10, currentDist);
+        const midX = (pts[0].x + pts[1].x) / 2;
+        const midY = (pts[0].y + pts[1].y) / 2;
+        const pt = getSvgPoint(midX, midY);
+
+        const newW = startViewBox.w * scale;
+        const newH = startViewBox.h * scale;
+        const clamped = clampViewBox(newW, newH, pt.x - pt.xRatio * newW, pt.y - pt.yRatio * newH);
+        currentViewBox = clamped;
+        svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
+      }
+    });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size === 0) {
+        isPointerDown = false;
+      } else if (activePointers.size === 1) {
+        const remaining = Array.from(activePointers.values())[0];
+        startPoint = { x: remaining.x, y: remaining.y };
+        startViewBox = { ...currentViewBox };
+      }
+    }
+
+    svg.addEventListener('pointerup', endPointer);
+    svg.addEventListener('pointercancel', endPointer);
+
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const pt = getSvgPoint(e.clientX, e.clientY);
+      const zoomFactor = e.deltaY < 0 ? 0.9 : 1.1;
+      const targetW = currentViewBox.w * zoomFactor;
+      const targetH = currentViewBox.h * zoomFactor;
+      const clamped = clampViewBox(targetW, targetH, pt.x - pt.xRatio * targetW, pt.y - pt.yRatio * targetH);
+      currentViewBox = clamped;
+      svg.setAttribute('viewBox', `${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`);
+    }, { passive: false });
+  })();
+
+  function resetMapView() {
+    currentViewBox = { ...defaultViewBox };
+    const svg = document.getElementById('iyou-map-svg');
+    if (svg) {
+      svg.setAttribute('viewBox', `${defaultViewBox.x} ${defaultViewBox.y} ${defaultViewBox.w} ${defaultViewBox.h}`);
+    }
+  }
+
+  function showMapTooltip(slug, x, y, e) {
+    const meta = ECOSYSTEM_REGISTRY[slug];
+    if (!meta) return;
+    const tip = document.getElementById('iyou-map-tooltip');
+    if (!tip) return;
+
+    const pip = document.getElementById('map-tip-pip');
+    const slugEl = document.getElementById('map-tip-slug');
+    const statusEl = document.getElementById('map-tip-status');
+    const descEl = document.getElementById('map-tip-desc');
+    const missionEl = document.getElementById('map-tip-mission');
+    const stackEl = document.getElementById('map-tip-stack');
+    const actionEl = document.getElementById('map-tip-action');
+
+    const colorHex = meta.color_hex || '#8B5CF6';
+    const status = meta.status || 'DEV_WIP';
+    const isLive = (status === 'ACTIVE' || status === 'BETA');
+
+    if (pip) pip.style.backgroundColor = colorHex;
+    if (slugEl) slugEl.textContent = `iyou_${slug}`;
+    if (statusEl) {
+      statusEl.textContent = status;
+      if (status === 'ACTIVE') {
+        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+      } else if (status === 'BETA') {
+        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30';
+      } else {
+        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30';
+      }
+    }
+    if (descEl) {
+      descEl.textContent = meta.descriptor || slug.toUpperCase();
+      descEl.style.color = colorHex;
+    }
+    if (missionEl) missionEl.textContent = meta.mission || '';
+    if (stackEl) stackEl.textContent = meta.stack || 'Django / Python';
+    if (actionEl) {
+      actionEl.textContent = isLive ? 'Enter Satellite ↗' : 'Inspect Roadmap 🛠️';
+      actionEl.style.color = colorHex;
+    }
+
+    tip.style.opacity = '1';
+  }
+
+  function hideMapTooltip() {
+    const tip = document.getElementById('iyou-map-tooltip');
+    if (tip) tip.style.opacity = '0';
+  }
+
+  function handleMapNodeClick(slug, e) {
+    if (e) {
+      e.stopPropagation();
+    }
+    const meta = ECOSYSTEM_REGISTRY[slug];
+    if (!meta) return;
+
+    if (meta.status === 'ACTIVE' || meta.status === 'BETA') {
+      let targetUrl = meta.url;
+      try {
+        const host = window.location.hostname.toLowerCase();
+        const match = host.match(/^([a-z0-9-]+(?:\\.[a-z0-9-]+)*)\\.(?:[a-z0-9_-]+)\\.iyou\\.me$/);
+        if (match) {
+          const scope = match[1];
+          const reserved = ['api', 'admin', 'ws', 'relay', 'localhost', '127.0.0.1', 'auth', 'media', 'static', 'blossom'];
+          if (!reserved.includes(scope) && slug !== 'idp' && slug !== 'dev') {
+            targetUrl = 'https://' + scope + '.' + slug + '.iyou.me/';
+          }
+        }
+      } catch (err) {}
+      window.location.href = targetUrl;
+    } else {
+      openEcosystemModal(slug, e);
+    }
+  }
+
+  function openMapDrawer() {
+    const drawer = document.getElementById('iyou-ecosystem-map-drawer');
+    const frame = document.getElementById('iyou-map-modal-frame');
+    if (!drawer || !frame) return;
+
+    drawer.classList.remove('opacity-0', 'pointer-events-none');
+    drawer.classList.add('opacity-100', 'pointer-events-auto');
+    frame.classList.remove('translate-y-full');
+    frame.classList.add('translate-y-0');
+    drawer.setAttribute('aria-hidden', 'false');
+
+    probeEnclaveBridge();
+
+    const svg = document.getElementById('iyou-map-svg');
+    if (svg && svg.children.length === 0) {
+      renderEcosystemMap();
+    }
+  }
+
+  function closeMapDrawer(e) {
+    if (e) e.stopPropagation();
+    const drawer = document.getElementById('iyou-ecosystem-map-drawer');
+    const frame = document.getElementById('iyou-map-modal-frame');
+    if (!drawer || !frame) return;
+
+    drawer.classList.remove('opacity-100', 'pointer-events-auto');
+    drawer.classList.add('opacity-0', 'pointer-events-none');
+    frame.classList.remove('translate-y-0');
+    frame.classList.add('translate-y-full');
+    drawer.setAttribute('aria-hidden', 'true');
+    hideMapTooltip();
+  }
+
+  function toggleMapDrawer(e) {
+    if (e) e.stopPropagation();
+    const drawer = document.getElementById('iyou-ecosystem-map-drawer');
+    if (!drawer) return;
+    if (drawer.classList.contains('opacity-100')) {
+      closeMapDrawer(e);
+    } else {
+      openMapDrawer();
+    }
+  }
+
+  function handleMapDrawerBackdropClick(e) {
+    if (e.target.id === 'iyou-ecosystem-map-drawer') {
+      closeMapDrawer(e);
+    }
+  }
+
+  function setMapCategory(cat) {
+    currentMapCategory = cat;
+    const chips = document.querySelectorAll('.map-cat-btn');
+    chips.forEach(btn => {
+      const bCat = btn.getAttribute('data-cat');
+      if (bCat === cat) {
+        btn.className = 'map-cat-btn px-2 py-0.5 rounded-full border border-violet-500/50 bg-violet-500/20 text-violet-300 font-semibold transition cursor-pointer';
+      } else {
+        btn.className = 'map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer';
+      }
+    });
+    updateMapFilters();
+  }
+
+  function handleMapFilterChange(val) {
+    updateMapFilters();
+  }
+
+  function updateMapFilters() {
+    const input = document.getElementById('map-filter-input');
+    const query = input ? (input.value || '').trim().toLowerCase() : '';
+    const creativeSlugs = new Set(['show', 'hear', 'clar', 'muse', 'draw']);
+
+    const nodes = document.querySelectorAll('.map-node');
+    nodes.forEach(node => {
+      const slug = node.getAttribute('data-slug');
+      const meta = ECOSYSTEM_REGISTRY[slug] || {};
+      const status = meta.status || 'DEV_WIP';
+
+      let matchCategory = true;
+      if (currentMapCategory === 'live') {
+        matchCategory = (status === 'ACTIVE' || status === 'BETA');
+      } else if (currentMapCategory === 'creative') {
+        matchCategory = creativeSlugs.has(slug);
+      } else if (currentMapCategory === 'incubating') {
+        matchCategory = (status === 'DEV_WIP' || status === 'INCUBATING');
+      }
+
+      let matchQuery = true;
+      if (query) {
+        const s = slug.toLowerCase();
+        const d = (meta.descriptor || '').toLowerCase();
+        const m = (meta.mission || '').toLowerCase();
+        matchQuery = s.includes(query) || d.includes(query) || m.includes(query);
+      }
+
+      if (matchCategory && matchQuery) {
+        node.style.opacity = (status === 'DEV_WIP' || status === 'INCUBATING') ? '0.65' : '1.0';
+        node.style.pointerEvents = 'auto';
+      } else {
+        node.style.opacity = '0.16';
+        node.style.pointerEvents = 'none';
+      }
+    });
+  }
+
+  function probeEnclaveBridge() {
+    const dot = document.getElementById('map-enclave-dot');
+    const port = document.getElementById('map-enclave-port');
+    if (!dot) return;
+
+    if (window.bridgeClient && window.bridgeClient.socket && window.bridgeClient.socket.readyState === 1) {
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+      if (port) port.textContent = ':9001 Live';
+      return;
+    }
+
+    try {
+      const wsUrl = (window.location && window.location.protocol === 'https:') ? 'wss://home.iyou.me:9001/' : 'ws://127.0.0.1:9001/';
+      const ws = new WebSocket(wsUrl);
+      ws.onopen = function() {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        if (port) port.textContent = ':9001 Live';
+        try { ws.close(); } catch(e) {}
+      };
+      ws.onerror = function() {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+        if (port) port.textContent = ':9001 Standby';
+      };
+    } catch(err) {
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+      if (port) port.textContent = ':9001 Standby';
+    }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      const interceptModal = document.getElementById('ecosystem-intercept-modal');
+      if (interceptModal && !interceptModal.classList.contains('hidden')) {
+        closeEcosystemModal();
+        return;
+      }
+      closeMapDrawer();
+      return;
+    }
+    if (e.key === 'm' || e.key === 'M') {
+      const active = document.activeElement;
+      const tag = active ? active.tagName.toLowerCase() : '';
+      const isInput = tag === 'input' || tag === 'textarea' || tag === 'select' || (active && active.isContentEditable);
+      if (!isInput) {
+        toggleMapDrawer();
+      }
+    }
+  });
+
+  (function initWunAutoOpen() {
+    if (CURRENT_APP_SLUG === 'wun') {
+      try {
+        if (!localStorage.getItem('iyou_ecosystem_map_seen')) {
+          setTimeout(function() {
+            openMapDrawer();
+            localStorage.setItem('iyou_ecosystem_map_seen', '1');
+          }, 450);
+        }
+      } catch (err) {}
+    }
+  })();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderEcosystemMap);
+  } else {
+    renderEcosystemMap();
+  }
+
+  window.openEcosystemModal = openEcosystemModal;
+  window.closeEcosystemModal = closeEcosystemModal;
+  window.handleModalBackdropClick = handleModalBackdropClick;
+  window.openEcosystemBar = openEcosystemBar;
+  window.closeEcosystemBar = closeEcosystemBar;
+  window.toggleEcosystemBar = toggleEcosystemBar;
+  window.openMapDrawer = openMapDrawer;
+  window.closeMapDrawer = closeMapDrawer;
+  window.toggleMapDrawer = toggleMapDrawer;
+  window.handleMapDrawerBackdropClick = handleMapDrawerBackdropClick;
+  window.resetMapView = resetMapView;
+  window.setMapCategory = setMapCategory;
+  window.handleMapFilterChange = handleMapFilterChange;
 
   (function initEcosystemScopePreservation() {
     try {
@@ -1138,6 +2002,9 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
         '\n          <span class="text-slate-700 dark:text-slate-400">/</span>\n'
     ).join(link_items)
 
+    map_layout_data = get_map_layout_data()
+    map_layout_json = json.dumps(map_layout_data)
+
     registry_data = {
         s: {
             "slug": s,
@@ -1147,6 +2014,8 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
             "stack": APP_TECH_STACK.get(s, "Django / Python"),
             "mission": APP_MISSIONS.get(s, f"Sovereign {s.capitalize()} Node"),
             "color": APP_COLORS.get(s, "violet"),
+            "color_hex": COLOR_HEX_MAP.get(APP_COLORS.get(s, "violet"), "#8B5CF6"),
+            "descriptor": APP_DESCRIPTORS.get(s, s.upper()),
         }
         for s in APP_STATUS
     }
@@ -1155,8 +2024,11 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
     return (
         ECOSYSTEM_BAR_TEMPLATE
         .replace("__COLOR__", color)
+        .replace("___SLUG__", f"_{slug}")
+        .replace("__SLUG__", slug)
         .replace("<!--ECOSYSTEM_LINKS-->", eco_links_block)
         .replace("/*__ECOSYSTEM_REGISTRY_JSON__*/", registry_json)
+        .replace("/*__MAP_LAYOUT_DATA_JSON__*/", map_layout_json)
     )
 
 
