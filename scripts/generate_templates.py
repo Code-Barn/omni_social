@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 try:
-    from PIL import Image
+    from PIL import Image, ImageSequence
     HAS_PIL = True
 except ImportError:
     HAS_PIL = False
@@ -510,6 +510,33 @@ def harvest_app_logo_data_uri(slug: str) -> str | None:
                     suffix = file_path.suffix.lower()
                     raw_bytes = file_path.read_bytes()
                     if suffix == ".gif":
+                        if HAS_PIL and MAP_ALLOW_ANIMATED_LOGOS:
+                            try:
+                                with Image.open(io.BytesIO(raw_bytes)) as im:
+                                    frames = []
+                                    durations = []
+                                    disposals = []
+                                    for frame in ImageSequence.Iterator(im):
+                                        durations.append(frame.info.get("duration", 100))
+                                        disposals.append(frame.info.get("disposal", 2))
+                                        f = frame.copy().convert("RGBA")
+                                        f.thumbnail((96, 96), Image.Resampling.LANCZOS)
+                                        frames.append(f)
+                                    if frames:
+                                        buf = io.BytesIO()
+                                        frames[0].save(
+                                            buf,
+                                            format="GIF",
+                                            save_all=True,
+                                            append_images=frames[1:],
+                                            duration=durations,
+                                            disposal=disposals,
+                                            loop=0,
+                                            optimize=True,
+                                        )
+                                        raw_bytes = buf.getvalue()
+                            except Exception as err:
+                                print(f"[map-harvester] Warning: could not downscale GIF {rel_path}: {err}")
                         size_kb = len(raw_bytes) / 1024
                         print(f"[map-harvester] {slug}: embedded animated GIF {rel_path} ({size_kb:.1f} KB)")
                         if size_kb > 300:
