@@ -61,7 +61,7 @@ APPS = {
     "spot":    ("pink",      "iyou_spot",        "flat"),
     "baba":    ("blue",      "iyou_baba",        "flat"),
     "link":    ("violet",    "iyou_link",        "flat"),
-    "chat":    ("cyan",      "iyou_chat",        "flat"),
+    "chat":    ("blue",      "iyou_chat",        "flat"),
     "dine":    ("amber",     "iyou_dine",        "flat"),
     "peer":    ("emerald",   "iyou_peer",        "skip"),
     "show":    ("rose",      "iyou_show",        "flat"),
