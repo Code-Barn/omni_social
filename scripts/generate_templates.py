@@ -728,7 +728,10 @@ APP_FEATURE_MATRIX = {
     },
     "wun": {
         "domain_badge": "SOCIAL HUB",
-        "show_l2_toggle": True,
+        # Verified in iyou_wun @14f4c32: the L1 L2-toggle button was removed
+        # because it collided with the brand/persona lockup on narrow phones.
+        # L2 is still toggled from #l2-collapse-btn and the collapsed pill bar.
+        "omit_l2_toggle": True,
     },
     "poly": {
         "domain_badge": "CONSENSUS",
@@ -800,6 +803,21 @@ ECOSYSTEM_LINKS = [(slug, url) for slug, url, _ in ECOSYSTEM_APPS]
 
 ECOSYSTEM_BAR_TEMPLATE = '''\
 {% load static %}
+<style>
+  /* Mobile bottom nav owns the fixed bottom chrome. Hide the floating Map and
+     Messaging dock launchers only where that nav is rendered; desktop and views
+     without a bottom nav keep both overlays. Mirrors static/css/input.css. */
+  @media (max-width: 767px) {
+    body.has-mobile-bottom-nav #iyou-map-launcher,
+    body.has-mobile-bottom-nav #iyou-chat-dock,
+    body.has-mobile-bottom-nav [data-iyou-chat-dock],
+    body.has-mobile-bottom-nav .iyou-chat-dock,
+    body.has-mobile-bottom-nav #floating-chat-dock,
+    body.has-mobile-bottom-nav #floating-chat-root {
+      display: none !important;
+    }
+  }
+</style>
 <!-- Layer 0: Sovereign Ecosystem Bar (High-Contrast Inversion, id="layer-0-ecosystem-bar") -->
 <div id="sovereign-ecosystem-topbar"
      class="fixed top-0 left-0 right-0 z-[9999] transition-transform duration-300 ease-in-out -translate-y-[calc(100%-4px)] sm:hover:translate-y-0 bg-slate-900 text-slate-100 border-b border-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:border-b-2 dark:border-__COLOR__-500 shadow-2xl">
@@ -2258,15 +2276,15 @@ TAILWIND_SAFE_INIT_TEMPLATE = '''\
 <script>
 // Prevent script execution crashes if runtime tailwind variables are unresolved
 if (typeof tailwind !== 'undefined') {
-    tailwind.config = { 
-        theme: { 
-            extend: { 
-                colors: { 
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
                     // App accent color for dynamic theming
                     'accent': 'var(--color-accent)'
-                } 
-            } 
-        } 
+                }
+            }
+        }
     };
 }
 </script>
@@ -2301,7 +2319,8 @@ PERSONA_ENCLAVE_PARTIAL = '''\
     {% else %}
     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse inline-block" id="active-persona-dot" title="Sovereign Key Active"></span>
     {% endif %}
-    <span id="active-persona-display-name" class="mesh-user-handle truncate max-w-[68px] xs:max-w-[90px] sm:max-w-[140px] font-mono text-xs font-medium text-slate-700 dark:text-slate-200">
+    <span class="sm:hidden text-xs leading-none" aria-hidden="true">🪪</span>
+    <span id="active-persona-display-name" class="mesh-user-handle hidden sm:inline truncate max-w-[180px] font-mono text-xs font-medium text-slate-700 dark:text-slate-200">
       {{ user_display_label|default:user.username|truncatechars:18 }}
     </span>
     <span class="text-[10px] px-1 py-0.5 rounded font-bold transition-colors duration-150 {% if request.session.account_tier != 'sovereign' or is_custodial %}bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300{% elif active_persona_level == 1 or not active_persona_level %}bg-violet-100 dark:bg-violet-950/80 text-violet-700 dark:text-violet-300{% else %}bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300{% endif %}" id="active-persona-level">
@@ -2317,6 +2336,24 @@ PERSONA_ENCLAVE_PARTIAL = '''\
     id="persona-switcher-dropdown"
     class="hidden absolute right-0 mt-2 w-72 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden"
   >
+    <!-- Signed-In Identity Card: the compact mobile symbol box expands to the
+         full DID here so a Tier 1 user can confirm and copy their identity. -->
+    <div class="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-violet-50/50 dark:bg-violet-950/20">
+      <div class="text-[10px] uppercase font-bold tracking-wider text-slate-400 mb-1">Signed-In Identity</div>
+      <div id="persona-identity-did" class="break-all text-[11px] font-mono text-slate-800 dark:text-slate-100">
+        {{ user_did|default:user.username }}
+      </div>
+      <div class="mt-2 flex items-center justify-between gap-2">
+        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded {% if request.session.account_tier != 'sovereign' or is_custodial %}bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300{% else %}bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300{% endif %}">
+          {% if request.session.account_tier != "sovereign" or is_custodial %}Tier 1 Managed{% else %}Sovereign Enclave{% endif %}
+        </span>
+        <button type="button" id="copy-persona-did-btn" onclick="copyPersonaDid()"
+                class="px-2 py-1 rounded-lg text-[10px] font-mono font-semibold text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 hover:bg-violet-100 dark:hover:bg-violet-950/60 transition">
+          Copy DID
+        </button>
+      </div>
+    </div>
+
     <!-- Public Profile Direct Action -->
     <div class="px-2 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
       <a href="https://{% if request.geographic_scope %}{{ request.geographic_scope }}.{% endif %}wun.iyou.me/{{ user_display_label|default:user.username }}" target="_blank" class="flex items-center justify-between text-xs text-slate-700 dark:text-slate-200 hover:text-violet-500 dark:hover:text-violet-400 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 transition font-mono">
@@ -2367,6 +2404,34 @@ PERSONA_ENCLAVE_PARTIAL = '''\
     }
   }
   window.togglePersonaDropdown = togglePersonaDropdown;
+
+  function copyPersonaDid() {
+    var didEl = document.getElementById('persona-identity-did');
+    var did = didEl ? didEl.textContent.trim() : (window.USER_DID || window.CURRENT_SESSION_DID || '');
+    if (!did) return;
+    var btn = document.getElementById('copy-persona-did-btn');
+    var flash = function () {
+      if (!btn) return;
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy DID'; }, 1500);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(did).then(flash).catch(function () {});
+      return;
+    }
+    try {
+      var scratch = document.createElement('textarea');
+      scratch.value = did;
+      scratch.style.position = 'fixed';
+      scratch.style.opacity = '0';
+      document.body.appendChild(scratch);
+      scratch.select();
+      document.execCommand('copy');
+      document.body.removeChild(scratch);
+      flash();
+    } catch (e) { /* clipboard unavailable */ }
+  }
+  window.copyPersonaDid = copyPersonaDid;
 
   document.addEventListener('click', function (e) {
     var container = document.getElementById('persona-switcher-container');
@@ -2463,11 +2528,22 @@ STANDARD_HEADER = '''\
     });
   }
 </script>
-<header id="layer-1-standard-header" class="relative z-30 border-b backdrop-blur-sm transition-colors duration-200 bg-white/90 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/90 dark:border-gray-800 dark:text-gray-100">
-  <div class="w-full max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center justify-between">
+<style>
+  /* Narrow-phone brand/persona collision guard. The live label is
+     #active-persona-display-name; #active-persona-label is the legacy alias
+     still probed by bridge_client.js. */
+  @media (max-width: 639px) {
+    #active-persona-display-name, #active-persona-label { max-width: 82px; }
+  }
+  @media (min-width: 640px) {
+    #active-persona-display-name, #active-persona-label { max-width: 180px; }
+  }
+</style>
+<header id="layer-1-standard-header" class="relative z-30 border-b backdrop-blur-md transition-colors duration-200 bg-white/95 border-slate-200 text-slate-900 dark:bg-[#0B0F19]/95 dark:border-gray-800 dark:text-gray-100">
+  <div class="w-full max-w-7xl mx-auto px-2 sm:px-3 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
 
     <!-- Left: Brand Lockup & Sibling Domain Badge / Geographic Scope Capsule -->
-    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
       <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou___SLUG__">
 __BRAND_LOGO__
         <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-__COLOR__-600 dark:text-__COLOR__-400 font-extrabold">___SLUG__</span></span>
@@ -2482,7 +2558,7 @@ __SLOT_DESCRIPTOR_PILL__
     </div>
 
     <!-- Right: Identity & Utility Controls -->
-    <div class="flex items-center gap-1 sm:gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
       {% if user.is_authenticated or request.user.is_authenticated %}
 __SLOT_CART__
 __SLOT_NOTIFICATIONS__
@@ -2520,7 +2596,7 @@ __SLOT_THEME__
   <div id="geo-scope-modal"
        class="hidden fixed inset-0 z-[9998] flex items-start justify-center pt-20 px-4 bg-slate-950/40 backdrop-blur-xs font-mono text-xs">
     <div class="geo-scope-card w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden text-slate-800 dark:text-slate-100">
-      
+
       <!-- Modal Header -->
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/80 flex items-center justify-between">
         <div class="flex items-center gap-2">
@@ -3300,6 +3376,18 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
             + '\n      {% endif %}'
         )
 
+    # Deactivated L1 L2-toggle (verified in iyou_wun @14f4c32): the ≡ button
+    # collided with the brand/persona lockup on narrow phones. Satellites that
+    # still opt in keep the {% if SHOW_L2_TOGGLE %} gate above; wun emits only
+    # the explanatory marker so no #l2-toggle-header-btn is ever rendered.
+    if config.get("omit_l2_toggle"):
+        slot_l2 = (
+            '      <!-- L2 is collapsed from #l2-collapse-btn on Layer 2 and restored from the\n'
+            '           Toolbar button in #collapsed-circle-pill-bar. No L1 collapser here:\n'
+            '           the ≡ button collided with the brand/persona lockup on narrow phones.\n'
+            '           window.toggleL2Header remains intact for both surviving controls. -->'
+        )
+
     slot_theme = (
         '      <!-- Grey Outline Theme Switcher (Strictly Neutral Slate) -->\n'
         '      <button id="theme-toggle" type="button" class="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors focus:outline-none shrink-0" aria-label="Toggle theme">\n'
@@ -3383,16 +3471,16 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
         mascot_alt = APP_MASCOTS[slug]
         mascot_block = f'''    <div class="relative group mb-4">
       <!-- Light Mode Mascot -->
-      <img 
-        src="{{% static 'img/{slug}_mascot_light.png' %}}" 
-        alt="{mascot_alt}" 
-        class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent block dark:hidden group-hover:scale-105 transition-transform duration-200" 
+      <img
+        src="{{% static 'img/{slug}_mascot_light.png' %}}"
+        alt="{mascot_alt}"
+        class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent block dark:hidden group-hover:scale-105 transition-transform duration-200"
       />
       <!-- Dark Mode Mascot -->
-      <img 
-        src="{{% static 'img/{slug}_mascot_dark.png' %}}" 
-        alt="{mascot_alt}" 
-        class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 hidden dark:block group-hover:scale-105 transition-transform duration-200" 
+      <img
+        src="{{% static 'img/{slug}_mascot_dark.png' %}}"
+        alt="{mascot_alt}"
+        class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 hidden dark:block group-hover:scale-105 transition-transform duration-200"
       />
     </div>'''
     elif slug in APP_GLYPHS:
@@ -3404,9 +3492,9 @@ def generate_footer(slug: str, color: str, descriptor: str = "", mission: str = 
     </div>'''
     else:
         mascot_block = f"""    <div class="relative group mb-4">
-      <img 
-        src="{{% static 'img/logo_square.png' %}}" 
-        alt="{slug}" 
+      <img
+        src="{{% static 'img/logo_square.png' %}}"
+        alt="{slug}"
         class="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none"
         onerror="this.onerror=null;this.src='{{% static 'img/logo_square_sm.png' %}}';"
       />

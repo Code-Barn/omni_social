@@ -67,7 +67,7 @@ APPS = {
     "show":    ("rose",      "iyou_show",        "flat"),
     "muse":    ("indigo",    "iyou_muse",        "flat"),
     "hear":    ("amber",     "iyou_hear",        "flat"),
-    "meet":    ("teal",      "iyou_meet",        "flat"),
+    "meet":    ("emerald",   "iyou_meet",        "flat"),
 }
 
 APP_REGISTRY = APPS
