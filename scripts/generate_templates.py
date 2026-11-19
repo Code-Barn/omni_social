@@ -940,7 +940,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 <!-- Interactive Radial Ecosystem Map Drawer (Layer 0 Extension) -->
 <div
   id="iyou-ecosystem-map-drawer"
-  class="fixed inset-0 z-[9990] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none"
+  class="fixed inset-0 z-[9990] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none hidden"
   onclick="handleMapDrawerBackdropClick(event)"
   aria-hidden="true"
 >
@@ -1116,21 +1116,48 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   </div>
 </div>
 
+<script type="application/json" id="iyou-ecosystem-registry-data">__ECOSYSTEM_REGISTRY_JSON__</script>
+<script type="application/json" id="iyou-map-layout-data">__MAP_LAYOUT_DATA_JSON__</script>
+
 <script>
   window.IS_STAFF_ADMIN = {% if user.is_staff or request.user.is_staff %}true{% else %}false{% endif %};
-  const ECOSYSTEM_REGISTRY = /*__ECOSYSTEM_REGISTRY_JSON__*/;
-  const MAP_LAYOUT_DATA = /*__MAP_LAYOUT_DATA_JSON__*/;
-  const ENCLAVE_REGISTRY = (MAP_LAYOUT_DATA && MAP_LAYOUT_DATA.enclaves) || {};
   const CURRENT_APP_SLUG = '__SLUG__';
-  const idpBaseUrl = ((ECOSYSTEM_REGISTRY.idp && ECOSYSTEM_REGISTRY.idp.url) || 'https://iyou.me').replace(/\\/+$/, '');
   let isBridgeConnected = false;
+
+  let _ecosystemRegistryCache = null;
+  function getEcosystemRegistry() {
+    if (!_ecosystemRegistryCache) {
+      const el = document.getElementById("iyou-ecosystem-registry-data");
+      _ecosystemRegistryCache = el ? JSON.parse(el.textContent) : {};
+    }
+    return _ecosystemRegistryCache;
+  }
+
+  let _mapLayoutCache = null;
+  function getMapLayoutData() {
+    if (!_mapLayoutCache) {
+      const el = document.getElementById("iyou-map-layout-data");
+      _mapLayoutCache = el ? JSON.parse(el.textContent) : {};
+    }
+    return _mapLayoutCache;
+  }
+
+  function getEnclaveRegistry() {
+    const mapData = getMapLayoutData();
+    return (mapData && mapData.enclaves) || {};
+  }
+
+  function getIdpBaseUrl() {
+    const reg = getEcosystemRegistry();
+    return ((reg.idp && reg.idp.url) || 'https://iyou.me').replace(/\\/+$/, '');
+  }
 
   function openEcosystemModal(slug, e) {
     if (e) {
       e.preventDefault();
       e.stopPropagation();
     }
-    const meta = ECOSYSTEM_REGISTRY[slug];
+    const meta = getEcosystemRegistry()[slug];
     if (!meta) return;
 
     const modal = document.getElementById('ecosystem-intercept-modal');
@@ -1281,7 +1308,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   function executeEnclaveAction(enclaveSlug, e) {
     if (e) e.stopPropagation();
     const modalParam = (enclaveSlug === 'home') ? 'download-home' : 'download-mobile';
-    window.open(`${idpBaseUrl}/?modal=${modalParam}`, '_blank', 'noopener,noreferrer');
+    window.open(`${getIdpBaseUrl()}/?modal=${modalParam}`, '_blank', 'noopener,noreferrer');
   }
 
   function handleEnclavePillClick(enclaveSlug, e) {
@@ -1328,7 +1355,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (!svg) return;
 
     nodeCoords = {};
-    const ring3Slugs = MAP_LAYOUT_DATA.ring3 || [];
+    const ring3Slugs = getMapLayoutData().ring3 || [];
     const ring3Count = ring3Slugs.length;
     const R3 = Math.max(300, (ring3Count * 58) / (2 * Math.PI));
     const pad = 85;
@@ -1398,7 +1425,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
     function makeNodeMarkup(slug, x, y, rNode) {
       nodeCoords[slug] = { x, y, r: rNode };
-      const meta = ECOSYSTEM_REGISTRY[slug] || {};
+      const meta = getEcosystemRegistry()[slug] || {};
       const status = meta.status || 'DEV_WIP';
       const colorHex = meta.color_hex || '#8B5CF6';
       const isCurrent = (slug === CURRENT_APP_SLUG);
@@ -1479,7 +1506,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     }
 
     // 1. Nucleus (wun, chat, meet in equilateral triangle at (0, 0))
-    const nucleusSlugs = MAP_LAYOUT_DATA.nucleus || ["wun", "chat", "meet"];
+    const nucleusSlugs = getMapLayoutData().nucleus || ["wun", "chat", "meet"];
     const nucleusAngles = [270, 30, 150];
     nucleusSlugs.forEach((slug, idx) => {
       const angleDeg = nucleusAngles[idx % nucleusAngles.length];
@@ -1490,7 +1517,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     });
 
     // 2. Ring 1 (poly, name, hive at 120° intervals: 90°, 210°, 330° - interlocked 60° phase offset)
-    const ring1Slugs = MAP_LAYOUT_DATA.ring1 || ["poly", "name", "hive"];
+    const ring1Slugs = getMapLayoutData().ring1 || ["poly", "name", "hive"];
     const ring1Angles = [90, 210, 330];
     ring1Slugs.forEach((slug, idx) => {
       const angleDeg = ring1Angles[idx % ring1Angles.length];
@@ -1501,7 +1528,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     });
 
     // 3. Ring 2 (Cardinal Creativity Cross: show, hear, clar, muse)
-    const ring2Config = MAP_LAYOUT_DATA.ring2 || {};
+    const ring2Config = getMapLayoutData().ring2 || {};
     Object.keys(ring2Config).forEach(cardinalKey => {
       const item = ring2Config[cardinalKey];
       const slug = item.slug;
@@ -1532,7 +1559,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   }
 
   function updateNodeInspectorEnclave(enclaveSlug) {
-    const meta = (ENCLAVE_REGISTRY && ENCLAVE_REGISTRY[enclaveSlug]) || {};
+    const meta = (getEnclaveRegistry() && getEnclaveRegistry()[enclaveSlug]) || {};
     selectedNode = { type: 'enclave', slug: enclaveSlug };
     selectedSlug = enclaveSlug;
 
@@ -1598,7 +1625,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (slug === 'home' || slug === 'mobile') {
       return updateNodeInspectorEnclave(slug);
     }
-    const meta = ECOSYSTEM_REGISTRY[slug];
+    const meta = getEcosystemRegistry()[slug];
     if (!meta) return;
 
     selectedNode = { type: 'app', slug: slug };
@@ -1673,7 +1700,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       layer.innerHTML = '';
       return;
     }
-    const meta = ECOSYSTEM_REGISTRY[slug] || {};
+    const meta = getEcosystemRegistry()[slug] || {};
     const colorHex = meta.color_hex || '#8B5CF6';
     const r = coords.r + 5;
     const strokeDash = isPreview ? 'stroke-dasharray="3 3"' : '';
@@ -1711,7 +1738,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   }
 
   function getScopedSatelliteUrl(slug) {
-    const meta = ECOSYSTEM_REGISTRY[slug];
+    const meta = getEcosystemRegistry()[slug];
     if (!meta) return 'https://' + slug + '.iyou.me';
     let targetUrl = meta.url;
     try {
@@ -1730,7 +1757,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
   function executeSatelliteAction(slug, e) {
     if (e) e.stopPropagation();
-    const meta = ECOSYSTEM_REGISTRY[slug];
+    const meta = getEcosystemRegistry()[slug];
     if (!meta) return;
 
     if (meta.status === 'ACTIVE' || meta.status === 'BETA') {
@@ -1769,10 +1796,13 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   }
 
   /* Pan & Pinch-to-Zoom Direct ViewBox Mutation */
-  (function initMapPanZoom() {
+  let _panZoomInitialized = false;
+  function initMapPanZoomOnce() {
+    if (_panZoomInitialized) return;
     const container = document.getElementById('iyou-map-canvas-container');
     const svg = document.getElementById('iyou-map-svg');
     if (!container || !svg) return;
+    _panZoomInitialized = true;
 
     let isPointerDown = false;
     let hasCapturedPointer = false;
@@ -1926,7 +1956,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
     svg.addEventListener('touchend', handleTouchEnd, { passive: true });
     svg.addEventListener('touchcancel', handleTouchEnd, { passive: true });
-  })();
+  }
 
   function resetMapView() {
     currentViewBox = { ...defaultViewBox };
@@ -1937,7 +1967,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   }
 
   function showMapTooltip(slug, x, y, e) {
-    const meta = ECOSYSTEM_REGISTRY[slug];
+    const meta = getEcosystemRegistry()[slug];
     if (!meta) return;
     const tip = document.getElementById('iyou-map-tooltip');
     if (!tip) return;
@@ -1985,21 +2015,40 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (tip) tip.style.opacity = '0';
   }
 
+  let _drawerCloseTimer = null;
+
   function openMapDrawer(targetSlug) {
     const drawer = document.getElementById('iyou-ecosystem-map-drawer');
     const frame = document.getElementById('iyou-map-modal-frame');
     if (!drawer || !frame) return;
 
-    drawer.classList.remove('opacity-0', 'pointer-events-none');
-    drawer.classList.add('opacity-100', 'pointer-events-auto');
-    frame.classList.remove('translate-y-full');
-    frame.classList.add('translate-y-0');
-    drawer.setAttribute('aria-hidden', 'false');
+    if (_drawerCloseTimer) {
+      clearTimeout(_drawerCloseTimer);
+      _drawerCloseTimer = null;
+    }
+
+    drawer.classList.remove('hidden');
+
+    const svg = document.getElementById('iyou-map-svg');
+    if (svg && svg.children.length === 0) {
+      renderEcosystemMap();
+      initMapPanZoomOnce();
+    }
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        drawer.classList.remove('opacity-0', 'pointer-events-none');
+        drawer.classList.add('opacity-100', 'pointer-events-auto');
+        frame.classList.remove('translate-y-full');
+        frame.classList.add('translate-y-0');
+        drawer.setAttribute('aria-hidden', 'false');
+      });
+    });
 
     probeEnclaveBridge();
 
     const isEnclave = (targetSlug === 'home' || targetSlug === 'mobile');
-    const effectiveSlug = (targetSlug && (ECOSYSTEM_REGISTRY[targetSlug] || (ENCLAVE_REGISTRY && ENCLAVE_REGISTRY[targetSlug])))
+    const effectiveSlug = (targetSlug && (getEcosystemRegistry()[targetSlug] || (getEnclaveRegistry() && getEnclaveRegistry()[targetSlug])))
       ? targetSlug
       : CURRENT_APP_SLUG;
 
@@ -2015,10 +2064,6 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       selectedSlug = effectiveSlug;
     }
 
-    const svg = document.getElementById('iyou-map-svg');
-    if (svg && svg.children.length === 0) {
-      renderEcosystemMap();
-    }
     if (isEnclave) {
       updateNodeInspectorEnclave(targetSlug);
       updateSelectionRing(null, false);
@@ -2046,13 +2091,23 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     frame.classList.add('translate-y-full');
     drawer.setAttribute('aria-hidden', 'true');
     hideMapTooltip();
+
+    if (_drawerCloseTimer) {
+      clearTimeout(_drawerCloseTimer);
+    }
+    _drawerCloseTimer = setTimeout(() => {
+      if (drawer.getAttribute('aria-hidden') === 'true') {
+        drawer.classList.add('hidden');
+      }
+      _drawerCloseTimer = null;
+    }, 320);
   }
 
   function toggleMapDrawer(e) {
     if (e) e.stopPropagation();
     const drawer = document.getElementById('iyou-ecosystem-map-drawer');
     if (!drawer) return;
-    if (drawer.classList.contains('opacity-100')) {
+    if (!drawer.classList.contains('hidden') && drawer.classList.contains('opacity-100')) {
       closeMapDrawer(e);
     } else {
       openMapDrawer();
@@ -2091,7 +2146,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     const nodes = document.querySelectorAll('.map-node');
     nodes.forEach(node => {
       const slug = node.getAttribute('data-slug');
-      const meta = ECOSYSTEM_REGISTRY[slug] || {};
+      const meta = getEcosystemRegistry()[slug] || {};
       const status = meta.status || 'DEV_WIP';
 
       let matchCategory = true;
@@ -2218,12 +2273,6 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     } catch (err) {}
   })();
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderEcosystemMap);
-  } else {
-    renderEcosystemMap();
-  }
-
   window.openEcosystemModal = openEcosystemModal;
   window.closeEcosystemModal = closeEcosystemModal;
   window.handleModalBackdropClick = handleModalBackdropClick;
@@ -2240,6 +2289,9 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   window.handleMapFilterChange = handleMapFilterChange;
   window.handleMapNodeClick = handleMapNodeClick;
   window.handleInspectorActionClick = handleInspectorActionClick;
+  window.getEcosystemRegistry = getEcosystemRegistry;
+  window.getMapLayoutData = getMapLayoutData;
+  window.getEnclaveRegistry = getEnclaveRegistry;
 
   (function initEcosystemScopePreservation() {
     try {
@@ -3156,7 +3208,7 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
     ).join(link_items)
 
     map_layout_data = get_map_layout_data()
-    map_layout_json = json.dumps(map_layout_data)
+    map_layout_json = json.dumps(map_layout_data).replace("</", "<\\/")
 
     registry_data = {
         app.slug: {
@@ -3173,7 +3225,7 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
         }
         for app in ECOSYSTEM_CATALOG
     }
-    registry_json = json.dumps(registry_data)
+    registry_json = json.dumps(registry_data).replace("</", "<\\/")
 
     home_logo = harvest_app_logo_data_uri("home")
     mobile_logo = harvest_app_logo_data_uri("mobile")
@@ -3196,7 +3248,9 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
         .replace("<!--ECOSYSTEM_LINKS-->", eco_links_block)
         .replace("__ENCLAVE_HOME_ICON__", home_icon_html)
         .replace("__ENCLAVE_MOBILE_ICON__", mobile_icon_html)
+        .replace("__ECOSYSTEM_REGISTRY_JSON__", registry_json)
         .replace("/*__ECOSYSTEM_REGISTRY_JSON__*/", registry_json)
+        .replace("__MAP_LAYOUT_DATA_JSON__", map_layout_json)
         .replace("/*__MAP_LAYOUT_DATA_JSON__*/", map_layout_json)
     )
 
