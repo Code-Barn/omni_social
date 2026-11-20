@@ -10,10 +10,13 @@ loading ``templates/core/auth_pkce.py`` by file path.  Run with:
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
+import time
 import types
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -32,6 +35,92 @@ class FakeResponse:
 
     def delete_cookie(self, key: str, domain: str | None = None) -> None:
         self.deleted_cookies.append((key, domain))
+
+
+class FakeJsonResponse(FakeResponse):
+    def __init__(self, data: Any, status: int = 200, **kwargs: Any) -> None:
+        super().__init__()
+        self.data = data
+        self.status_code = status
+
+    @property
+    def status(self) -> int:
+        return self.status_code
+
+
+class FakeCache:
+    def __init__(self) -> None:
+        self._storage: dict[str, str] = {}
+
+    def add(self, key: str, value: str, timeout: int | None = None) -> bool:
+        if key in self._storage:
+            return False
+        self._storage[key] = value
+        return True
+
+    def get(self, key: str, default: Any = None) -> Any:
+        return self._storage.get(key, default)
+
+    def set(self, key: str, value: str, timeout: int | None = None) -> None:
+        self._storage[key] = value
+
+    def clear(self) -> None:
+        self._storage.clear()
+
+
+fake_cache = FakeCache()
+
+
+class FakeUserInstance:
+    def __init__(self, username: str) -> None:
+        self.username = username
+        self.unusable_password = False
+        self.saved = False
+        self.backend = None
+
+    def set_unusable_password(self) -> None:
+        self.unusable_password = True
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.saved = True
+
+
+class FakeUserManager:
+    def __init__(self) -> None:
+        self.users: dict[str, FakeUserInstance] = {}
+        self._target_username: str | None = None
+
+    def filter(self, username: str | None = None, **kwargs: Any) -> FakeUserManager:
+        self._target_username = username
+        return self
+
+    def first(self) -> FakeUserInstance | None:
+        if self._target_username and self._target_username in self.users:
+            return self.users[self._target_username]
+        return None
+
+    def create_user(self, username: str, **kwargs: Any) -> FakeUserInstance:
+        user = FakeUserInstance(username)
+        self.users[username] = user
+        return user
+
+
+fake_user_manager = FakeUserManager()
+
+
+class FakeUserModel:
+    objects = fake_user_manager
+
+    def __init__(self, username: str) -> None:
+        self.username = username
+        self.unusable_password = False
+        self.saved = False
+
+    def set_unusable_password(self) -> None:
+        self.unusable_password = True
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.saved = True
 
 
 class FakeSettings:
@@ -68,17 +157,52 @@ def install_stubs() -> None:
     django_contrib = _module("django.contrib")
     auth = _module("django.contrib.auth")
     django_contrib.auth = auth
-    auth.get_user_model = lambda: object
+    auth.get_user_model = lambda: FakeUserModel
     auth.login = mock.Mock()
     auth.logout = mock.Mock()
 
     backends = _module("django.contrib.auth.backends")
     backends.ModelBackend = type("ModelBackend", (), {})
 
+    django_core = _module("django.core")
+    django_core_cache = _module("django.core.cache")
+    django_core_cache.cache = fake_cache
+    django_core.cache = django_core_cache
+    django.core = django_core
+
+    class BaseView:
+        @classmethod
+        def as_view(cls, **initkwargs: Any):
+            def view(request: Any, *args: Any, **kwargs: Any):
+                self = cls(**initkwargs)
+                return self.dispatch(request, *args, **kwargs)
+
+            return view
+
+        def dispatch(self, request: Any, *args: Any, **kwargs: Any):
+            handler = getattr(self, request.method.lower(), None)
+            if handler is None:
+                return FakeJsonResponse({"error": "method_not_allowed"}, status=405)
+            return handler(request, *args, **kwargs)
+
+    django_views = _module("django.views")
+    django_views.View = BaseView
+    django_views_generic = _module("django.views.generic")
+    django_views_generic.View = BaseView
+    django_views.generic = django_views_generic
+
+    django_views_decorators = _module("django.views.decorators")
+    django_views_decorators_csrf = _module("django.views.decorators.csrf")
+    django_views_decorators_csrf.csrf_exempt = lambda fn: fn
+    django_views_decorators.csrf = django_views_decorators_csrf
+    django_views.decorators = django_views_decorators
+    django.views = django_views
+
     http = _module("django.http")
     http.HttpRequest = type("HttpRequest", (), {})
     http.HttpResponse = FakeResponse
     http.HttpResponseRedirect = FakeResponse
+    http.JsonResponse = FakeJsonResponse
 
     shortcuts = _module("django.shortcuts")
     shortcuts.redirect = lambda url: FakeResponse(url)
@@ -92,6 +216,10 @@ def install_stubs() -> None:
     crypto = _module("django.utils.crypto")
     utils.crypto = crypto
     crypto.get_random_string = lambda size: "x" * size
+
+    django_utils_decorators = _module("django.utils.decorators")
+    django_utils_decorators.method_decorator = lambda dec, name="dispatch": (lambda cls: cls)
+    utils.decorators = django_utils_decorators
 
     requests = _module("requests")
     requests.ConnectionError = type("ConnectionError", (Exception,), {})
@@ -161,6 +289,7 @@ class FakeSession(dict):
     def __init__(self, **values: object) -> None:
         super().__init__(values)
         self.saves = 0
+        self.modified = False
 
     def save(self) -> None:
         self.saves += 1
@@ -181,6 +310,7 @@ class FakeRequest:
         cookies: dict | None = None,
         authenticated: bool = False,
         session: FakeSession | None = None,
+        body: bytes = b"",
     ) -> None:
         self.method = method
         self.path = path
@@ -188,6 +318,7 @@ class FakeRequest:
         self.COOKIES = cookies or {}
         self.user = FakeUser(authenticated)
         self.session = session if session is not None else FakeSession()
+        self.body = body
 
     def get_full_path(self) -> str:
         return self.path
@@ -206,7 +337,14 @@ class BaseTest(unittest.TestCase):
             DEBUG=False,
             LOGIN_REDIRECT_URL="/",
             LOGIN_REDIRECT_URL_FAILURE="/oidc/failure",
+            OIDC_RP_CLIENT_ID="test-satellite-client",
+            OFFLINE_AUTH_FALLBACK_ENABLED=True,
         )
+        fake_cache.clear()
+        fake_user_manager.users.clear()
+        ref.auth.login.reset_mock()
+        ref.auth.logout.reset_mock()
+        ref.logout.reset_mock()
 
 
 class FederatedLogoutTests(BaseTest):
@@ -372,6 +510,292 @@ class SilentCallbackTests(BaseTest):
         view.login_success()
         self.assertNotIn(ref.SESSION_KEY_SSO_SILENT_ATTEMPTED, session)
         self.assertNotIn(ref.SESSION_KEY_SSO_SILENT_INFLIGHT, session)
+
+
+def _b58encode(b: bytes) -> str:
+    alphabet = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+    n = int.from_bytes(b, "big")
+    res = []
+    while n > 0:
+        n, r = divmod(n, 58)
+        res.append(alphabet[r])
+    pad = len(b) - len(b.lstrip(b"\x00"))
+    return (alphabet[0] * pad) + "".join(reversed(res))
+
+
+def _make_offline_vp(
+    *,
+    client_id: str = "test-satellite-client",
+    challenge: str = "test_challenge_nonce_12345",
+    issued_at: int | None = None,
+    expires_at: int | None = None,
+    holder_override: str | None = None,
+    tamper_sig: bool = False,
+    extra_vp_fields: dict | None = None,
+):
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    priv = Ed25519PrivateKey.generate()
+    raw_pub = priv.public_key().public_bytes_raw()
+    holder = holder_override or ("did:key:z" + _b58encode(b"\xed\x01" + raw_pub))
+
+    now = int(time.time())
+    iat = issued_at if issued_at is not None else now
+    exp = expires_at if expires_at is not None else (iat + 300)
+
+    vp: dict[str, Any] = {
+        "@context": ["https://www.w3.org/2018/credentials/v1"],
+        "type": ["VerifiablePresentation"],
+        "holder": holder,
+        "issuer": holder,
+        "challenge": challenge,
+        "audience": client_id,
+        "issued_at": iat,
+        "expires_at": exp,
+        "verifiableCredential": [],
+    }
+    if extra_vp_fields:
+        vp.update(extra_vp_fields)
+
+    canon_keys = [
+        "@context",
+        "type",
+        "holder",
+        "challenge",
+        "audience",
+        "issued_at",
+        "expires_at",
+        "verifiableCredential",
+        "issuer",
+    ]
+    canon_dict = {k: vp[k] for k in canon_keys if k in vp}
+    canon_bytes = json.dumps(canon_dict, separators=(",", ":")).encode("utf-8")
+    sig = priv.sign(canon_bytes)
+    sig_val = "00" * 64 if tamper_sig else sig.hex()
+
+    vp["proof"] = {
+        "type": "Ed25519Signature2020",
+        "proofValue": sig_val,
+    }
+    return priv, holder, challenge, vp
+
+
+class PKCEOIDCOfflineFallbackViewTests(BaseTest):
+    def test_valid_offline_vp_acceptance(self):
+        priv, holder, challenge, vp = _make_offline_vp()
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        view = ref.PKCEOIDCOfflineFallbackView.as_view()
+        resp = view(req)
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.data.get("status"), "ok")
+        self.assertTrue(resp.data.get("authenticated"))
+        self.assertEqual(resp.data.get("auth_method"), "did:offline_enclave")
+        self.assertEqual(resp.data.get("account_tier"), "sovereign")
+        self.assertEqual(resp.data.get("offline_session_expires_at"), vp["expires_at"])
+
+        # Session assertions
+        self.assertEqual(req.session.get("auth_method"), "did:offline_enclave")
+        self.assertEqual(req.session.get("account_tier"), "sovereign")
+        self.assertEqual(req.session.get("offline_session_expires_at"), vp["expires_at"])
+        self.assertTrue(req.session.get("is_sovereign"))
+        self.assertTrue(req.session.get("offline_enclave_active"))
+
+        # Auth login called
+        ref.auth.login.assert_called_once()
+
+    def test_audience_mismatch_rejection(self):
+        priv, holder, challenge, vp = _make_offline_vp(client_id="mismatched-client-id")
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.data.get("error"), "invalid_grant")
+        self.assertIn("Audience mismatch", resp.data.get("message", ""))
+        ref.auth.login.assert_not_called()
+
+    def test_ttl_exceeding_300s_rejection(self):
+        now = int(time.time())
+        priv, holder, challenge, vp = _make_offline_vp(issued_at=now, expires_at=now + 301)
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.data.get("error"), "invalid_grant")
+        self.assertIn("Assertion TTL", resp.data.get("message", ""))
+
+    def test_expired_assertion_rejection(self):
+        now = int(time.time())
+        priv, holder, challenge, vp = _make_offline_vp(issued_at=now - 200, expires_at=now - 50)
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.data.get("error"), "invalid_grant")
+        self.assertIn("expired", resp.data.get("message", "").lower())
+
+    def test_nonce_replay_rejection(self):
+        priv, holder, challenge, vp = _make_offline_vp(challenge="single_use_nonce_replay_test")
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+
+        # First attempt: succeeds
+        req1 = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+        resp1 = ref.PKCEOIDCOfflineFallbackView.as_view()(req1)
+        self.assertEqual(resp1.status_code, 200)
+
+        # Second attempt with same challenge: fails closed
+        req2 = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+        resp2 = ref.PKCEOIDCOfflineFallbackView.as_view()(req2)
+        self.assertEqual(resp2.status_code, 400)
+        self.assertEqual(resp2.data.get("error"), "invalid_grant")
+        self.assertIn("replay", resp2.data.get("message", "").lower())
+
+    def test_tampered_signature_rejection(self):
+        priv, holder, challenge, vp = _make_offline_vp(tamper_sig=True)
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 400)
+        self.assertEqual(resp.data.get("error"), "invalid_grant")
+        self.assertIn("signature verification failed", resp.data.get("message", "").lower())
+
+    def test_unsupported_did_method_rejection(self):
+        for bad_did in ("did:web:iyou.me:user:123", "did:key:zQ3shokFsqAsjptSnj8UuqKDPK"):
+            with self.subTest(did=bad_did):
+                priv, holder, challenge, vp = _make_offline_vp(holder_override=bad_did)
+                body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+                req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+                resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+                self.assertEqual(resp.status_code, 400)
+                self.assertEqual(resp.data.get("error"), "invalid_grant")
+
+    def test_dependent_claims_fail_closed_rejection(self):
+        # VP with dep.* top-level claim
+        priv, holder, challenge, vp = _make_offline_vp(extra_vp_fields={"dep.guardian": "did:key:z6Mk..."})
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.data.get("error"), "dependent_claims_offline_prohibited")
+
+        # VP with nested dep.* inside verifiableCredential
+        priv, holder, challenge, vp2 = _make_offline_vp(
+            extra_vp_fields={"verifiableCredential": [{"dep_minor_flag": True}]}
+        )
+        body2 = json.dumps({"vp": vp2, "challenge": challenge}).encode("utf-8")
+        req2 = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body2)
+
+        resp2 = ref.PKCEOIDCOfflineFallbackView.as_view()(req2)
+        self.assertEqual(resp2.status_code, 403)
+        self.assertEqual(resp2.data.get("error"), "dependent_claims_offline_prohibited")
+
+    def test_dependent_session_keys_stripped(self):
+        priv, holder, challenge, vp = _make_offline_vp()
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        session = FakeSession(
+            **{
+                "dep.slot_id": "slot_123",
+                "dep_claims": {"age": "minor"},
+                "dependent_claims": True,
+                "keep_me": "persisted",
+            }
+        )
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body, session=session)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 200)
+        self.assertNotIn("dep.slot_id", req.session)
+        self.assertNotIn("dep_claims", req.session)
+        self.assertNotIn("dependent_claims", req.session)
+        self.assertEqual(req.session.get("keep_me"), "persisted")
+
+    def test_disabled_by_setting(self):
+        settings.set(OFFLINE_AUTH_FALLBACK_ENABLED=False)
+        priv, holder, challenge, vp = _make_offline_vp()
+        body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 403)
+        self.assertEqual(resp.data.get("error"), "offline_fallback_disabled")
+
+
+class OfflineSessionExpiryMiddlewareTests(BaseTest):
+    def _middleware(self):
+        seen = []
+        mw = ref.OfflineSessionExpiryMiddleware(lambda request: seen.append(request) or "passthrough")
+        return mw, seen
+
+    def test_automatic_logout_upon_offline_session_expiry(self):
+        mw, seen = self._middleware()
+        expired_ts = time.time() - 10
+        session = FakeSession(
+            **{
+                "auth_method": "did:offline_enclave",
+                "offline_session_expires_at": expired_ts,
+            }
+        )
+        req = FakeRequest(session=session)
+        with mock.patch.object(ref, "logout") as local_logout:
+            result = mw(req)
+        self.assertEqual(result, "passthrough")
+        local_logout.assert_called_once_with(req)
+
+    def test_no_logout_when_offline_session_active(self):
+        mw, seen = self._middleware()
+        future_ts = time.time() + 200
+        session = FakeSession(
+            **{
+                "auth_method": "did:offline_enclave",
+                "offline_session_expires_at": future_ts,
+            }
+        )
+        req = FakeRequest(session=session)
+        with mock.patch.object(ref, "logout") as local_logout:
+            result = mw(req)
+        self.assertEqual(result, "passthrough")
+        local_logout.assert_not_called()
+
+    def test_no_logout_for_standard_sessions(self):
+        mw, seen = self._middleware()
+        session = FakeSession(
+            **{
+                "auth_method": "oidc",
+                "offline_session_expires_at": time.time() - 10,
+            }
+        )
+        req = FakeRequest(session=session)
+        with mock.patch.object(ref, "logout") as local_logout:
+            result = mw(req)
+        self.assertEqual(result, "passthrough")
+        local_logout.assert_not_called()
+
+    def test_middleware_strips_dependent_session_keys_in_offline_session(self):
+        mw, seen = self._middleware()
+        future_ts = time.time() + 200
+        session = FakeSession(
+            **{
+                "auth_method": "did:offline_enclave",
+                "offline_session_expires_at": future_ts,
+                "dep.role": "dependent",
+                "dep_profile": "minor",
+                "normal_key": "safe",
+            }
+        )
+        req = FakeRequest(session=session)
+        with mock.patch.object(ref, "logout"):
+            mw(req)
+        self.assertNotIn("dep.role", req.session)
+        self.assertNotIn("dep_profile", req.session)
+        self.assertEqual(req.session.get("normal_key"), "safe")
 
 
 class MirrorTests(unittest.TestCase):
