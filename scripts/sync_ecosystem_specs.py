@@ -45,6 +45,7 @@ SPEC_FILES = [
     ("docs/specs/CREATOR_ECOSYSTEM_SPEC.md", "CREATOR_ECOSYSTEM_SPEC.md"),
     ("docs/specs/COMMUNICATION_ESCALATION_SPEC.md", "COMMUNICATION_ESCALATION_SPEC.md"),
     ("docs/specs/SOVEREIGN_ENCLAVE_CORE_SPEC.md", "SOVEREIGN_ENCLAVE_CORE_SPEC.md"),
+    ("docs/specs/ENCLAVE_VISUAL_LANGUAGE_SPEC.md", "ENCLAVE_VISUAL_LANGUAGE_SPEC.md"),
     ("templates/core/auth_pkce.py", "auth_pkce.py"),
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
 ]
