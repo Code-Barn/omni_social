@@ -178,6 +178,7 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 - `docs/satellite-coordination.md` — ticketing index and active coordinations
 - `TODO.md` — master bird's-eye tracker
 - `docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md` — canonical open peer federation & storage protocol spec
+- `docs/specs/SOVEREIGN_ENCLAVE_CORE_SPEC.md` — canonical sovereign enclave contract (`OMNI-ENCLAVE-SPEC-V1`) across `iyou_home`, `iyou_mobile_swift`, and `iyou_mobile_kotlin`
 - `docs/DEVELOPER_TRANSLATION_MANUAL.md` — developer translation manual & onboarding guide
 - `docs/strategy/SWOT.md` — information security SWOT analysis
 - `docs/strategy/SECURITY_HARDENING.md` — prioritized security roadmap (SEC-001 through SEC-008)

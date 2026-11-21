@@ -44,6 +44,7 @@ SPEC_FILES = [
     ("docs/specs/BRAND_ASSET_STANDARDIZATION_SPEC.md", "BRAND_ASSET_STANDARDIZATION_SPEC.md"),
     ("docs/specs/CREATOR_ECOSYSTEM_SPEC.md", "CREATOR_ECOSYSTEM_SPEC.md"),
     ("docs/specs/COMMUNICATION_ESCALATION_SPEC.md", "COMMUNICATION_ESCALATION_SPEC.md"),
+    ("docs/specs/SOVEREIGN_ENCLAVE_CORE_SPEC.md", "SOVEREIGN_ENCLAVE_CORE_SPEC.md"),
     ("templates/core/auth_pkce.py", "auth_pkce.py"),
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
 ]
@@ -70,6 +71,8 @@ TARGET_REPOS = [
     "/Users/macuser/CODE_BASE/iyou_home",
     "/Users/macuser/CODE_BASE/did_rust",
     "/Users/macuser/CODE_BASE/iyou_mobile",
+    "/Users/macuser/CODE_BASE/iyou_mobile_swift",
+    "/Users/macuser/CODE_BASE/iyou_mobile_kotlin",
     "/Users/macuser/CODE_BASE/iyou_draw",
     "/Users/macuser/CODE_BASE/iyou_life",
     "/Users/macuser/CODE_BASE/iyou_walk",
