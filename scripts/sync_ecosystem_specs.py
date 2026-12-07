@@ -30,6 +30,7 @@ SPEC_FILES = [
     ("docs/OMNI_SOCIAL_PEER_FEDERATION_SPEC.md", "OMNI_SOCIAL_PEER_FEDERATION_SPEC.md"),
     ("docs/specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md", "DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md"),
     ("docs/specs/RFC-006-universal-profile-metadata.md", "RFC-006-universal-profile-metadata.md"),
+    ("docs/specs/RFC-007-unified-identity-enclave-and-trust-lens.md", "RFC-007-unified-identity-enclave-and-trust-lens.md"),
     ("docs/DEVELOPER_TRANSLATION_MANUAL.md", "DEVELOPER_TRANSLATION_MANUAL.md"),
     ("docs/satellite-coordination.md", "satellite-coordination.md"),
     ("docs/ecosystem_shared/LONG_TERM_AUTH_TOPOLOGY.md", "LONG_TERM_AUTH_TOPOLOGY.md"),
@@ -47,7 +48,10 @@ SPEC_FILES = [
     ("docs/specs/SOVEREIGN_ENCLAVE_CORE_SPEC.md", "SOVEREIGN_ENCLAVE_CORE_SPEC.md"),
     ("docs/specs/ENCLAVE_VISUAL_LANGUAGE_SPEC.md", "ENCLAVE_VISUAL_LANGUAGE_SPEC.md"),
     ("templates/core/auth_pkce.py", "auth_pkce.py"),
+    ("templates/core/identity_context.py", "identity_context.py"),
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
+    ("templates/utils/bridge_client.js", "bridge_client.js"),
+    ("templates/utils/trust_lens.js", "trust_lens.js"),
 ]
 
 # Target repos — absolute paths.  The script skips any that don't exist

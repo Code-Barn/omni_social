@@ -14,7 +14,11 @@
     var SOCKET_POLL_TIMEOUT = 6000;
     var ALIAS_DEBOUNCE_MS = 200;
     var ALIAS_CONNECT_POLL_MAX_ATTEMPTS = 60;
+    var MAX_RESOLVE_KEYS = 256;
     var PERSONA_QUERY_TIMEOUT_MS = 2500;
+    var OMNI_RELAYS_KEY = "omni_relays";
+    var OMNI_ACTIVE_PERSONA_KEY = "omni_active_persona";
+    var OMNI_DASHBOARD_TAB_KEY = "omni_dashboard_active_tab";
 
     // The sovereign local relay (ws://127.0.0.1:9003) is only included on a local
     // HTTP dev origin; over HTTPS we rely solely on the secure public pool.
@@ -79,10 +83,12 @@
         if (typeof window !== "undefined" && window.relayPool && typeof window.relayPool.getRelays === "function") {
             return sanitizeRelays(window.relayPool.getRelays());
         }
-        var stored = localStorage.getItem("wun_relays");
-        if (stored) {
-            try { return sanitizeRelays(JSON.parse(stored)); } catch (e) { /* ignore */ }
-        }
+        try {
+            var stored = localStorage.getItem(OMNI_RELAYS_KEY);
+            if (stored) {
+                return sanitizeRelays(JSON.parse(stored));
+            }
+        } catch (e) { /* ignore */ }
         return sanitizeRelays(DEFAULT_RELAYS);
     }
 
@@ -96,7 +102,9 @@
     }
 
     function setRelays(list) {
-        localStorage.setItem("wun_relays", JSON.stringify(list));
+        try {
+            localStorage.setItem(OMNI_RELAYS_KEY, JSON.stringify(list));
+        } catch (e) { /* ignore */ }
     }
 
     function uuidv4() {
@@ -229,11 +237,12 @@
         this.isProcessing = false;
         this.pendingSignedPayload = null;
         this._onMessage = null;
-        // Project Zero Trust Lens alias store (purely in-memory, never persisted)
-        this._aliasCache = new Map();          // normalized key -> { nickname, trust_level, badge } | null
+        // Project Zero Trust Lens alias store (strictly in-memory Map, never persisted)
+        this._aliasCache = new Map();          // normalized key -> { nickname, trust_level, badge, is_blocked } | null
         this._aliasQueue = new Set();          // normalized keys awaiting dispatch
-        this._aliasWaiters = [];               // pending Promise resolve callbacks
-        this._aliasPendingBatches = [];        // FIFO of { keys, waiters } sent over the wire
+        this._aliasInFlight = new Map();       // normalized key -> Promise<entry | null> (single-flight dedupe)
+        this._aliasInFlightResolvers = new Map(); // normalized key -> [resolve callbacks]
+        this._aliasPendingBatches = [];        // FIFO of { keys } sent over the wire
         this._aliasTimer = null;
         this._personaQueryTimer = null;        // enclave persona list query timeout
         this._personaQueryActive = false;      // waiting on an enclave persona list response
@@ -250,39 +259,62 @@
 
     /**
      * Resolve peer aliases via the iyou_home Contact Enclave bridge.
-     * Returns a Promise resolving to a matches dictionary keyed by the
-     * normalized queried pubkey: { "<key>": { nickname, trust_level, badge } }.
-     * Keys absent from the result were unknown to the enclave (negative-cached).
+     * Single-flight batched (chunks <= 256 keys per RESOLVE_PEER_ALIASES frame)
+     * with strictly in-memory Map caching (never persisted to Web Storage).
+     * Returns a Promise resolving to { "<normalizedKey>": { nickname, trust_level, badge, is_blocked } }.
      */
     TauriBridgeClient.prototype.resolvePeerAliases = function (pubkeys) {
         var self = this;
         var tokens = Array.isArray(pubkeys) ? pubkeys : [pubkeys];
+        var requested = [];
+        var seenReq = new Set();
         var hits = {};
-        var misses = [];
+        var pendingPromises = [];
 
         tokens.forEach(function (raw) {
             var key = self._normalizeAliasKey(raw);
-            if (!key) return;
+            if (!key || seenReq.has(key)) return;
+            seenReq.add(key);
+            requested.push(key);
+
             if (self._aliasCache.has(key)) {
                 var cached = self._aliasCache.get(key);
                 if (cached) hits[key] = cached;
-            } else {
-                self._aliasQueue.add(key);
-                misses.push(key);
+                return;
             }
+
+            if (self._aliasInFlight.has(key)) {
+                pendingPromises.push(self._aliasInFlight.get(key));
+                return;
+            }
+
+            var p = new Promise(function (resolve) {
+                var list = self._aliasInFlightResolvers.get(key) || [];
+                list.push(resolve);
+                self._aliasInFlightResolvers.set(key, list);
+            });
+            self._aliasInFlight.set(key, p);
+            self._aliasQueue.add(key);
+            pendingPromises.push(p);
         });
 
-        if (misses.length === 0) {
+        if (pendingPromises.length === 0) {
             return Promise.resolve(hits);
         }
 
-        return new Promise(function (resolve) {
-            self._aliasWaiters.push(resolve);
-            if (self._aliasTimer === null) {
-                self._aliasTimer = setTimeout(function () {
-                    self._flushAliasQueue();
-                }, ALIAS_DEBOUNCE_MS);
-            }
+        if (this._aliasQueue.size > 0 && this._aliasTimer === null) {
+            this._aliasTimer = setTimeout(function () {
+                self._flushAliasQueue();
+            }, ALIAS_DEBOUNCE_MS);
+        }
+
+        return Promise.all(pendingPromises).then(function () {
+            var merged = {};
+            requested.forEach(function (key) {
+                var entry = self._aliasCache.get(key);
+                if (entry) merged[key] = entry;
+            });
+            return merged;
         });
     };
 
@@ -290,31 +322,49 @@
         return this._aliasPendingBatches.length > 0;
     };
 
+    TauriBridgeClient.prototype._settleAliasKey = function (key, value) {
+        if (value !== undefined) {
+            this._aliasCache.set(key, value);
+        }
+        var resolvers = this._aliasInFlightResolvers.get(key) || [];
+        this._aliasInFlightResolvers.delete(key);
+        this._aliasInFlight.delete(key);
+        resolvers.forEach(function (fn) {
+            try { fn(value || null); } catch (e) { /* ignore */ }
+        });
+    };
+
     TauriBridgeClient.prototype._flushAliasQueue = function () {
         this._aliasTimer = null;
         var self = this;
-        var keys = Array.from(this._aliasQueue);
+        var allKeys = Array.from(this._aliasQueue);
         this._aliasQueue.clear();
 
-        var waiters = this._aliasWaiters.splice(0, this._aliasWaiters.length);
-        if (keys.length === 0) {
-            waiters.forEach(function (w) { w({}); });
-            return;
+        if (allKeys.length === 0) return;
+
+        // Chunk strictly to <= MAX_RESOLVE_KEYS (256) per wire frame
+        var chunks = [];
+        for (var i = 0; i < allKeys.length; i += MAX_RESOLVE_KEYS) {
+            chunks.push(allKeys.slice(i, i + MAX_RESOLVE_KEYS));
         }
 
-        this._aliasPendingBatches.push({ keys: keys, waiters: waiters });
+        chunks.forEach(function (keys) {
+            self._aliasPendingBatches.push({ keys: keys });
+        });
 
-        var dispatch = function () {
-            try {
-                self.socket.send(JSON.stringify({ type: "RESOLVE_PEER_ALIASES", pubkeys: keys }));
-            } catch (err) {
-                console.error("Failed to send RESOLVE_PEER_ALIASES:", err);
-                self._failAliasBatch(self._dequeueAliasBatch(keys));
-            }
+        var dispatchAll = function () {
+            chunks.forEach(function (keys) {
+                try {
+                    self.socket.send(JSON.stringify({ type: "RESOLVE_PEER_ALIASES", pubkeys: keys }));
+                } catch (err) {
+                    console.error("Failed to send RESOLVE_PEER_ALIASES:", err);
+                    self._failAliasBatch(self._dequeueAliasBatch(keys));
+                }
+            });
         };
 
         if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-            dispatch();
+            dispatchAll();
             return;
         }
 
@@ -324,10 +374,12 @@
             attempts++;
             if (self.socket && self.socket.readyState === WebSocket.OPEN) {
                 clearInterval(pollSocket);
-                dispatch();
+                dispatchAll();
             } else if (attempts >= ALIAS_CONNECT_POLL_MAX_ATTEMPTS) {
                 clearInterval(pollSocket);
-                self._failAliasBatch(self._dequeueAliasBatch(keys));
+                chunks.forEach(function (keys) {
+                    self._failAliasBatch(self._dequeueAliasBatch(keys));
+                });
             }
         }, SOCKET_POLL_INTERVAL);
     };
@@ -344,9 +396,11 @@
     };
 
     TauriBridgeClient.prototype._failAliasBatch = function (batch) {
-        if (!batch || !batch.waiters) return;
-        batch.waiters.forEach(function (w) {
-            try { w({}); } catch (e) { /* ignore */ }
+        if (!batch || !batch.keys) return;
+        var self = this;
+        batch.keys.forEach(function (key) {
+            // Do not negative-cache on transport failure so later reconnects can retry
+            self._settleAliasKey(key, undefined);
         });
     };
 
@@ -354,30 +408,40 @@
         var self = this;
         var matches = message.matches || {};
         var unknown = message.unknown || [];
-        var waiters = [];
+        var settled = new Set();
 
         Object.keys(matches).forEach(function (key) {
             var normalized = self._normalizeAliasKey(key);
-            self._aliasCache.set(normalized, matches[key]);
+            settled.add(normalized);
+            self._settleAliasKey(normalized, matches[key]);
         });
         unknown.forEach(function (key) {
-            self._aliasCache.set(self._normalizeAliasKey(key), null);
+            var normalized = self._normalizeAliasKey(key);
+            settled.add(normalized);
+            self._settleAliasKey(normalized, null);
         });
 
         var batch = this._aliasPendingBatches.shift();
-        if (batch && batch.waiters) {
-            waiters = batch.waiters;
-        } else {
-            waiters = this._aliasWaiters.splice(0, this._aliasWaiters.length);
+        if (batch && batch.keys) {
+            batch.keys.forEach(function (key) {
+                if (!settled.has(key)) {
+                    self._settleAliasKey(key, null);
+                }
+            });
         }
-        waiters.forEach(function (w) {
-            try { w(matches); } catch (e) { /* ignore */ }
-        });
     };
 
     TauriBridgeClient.prototype.clearAliasCache = function () {
+        var self = this;
+        if (this._aliasTimer) {
+            clearTimeout(this._aliasTimer);
+            this._aliasTimer = null;
+        }
+        var inFlightKeys = Array.from(this._aliasInFlightResolvers.keys());
+        inFlightKeys.forEach(function (k) { self._settleAliasKey(k, undefined); });
         this._aliasCache.clear();
         this._aliasQueue.clear();
+        this._aliasPendingBatches = [];
     };
 
     TauriBridgeClient.prototype.getBridgeUrl = function () {
@@ -469,7 +533,7 @@
 
     TauriBridgeClient.prototype.hydrateCachedPersona = function () {
         try {
-            var raw = localStorage.getItem('wun_active_persona');
+            var raw = localStorage.getItem(OMNI_ACTIVE_PERSONA_KEY);
             if (!raw) return;
             var cached = JSON.parse(raw);
             if (!cached || !cached.did) return;
@@ -483,7 +547,7 @@
         if (!profile) return;
         if (profile && profile.did) {
             try {
-                localStorage.setItem('wun_active_persona', JSON.stringify({
+                localStorage.setItem(OMNI_ACTIVE_PERSONA_KEY, JSON.stringify({
                     name: profile.name || profile.profile_name || profile.label || '',
                     handle: profile.handle || '',
                     level: profile.level !== undefined ? profile.level : profile.derivation_index,
@@ -766,24 +830,28 @@
                 var prof = message.profile || message.active_profile || message.persona;
                 if (prof) {
                     var previousPubkey = window.activeProfile ? (window.activeProfile.nostr_pubkey_hex || window.activeProfile.pubkey_hex) : null;
+                    var previousDid = window.activeProfile ? window.activeProfile.did : null;
                     window.activeProfile = prof;
                     this.updateActivePersonaUI(prof);
                     this.handlePersonaChanged(prof);
                     if (window.enclavePersonas && window.enclavePersonas.length > 0) {
                         this.renderPersonaDropdownList(window.enclavePersonas);
                     }
-                    window.dispatchEvent(new CustomEvent('persona:changed', { detail: prof }));
+                    window.dispatchEvent(new CustomEvent("meshProfileSync", { detail: prof }));
+                    window.dispatchEvent(new CustomEvent("persona:changed", { detail: prof }));
 
                     var newPubkey = prof.nostr_pubkey_hex || prof.pubkey_hex;
-                    if (previousPubkey && newPubkey && previousPubkey !== newPubkey) {
-                        // Identity switch: local trust view is stale, invalidate and re-scan.
+                    var identityChanged =
+                        (previousPubkey && newPubkey && previousPubkey !== newPubkey) ||
+                        (previousDid && prof.did && previousDid !== prof.did);
+                    if (identityChanged) {
                         this.clearAliasCache();
-                        if (window.trustLens && typeof window.trustLens.reset === "function") {
-                            window.trustLens.reset();
-                        }
-                        if (window.trustLens && typeof window.trustLens.scan === "function") {
-                            window.trustLens.scan();
-                        }
+                    }
+                    if (window.trustLens && typeof window.trustLens.reset === "function") {
+                        window.trustLens.reset();
+                    }
+                    if (window.trustLens && typeof window.trustLens.scan === "function") {
+                        window.trustLens.scan();
                     }
                 }
                 return;
@@ -1122,11 +1190,13 @@
             window.location.hash = "#" + tabName;
         }
         try {
-            localStorage.setItem("wun_dashboard_active_tab", tabName);
+            localStorage.setItem(OMNI_DASHBOARD_TAB_KEY, tabName);
         } catch (e) { /* ignore */ }
     }
 
     // ---------- Persona Switcher API ----------
+    // Note: _persona_enclave.html is the sole owner of window.togglePersonaDropdown
+    // and document click-outside dismissal (RFC-007 §6).
 
     window.switchPersona = function (profileId) {
         var socket = window.activeFeedSocket || (window.bridgeClient && window.bridgeClient.socket);
@@ -1144,35 +1214,6 @@
         var btn = document.getElementById('persona-switcher-btn');
         if (btn) btn.setAttribute('aria-expanded', 'false');
     };
-
-    function togglePersonaDropdown() {
-        var dropdown = document.getElementById('persona-switcher-dropdown');
-        var btn = document.getElementById('persona-switcher-btn');
-        if (!dropdown) return;
-        var isHidden = dropdown.classList.contains('hidden');
-        if (isHidden) {
-            dropdown.classList.remove('hidden');
-            if (btn) btn.setAttribute('aria-expanded', 'true');
-            var client = window.bridgeClient;
-            if (client && typeof client.queryVaultPersonas === "function") {
-                client.queryVaultPersonas();
-            }
-        } else {
-            dropdown.classList.add('hidden');
-            if (btn) btn.setAttribute('aria-expanded', 'false');
-        }
-    }
-    window.togglePersonaDropdown = togglePersonaDropdown;
-
-    document.addEventListener('click', function (e) {
-        var container = document.getElementById('persona-switcher-container');
-        var dropdown = document.getElementById('persona-switcher-dropdown');
-        var btn = document.getElementById('persona-switcher-btn');
-        if (dropdown && container && !container.contains(e.target)) {
-            dropdown.classList.add('hidden');
-            if (btn) btn.setAttribute('aria-expanded', 'false');
-        }
-    });
 
     // ---------- Public API ----------
 

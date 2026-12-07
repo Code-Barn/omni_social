@@ -585,38 +585,29 @@ To prevent satellite post composers and action forms (e.g., `iyou_wun`, `iyou_po
 
 ---
 
-## 6. Handle Resolution & Context Processor Pattern
+## 6. Handle Resolution & Context Processor Pattern (`RFC-007`)
 
-### 6.1 Context Processor Priority (`user_identity(request)`)
-Identity display labels in satellite templates are resolved through the canonical context processor according to a strict 4-tier fallback priority:
+> **Canonical Reference:** See [`RFC-007-unified-identity-enclave-and-trust-lens.md`](RFC-007-unified-identity-enclave-and-trust-lens.md) (`OMNI-IDENTITY-ENCLAVE-V1`) for the authoritative lexicon, session hydration pipeline, extensible `enclave_protocol_identifiers` row contract, app-agnostic `bridge_client.js`, and unified in-memory `trust_lens.js`.
+
+### 6.1 Canonical Context Processor (`omni_identity_context` in `identity_context.py`)
+Satellites MUST NOT roll bespoke session parsers for `_persona_enclave.html`. Instead, register the canonical drop-in context processor synced from `omni_social/templates/core/identity_context.py` (`docs/ecosystem_shared/identity_context.py`):
 
 ```python
-def user_identity(request):
-    if not request.user.is_authenticated:
-        return {"user_display_label": "", "current_session_did": ""}
-
-    deck = UserLinkDeck.objects.filter(user=request.user).first()
-    handle = f"@{deck.handle.lstrip('@')}" if deck and deck.handle else ""
-
-    persona_name = request.session.get("active_persona_name", "")
-    level = request.session.get("active_persona_level", 1)
-
-    # Resolution Priority
-    if handle:
-        display_label = handle                            # Priority 1: @handle
-    elif persona_name:
-        display_label = f"{persona_name} (L{level})"     # Priority 2: Persona from session
-    elif level == 1:
-        display_label = "Primary Identity (L1)"          # Priority 3: Default primary
-    else:
-        display_label = f"{request.user.username[:16]}... (L{level})" # Priority 4: DID prefix
-
-    return {
-        "user_display_label": display_label,
-        "current_session_did": request.user.username,
-        # ...
-    }
+# config/settings.py
+TEMPLATES[0]["OPTIONS"]["context_processors"] += [
+    "apps.core.identity_context.omni_identity_context",
+]
 ```
+
+`omni_identity_context(request)` resolves identity with strict priority and zero external pip dependencies:
+
+1. **`user_did` / `current_session_did`:** `session["user_did"]` → `session["custodial_did"]` → `user.username` (only if `did:`-prefixed).
+2. **`account_tier` & `is_custodial`:** `did:key:` defaults to `"sovereign"` (`is_custodial = False`); `did:web:` defaults to `"managed_free"` (`is_custodial = True`).
+3. **Fail-Open Lazy Hydration (300s TTL):** Refreshes `user_handle`, `user_nip05`, `user_display_name`, `user_avatar_url`, `active_persona_level`, and `nostr_pubkey_hex` via `GET {IYOU_LINK_BASE_URL}/api/deck/by-did/<did>/` (1.5s timeout, gated by `IYOU_LINK_BY_DID_ENABLED`).
+4. **Strict Secp256k1 Key Rule:** `nostr_pubkey_hex` MUST be a validated 64-char lowercase Secp256k1 x-only hex key; `user_npub` is encoded via pure-Python Bech32 `hex_to_npub()`. Nostr keys are **never** derived from Ed25519 `did:key:z6Mk...` bytes.
+5. **Display Priority (`user_display_label` & Header Pill):** `@handle` → local persona name (`user_display_name`) → truncated Root DID (`user_did`) → `"Sovereign Key"`.
+6. **URL-Safe Profile Slug (`enclave_profile_slug`):** `user_handle or user_did` — never a raw 64-hex JID or spaced display label.
+7. **Extensible Protocol Rows (`enclave_protocol_identifiers`):** Defaults to `[]`; app-specific context processors or views append `{"id", "label", "value", "copyable", "status", "hint"}` entries (with backwards-compatible fallback for `user_jid` and `user_npub`).
 
 ### 6.2 Client-Side Handle Preservation (`bridge_client.js`)
 When the desktop bridge connects via WebSocket, empty or unassigned profile metadata must **never** wipe out a valid server-rendered `@handle`.
