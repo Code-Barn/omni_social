@@ -434,10 +434,10 @@ To optimize performance and eliminate loading high-res square master assets (~51
   ```
   This ensures satellites that haven't generated `logo_square_sm.png` yet safely resolve to `logo_square.png` without displaying a broken image box.
 
-**Dual Light/Dark Logos (`dual_logo=True`, e.g. `iyou_dine` and `iyou_clar` with `logo_light.png`/`logo_square_light.png` + `logo_dark.png`/`logo_square_dark.png`)**: When `APP_FEATURE_MATRIX[slug]["dual_logo"]` is `True`, the generator emits two images with pure-CSS theme toggling in both Layer 1 and Layer 3 (no JS):
+**Dual Light/Dark Logos (`dual_logo=True`, e.g. `iyou_dine` and `iyou_clar` with `logo_light.png`/`logo_square_light.png` + `logo_dark.png`/`logo_square_dark.png`)**: When `APP_FEATURE_MATRIX[slug]["dual_logo"]` is `True`, the generator emits two images with pure-CSS theme toggling in both Layer 1 and Layer 3 (no JS), locked to the identical canonical **44–48px (`w-11 h-11 sm:w-12 sm:h-12 rounded-xl`)** `iyou_wun` header stamp:
 ```html
-<img src="{% static 'img/logo_light.png' %}" class="block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200" alt="dine">
-<img src="{% static 'img/logo_dark.png' %}" class="hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800" alt="dine">
+<img src="{% static 'img/logo_light.png' %}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden" alt="dine">
+<img src="{% static 'img/logo_dark.png' %}" class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block" alt="dine">
 ```
 - `logo_light.png` / `logo_square_light.png` (`block dark:hidden`) renders on light surfaces; `logo_dark.png` / `logo_square_dark.png` (`hidden dark:block`) renders on dark surfaces.
 - Layer 3 (`_footer.html`) mirrors the same pair at footer scale (`h-20 w-20 sm:h-24 sm:w-24 rounded-2xl`).
@@ -928,7 +928,7 @@ left brand lockup and `min-w-0 shrink` on the right control cluster:
 ```html
 <header id="layer-1-standard-header" class="relative z-30 ...">
   <div class="w-full max-w-7xl mx-auto px-2 sm:px-3 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
-    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">... brand (shrink-0) ...</div>
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">... brand (shrink-0, w-11 h-11 sm:w-12 sm:h-12 rounded-xl) ...</div>
     <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">... controls ...</div>
   </div>
 </header>

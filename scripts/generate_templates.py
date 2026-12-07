@@ -708,8 +708,8 @@ DEFAULT_L1_CONFIG = {
     "dual_logo": False,
     "logo_light_src": "img/logo_light.png",
     "logo_dark_src": "img/logo_dark.png",
-    "logo_header_class_light": "block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200",
-    "logo_header_class_dark": "hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800",
+    "logo_header_class_light": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden",
+    "logo_header_class_dark": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block",
     "logo_footer_class_light": "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-200 group-hover:scale-105 transition-transform duration-200",
     "logo_footer_class_dark": "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-contain shadow-md border border-slate-800 group-hover:scale-105 transition-transform duration-200",
 }
@@ -742,6 +742,9 @@ APP_FEATURE_MATRIX = {
         "domain_badge": "MESSENGER",
         "show_geo_scope": False,
         "show_profile_edit": False,
+    },
+    "link": {
+        "show_notifications": False,
     },
     "clar": {
         "domain_badge": "DIRECTORY LEDGER",
@@ -2806,7 +2809,7 @@ STANDARD_HEADER = '''\
   <div class="w-full max-w-7xl mx-auto px-2 sm:px-3 h-16 flex items-center justify-between gap-1.5 sm:gap-3">
 
     <!-- Left: Brand Lockup & Sibling Domain Badge / Geographic Scope Capsule -->
-    <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
       <a href="/" class="flex items-center gap-2 text-2xl font-bold tracking-tight hover:opacity-90 transition-opacity shrink-0 group focus:outline-none" title="iyou___SLUG__">
 __BRAND_LOGO__
         <span class="flex items-center"><span class="text-slate-400 dark:text-slate-500 font-medium">iyou</span><span class="text-__COLOR__-600 dark:text-__COLOR__-400 font-extrabold">___SLUG__</span></span>
@@ -2829,7 +2832,7 @@ __SLOT_NOTIFICATIONS__
 __SLOT_PERSONA__
 
         <!-- Direct Actions -->
-        {% url 'dashboard' as local_dashboard_url %}
+        {% url 'dashboard' as local_dashboard_url %}{% if not local_dashboard_url %}{% url 'deck_manager' as local_dashboard_url %}{% endif %}
 __SLOT_PROFILE_EDIT__
 __SLOT_SIGN_OUT__
       {% else %}
@@ -3486,12 +3489,18 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
 
     if config.get("dual_logo"):
         # Dual Light/Dark Logo: pure-CSS block dark:hidden /
-        # hidden dark:block swap per forensic audit (logo_light for
-        # light surfaces, logo_dark for dark surfaces).
+        # hidden dark:block swap using the unified 44-48px (w-11 h-11 sm:w-12 sm:h-12)
+        # iyou_wun standard stamp across all satellites.
         light_src = config.get("logo_light_src", "img/logo_light.png")
         dark_src = config.get("logo_dark_src", "img/logo_dark.png")
-        cls_light = config.get("logo_header_class_light", "block dark:hidden h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-200")
-        cls_dark = config.get("logo_header_class_dark", "hidden dark:block h-8 w-8 rounded-lg object-contain shadow-sm border border-slate-800")
+        cls_light = config.get(
+            "logo_header_class_light",
+            "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden",
+        )
+        cls_dark = config.get(
+            "logo_header_class_dark",
+            "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block",
+        )
         logo_markup = (
             f'''        <img src="{{% static '{light_src}' %}}" class="{cls_light}" alt="{slug}">\n'''
             f'''        <img src="{{% static '{dark_src}' %}}" class="{cls_dark}" alt="{slug}">'''
