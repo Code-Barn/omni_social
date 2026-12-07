@@ -117,6 +117,64 @@
         return typeof str === "string" && /^[0-9a-fA-F]{64}$/.test(str);
     }
 
+    // ---------- Pure-JS NIP-19 Bech32 hexToNpub() (zero dependencies) ----------
+
+    var BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+    var BECH32_GENERATORS = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+
+    function bech32Polymod(values) {
+        var chk = 1;
+        for (var i = 0; i < values.length; i++) {
+            var top = chk >>> 25;
+            chk = ((chk & 0x1ffffff) << 5) ^ values[i];
+            for (var j = 0; j < 5; j++) {
+                if ((top >>> j) & 1) chk ^= BECH32_GENERATORS[j];
+            }
+        }
+        return chk >>> 0;
+    }
+
+    function bech32HrpExpand(hrp) {
+        var out = [];
+        for (var i = 0; i < hrp.length; i++) out.push(hrp.charCodeAt(i) >>> 5);
+        out.push(0);
+        for (var k = 0; k < hrp.length; k++) out.push(hrp.charCodeAt(k) & 31);
+        return out;
+    }
+
+    function hexToNpub(pubkeyHex) {
+        if (typeof pubkeyHex !== "string") return "";
+        var clean = pubkeyHex.trim().toLowerCase();
+        if (!/^[0-9a-f]{64}$/.test(clean)) return "";
+        var data5 = [];
+        var acc = 0;
+        var bits = 0;
+        for (var i = 0; i < 64; i += 2) {
+            var byteVal = parseInt(clean.slice(i, i + 2), 16);
+            acc = ((acc << 8) | byteVal) & 0xfff;
+            bits += 8;
+            while (bits >= 5) {
+                bits -= 5;
+                data5.push((acc >>> bits) & 31);
+            }
+        }
+        if (bits > 0) {
+            data5.push((acc << (5 - bits)) & 31);
+        }
+        var values = bech32HrpExpand("npub").concat(data5, [0, 0, 0, 0, 0, 0]);
+        var polymod = (bech32Polymod(values) ^ 1) >>> 0;
+        var checksum = [];
+        for (var c = 0; c < 6; c++) {
+            checksum.push((polymod >>> (5 * (5 - c))) & 31);
+        }
+        var combined = data5.concat(checksum);
+        var out = "npub1";
+        for (var idx = 0; idx < combined.length; idx++) {
+            out += BECH32_CHARSET.charAt(combined[idx]);
+        }
+        return out;
+    }
+
     function bytesToBase64(bytes) {
         var bin = "";
         for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -829,6 +887,9 @@
             if (message.type === "profile_sync" || message.type === "profile_activated" || message.type === "active_profile_changed" || message.type === "SET_ACTIVE_PERSONA_RESPONSE") {
                 var prof = message.profile || message.active_profile || message.persona;
                 if (prof) {
+                    if (prof.nostr_pubkey_hex && isHex64(prof.nostr_pubkey_hex) && !prof.npub) {
+                        prof.npub = hexToNpub(prof.nostr_pubkey_hex);
+                    }
                     var previousPubkey = window.activeProfile ? (window.activeProfile.nostr_pubkey_hex || window.activeProfile.pubkey_hex) : null;
                     var previousDid = window.activeProfile ? window.activeProfile.did : null;
                     window.activeProfile = prof;
@@ -1215,8 +1276,11 @@
         if (btn) btn.setAttribute('aria-expanded', 'false');
     };
 
+    TauriBridgeClient.prototype.hexToNpub = hexToNpub;
+
     // ---------- Public API ----------
 
+    window.omniHexToNpub = hexToNpub;
     window.bridgeClient = new TauriBridgeClient();
     window.tauriBridge = window.bridgeClient;
     window.bridgeClient.hydrateCachedPersona();

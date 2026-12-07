@@ -264,9 +264,14 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
         self.assertEqual(partial, shared_copy)
 
         required_tokens = [
+            'id="persona-switcher-container"',
+            'id="persona-switcher-btn"',
+            'w-80 max-w-[calc(100vw-1rem)]',
             'id="persona-public-profile-link"',
             'id="persona-link-deck-manager"',
             "https://link.iyou.me/manager",
+            'id="persona-account-settings-link"',
+            "Account &amp; Emails (iyou.me)",
             'id="persona-protocol-identifiers"',
             "enclave_protocol_identifiers",
             "{% if user_jid %}",
@@ -274,14 +279,29 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
             'id="persona-identity-handle"',
             'id="persona-identity-nip05"',
             'id="persona-identity-did"',
+            'id="copy-persona-did-btn"',
+            'id="persona-bridge-status"',
+            'id="persona-list-container"',
             'data-enclave-protocol="xmpp"',
             'data-enclave-protocol="nostr"',
+            'data-enclave-protocol-copy="xmpp"',
+            'data-enclave-protocol-copy="nostr"',
             "copyPersonaField",
+            "omniHexToNpub",
             'id="enclave-sign-out-link"',
             "meshProfileSync",
         ]
         for token in required_tokens:
             self.assertIn(token, partial, f"Missing required RFC-007 token: {token}")
+
+        removed_tokens = [
+            "w-72",
+            "Central Vault",
+            "Identity Vault",
+            "Manage in iyou_home",
+        ]
+        for token in removed_tokens:
+            self.assertNotIn(token, partial, f"Redundant token should be removed: {token}")
 
     def test_sync_ecosystem_specs_registers_rfc007_ssot_files(self) -> None:
         sys.path.insert(0, str(REPO_ROOT / "scripts"))
@@ -311,6 +331,8 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, f"node --check failed for {js_path}: {proc.stderr}")
 
         bridge_src = bridge_path.read_text()
+        static_bridge_src = (REPO_ROOT / "static" / "js" / "bridge_client.js").read_text()
+        self.assertEqual(bridge_src, static_bridge_src)
         self.assertNotIn("wun_relays", bridge_src)
         self.assertNotIn("wun_active_persona", bridge_src)
         self.assertNotIn("wun_dashboard_active_tab", bridge_src)
@@ -319,6 +341,7 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
         self.assertIn('new CustomEvent("meshProfileSync"', bridge_src)
         self.assertIn('new CustomEvent("persona:changed"', bridge_src)
         self.assertIn("MAX_RESOLVE_KEYS = 256", bridge_src)
+        self.assertIn("window.omniHexToNpub = hexToNpub", bridge_src)
 
         trust_src = trust_path.read_text()
         self.assertNotIn("localStorage", trust_src)
@@ -331,6 +354,69 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
         self.assertIn("trustLensUpdated", trust_src)
         self.assertIn("trustLensBlocked", trust_src)
         self.assertIn("htmx:afterSwap", trust_src)
+
+    def test_js_hex_to_npub_nip19_vector_and_profile_sync_enrichment(self) -> None:
+        bridge_path = REPO_ROOT / "templates" / "utils" / "bridge_client.js"
+        node_script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+
+const dispatched = [];
+const sandbox = {
+  console,
+  setTimeout,
+  clearTimeout,
+  setInterval,
+  clearInterval,
+  localStorage: { getItem: () => null, setItem: () => {} },
+  CustomEvent: function(type, init) { this.type = type; this.detail = init && init.detail; },
+  document: {
+    readyState: 'complete',
+    cookie: '',
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener: () => {}
+  },
+  window: {
+    location: { protocol: 'https:', hostname: 'wun.iyou.me', pathname: '/' },
+    dispatchEvent: (ev) => dispatched.push(ev),
+    addEventListener: () => {}
+  }
+};
+sandbox.window.window = sandbox.window;
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), sandbox);
+
+const hex = '3bf0c63fcb93463407af97a5e5ee64fa883d107ef9e558472c4eb9aaaefa459d';
+const expected = 'npub180cvv07tjdrrgpa0j7j7tmnyl2yr6yr7l8j4s3evf6u64th6gkwsyjh6w6';
+
+assert.strictEqual(sandbox.window.omniHexToNpub(hex), expected);
+assert.strictEqual(sandbox.window.omniHexToNpub(hex.toUpperCase()), expected);
+assert.strictEqual(sandbox.window.bridgeClient.hexToNpub(hex), expected);
+assert.strictEqual(sandbox.window.omniHexToNpub(''), '');
+assert.strictEqual(sandbox.window.omniHexToNpub('abcd'), '');
+assert.strictEqual(sandbox.window.omniHexToNpub('z'.repeat(64)), '');
+assert.strictEqual(sandbox.window.omniHexToNpub('did:key:z6MkujsSdMm1j7QqUNaZo8U8kkcJNfFNikUQYJzmZX4wwgND'), '');
+
+// Verify profile_sync with nostr_pubkey_hex auto-attaches prof.npub
+sandbox.window.bridgeClient._handleMessage(JSON.stringify({
+  type: 'profile_sync',
+  profile: { did: 'did:key:z6MkTest', handle: 'dcbyers13', nostr_pubkey_hex: hex }
+}));
+const syncEv = dispatched.find((e) => e.type === 'meshProfileSync');
+assert.ok(syncEv, 'meshProfileSync event should be dispatched');
+assert.strictEqual(syncEv.detail.npub, expected);
+console.log('NODE_HEX_TO_NPUB_OK');
+"""
+        proc = subprocess.run(
+            ["node", "-e", node_script, str(bridge_path)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, f"Node hexToNpub test failed:\n{proc.stderr}\n{proc.stdout}")
+        self.assertIn("NODE_HEX_TO_NPUB_OK", proc.stdout)
 
 
 if __name__ == "__main__":
