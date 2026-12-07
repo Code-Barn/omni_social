@@ -804,19 +804,17 @@ ECOSYSTEM_LINKS = [(slug, url) for slug, url, _ in ECOSYSTEM_APPS]
 ECOSYSTEM_BAR_TEMPLATE = '''\
 {% load static %}
 <style>
-  /* Mobile bottom nav owns the fixed bottom chrome. Hide the floating Map and
-     Messaging dock launchers only where that nav is rendered; desktop and views
-     without a bottom nav keep both overlays. Mirrors static/css/input.css. */
+  /* Mobile bottom nav owns the fixed bottom chrome. Hide only the floating Map
+     pill and the collapsed chat dock bar where that nav is rendered so the
+     outer #iyou-chat-dock container and #iyou-chat-dock-panel remain mounted
+     and can slide out from the right edge when triggered by the mobile bottom
+     navigation bar. Desktop and views without a bottom nav keep both overlays. */
   @media (max-width: 767px) {
     body.has-mobile-bottom-nav #iyou-map-launcher,
-    body.has-mobile-bottom-nav #iyou-chat-dock,
-    body.has-mobile-bottom-nav [data-iyou-chat-dock],
-    body.has-mobile-bottom-nav .iyou-chat-dock,
-    body.has-mobile-bottom-nav #floating-chat-dock,
-    body.has-mobile-bottom-nav #floating-chat-root {
+    body.has-mobile-bottom-nav #iyou-chat-dock-bar {
       display: none !important;
     }
-  }
+  }__CHAT_MAP_SUPPRESSION_CSS__
 </style>
 <!-- Layer 0: Sovereign Ecosystem Bar (High-Contrast Inversion, id="layer-0-ecosystem-bar") -->
 <div id="sovereign-ecosystem-topbar"
@@ -3264,8 +3262,22 @@ def generate_ecosystem_bar(slug: str, color: str) -> str:
         else '<span class="text-slate-400">📱</span>'
     )
 
+    chat_map_suppression_css = (
+        "\n"
+        "  /* iyou_chat: suppress bottom-left floating Map pill so it never overlaps\n"
+        "     bottom-left composer controls (📎 and 🌟) on mobile viewports. */\n"
+        "  #iyou-map-launcher {\n"
+        "    display: none !important;\n"
+        "    visibility: hidden !important;\n"
+        "    pointer-events: none !important;\n"
+        "  }"
+        if slug == "chat"
+        else ""
+    )
+
     return (
         ECOSYSTEM_BAR_TEMPLATE
+        .replace("__CHAT_MAP_SUPPRESSION_CSS__", chat_map_suppression_css)
         .replace("__COLOR__", color)
         .replace("___SLUG__", f"_{slug}")
         .replace("__SLUG__", slug)

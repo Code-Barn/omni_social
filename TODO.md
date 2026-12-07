@@ -1,6 +1,6 @@
 # Master TODO — omni_social Ecosystem Hub
 
-**Last synced:** 2026-10-02
+**Last synced:** 2026-12-06
 
 ---
 
@@ -110,6 +110,7 @@
 - [x] **20-App Ecosystem Roster** — onboarded iyou_baba (baba.iyou.me) to canonical roster; Layer 0/1 templates generated; spec propagated — **Done 2026-09-27**
 - [x] Standardize Multi-SAN HTTP-01 Ingress & RTL Locality Routing across Poly and Wun — **Done 2026-10-01**
 - [x] **Ecosystem Vision & Dual-Entity Charter** — authored canonical `docs/strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md` (Perpetual Purpose Trust / Code Barn Software Foundation vs. Byers Brands LLC separation, OMNI mythos, moderation posture, launch perimeter roadmap) — **Done 2026-10-01**
+- [x] **Unified Messaging (`iyou_chat`), Mobile Right-Edge Auxiliary Drawer & Layer 0 Dock CSS Standardization** — codified `Cross-Satellite Messaging & Mobile Right-Edge Auxiliary Drawer Standard` in `STANDARD_UI_SPECIFICATION.md` (§10.3 & §11), restricted Layer 0 `< 768px` mobile suppression strictly to `#iyou-chat-dock-bar` (and `#iyou-map-launcher` unconditionally on `chat`), documented `iyou_wun` right-edge drawer mutual exclusion and `iyou_home` Developer Tools `:5222` harness consolidation, regenerated fleet templates, and synced shared specs across all 33 repos — **Done 2026-12-06**
 
 ---
 
@@ -171,7 +172,8 @@
 | iyou_dev | zinc | 🟡 | 🟡 | 🟡 Onboarding | Developer Portal & API Docs. |
 | iyou_spot | pink | 🟡 | 🟡 | 🟡 Onboarding | Local Discovery & Recommendations. |
 | iyou_baba | blue | ✅ | ✅ | 🟢 Operational | PKCE Secretless. Client ID: `iyou-baba-satellite-client`. Dev port: 8016. Cookie namespaces: `baba_sessionid`, `baba_csrftoken`. |
-| iyou_home | — | — | ✅ | — | v0.2.2 released (RFC-001 through RFC-006 implemented). SEC-002: Remove bundled Let's Encrypt key, SEC-005: Push migration, SEC-006: DNS hijack mitigation |
+| iyou_chat | blue | ✅ | ✅ | ✅ Hardened / Operational | Authoritative Sovereign Messenger Hub (RFC 7395 XMPP, XEP-0077/0280/0313/0045, OMEMO E2EE, responsive right-edge `dock_embed.js`). Client ID: `iyou-chat-satellite-client`. Dev port: 8017. |
+| iyou_home | — | — | ✅ | — | Primary chat tab shelved to Developer Tools (`Local XMPP Loopback Harness (:5222)`); `:5222`/`:9001`/`:9002` daemons preserved. SEC-002, SEC-005, SEC-006 tracked. |
 | **Supporting** | | | | | |
 | did_rust | — | — | — | — | SEC-003: Submodule alignment enforcement |
 | iyou_mobile | — | — | — | — | SEC-003: did_rust path dependency pinning, SEC-006: Secure storage surface audit |

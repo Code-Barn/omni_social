@@ -133,6 +133,11 @@ Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Laye
 - All other links: `hover:text-white transition-colors duration-150`
 - Label text uses the app's accent color
 - Wrapped in `<div id="sovereign-ecosystem-topbar">`
+- **Mobile Right-Edge Auxiliary Drawer & Dock CSS Contract (`STANDARD_UI_SPECIFICATION.md` §10.3 & §11):**
+  - On `< 768px` viewports with `body.has-mobile-bottom-nav`, Layer 0 CSS suppresses **only** `#iyou-map-launcher` and `#iyou-chat-dock-bar` — never outer `#iyou-chat-dock` or `#iyou-chat-dock-panel` — so `iyou_chat`'s `dock_embed.js` stays mounted and slides out from the right edge (`z-index: 9995`, backdrop `9994`) when triggered by a satellite's mobile **CHAT** nav button (`window.IyouChatDock.toggle()`, configured with `data-mobile-bottom-offset`).
+  - Notifications and Chat share the right viewport edge as a mutually exclusive drawer slot coordinated via `iyou:chat:state` and `iyou:chat:unread_update` (keeping the left edge clear for iOS Safari swipe-back).
+  - When generating `slug == "chat"`, `_ecosystem_bar.html` hides `#iyou-map-launcher` so the bottom-left Map pill never overlaps `iyou_chat`'s bottom-left composer controls (`📎` / `🌟`).
+  - `iyou_chat` is the sole user-facing messaging SSOT; `iyou_home` shelves its XMPP UI under Developer Tools (`Local XMPP Loopback Harness (:5222)`) while keeping `:5222` / `:9001` / `:9002` daemons active.
 
 ### Layer 0 Radial Ecosystem Map & Deep Linking
 - **Gatehouse Anchor & Native Enclaves (Top of Map):**

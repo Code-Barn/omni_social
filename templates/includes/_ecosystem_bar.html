@@ -1,15 +1,13 @@
 {% load static %}
 <style>
-  /* Mobile bottom nav owns the fixed bottom chrome. Hide the floating Map and
-     Messaging dock launchers only where that nav is rendered; desktop and views
-     without a bottom nav keep both overlays. Mirrors static/css/input.css. */
+  /* Mobile bottom nav owns the fixed bottom chrome. Hide only the floating Map
+     pill and the collapsed chat dock bar where that nav is rendered so the
+     outer #iyou-chat-dock container and #iyou-chat-dock-panel remain mounted
+     and can slide out from the right edge when triggered by the mobile bottom
+     navigation bar. Desktop and views without a bottom nav keep both overlays. */
   @media (max-width: 767px) {
     body.has-mobile-bottom-nav #iyou-map-launcher,
-    body.has-mobile-bottom-nav #iyou-chat-dock,
-    body.has-mobile-bottom-nav [data-iyou-chat-dock],
-    body.has-mobile-bottom-nav .iyou-chat-dock,
-    body.has-mobile-bottom-nav #floating-chat-dock,
-    body.has-mobile-bottom-nav #floating-chat-root {
+    body.has-mobile-bottom-nav #iyou-chat-dock-bar {
       display: none !important;
     }
   }
