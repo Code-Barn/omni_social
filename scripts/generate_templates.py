@@ -2,7 +2,7 @@
 """Generate ecosystem header templates for an iyou_ app.
 
 28-App Ecosystem Roster (protocol order):
-    idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba / link / chat / dine / peer / show / muse / hear / meet
+    idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -99,7 +99,19 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         status=STATUS_ACTIVE,
         show_in_topbar=True,
     ),
-    # Nucleus: Center Comms Trio (Equilateral Triangle at (0, 0))
+    # Core Hub: Universal @handle Registrar & Link Deck at (0, 0)
+    AppConfig(
+        slug="link",
+        name="iyou_link",
+        url="https://link.iyou.me",
+        descriptor="LINK DECK",
+        mission="Sovereign Link Deck, Profile Projection & Universal Routing",
+        color="violet",
+        ring="core",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
+    # Nucleus: Center Comms Trio (120° spokes around Core)
     AppConfig(
         slug="wun",
         name="iyou_wun",
@@ -216,7 +228,7 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         status=STATUS_ACTIVE,
         show_in_topbar=True,
     ),
-    # Ring 3: Outer Federation Orbit (17 nodes)
+    # Ring 3: Outer Federation Orbit (16 nodes)
     AppConfig(
         slug="ride",
         name="iyou_ride",
@@ -370,17 +382,6 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         color="blue",
         ring="ring3",
         status=STATUS_INCUBATING,
-        show_in_topbar=True,
-    ),
-    AppConfig(
-        slug="link",
-        name="iyou_link",
-        url="https://link.iyou.me",
-        descriptor="LINK DECK",
-        mission="Sovereign Link Deck, Profile Projection & Universal Routing",
-        color="violet",
-        ring="core",
-        status=STATUS_ACTIVE,
         show_in_topbar=True,
     ),
     AppConfig(
@@ -3961,7 +3962,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, wun, poly, name, hive, ride, dctech, safe, talk, clar, play, blog, help, draw, life, walk, stay, dev, spot, baba, chat, dine, show, muse, hear, meet")
+    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, link, wun, chat, meet, poly, name, hive, show, hear, clar, muse, ride, dctech, safe, talk, play, blog, help, draw, life, walk, stay, dev, spot, baba, dine, peer")
     parser.add_argument("color", nargs="?", default=None, help=f"Tailwind color name (default: auto from slug). Options: {', '.join(VALID_COLORS)}")
     parser.add_argument("output_dir_pos", nargs="?", type=Path, default=None, help="Optional positional output directory (default: templates/includes/)")
     parser.add_argument(

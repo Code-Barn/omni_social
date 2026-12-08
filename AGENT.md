@@ -15,7 +15,7 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ### 28-Satellite Ecosystem Roster (protocol order):
 ```
-idp / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / link / dine / peer
+idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer
 ```
 
 ### Sovereign Hardware Enclaves (Top of Map / Native Bridge Cluster)
@@ -56,7 +56,7 @@ python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_
 ```
 
 ### Template locations vary by repo structure
-- **Flat:** `templates/includes/` — play, wun, poly, name, safe, talk, help, draw, life, walk, stay, dev, spot, baba, chat, dine, show, muse, hear, meet
+- **Flat:** `templates/includes/` — play, wun, poly, name, safe, talk, help, draw, life, walk, stay, dev, spot, baba, link, chat, dine, show, muse, hear, meet
 - **Django project:** `apps/core/templates/includes/` — ride
 - **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website, blog
 - **React SPA:** `frontend/src/components/layout/` — hive
@@ -100,7 +100,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_muse | indigo | muse | Attribution-First Public Exhibition Gallery (`iyou-muse-satellite-client`, port `8030`, badge `EXHIBITION`) |
 | iyou_hear | amber | hear | Sovereign Audio, Podcast & Value-for-Value Stream Router (`iyou-hear-satellite-client`, port `8031`, badge `AUDIO & V4V`) |
 | iyou_meet | emerald | meet | Sovereign Video Conferencing & Physical Meetup Orchestration (`iyou-meet-satellite-client`, port `8018`, badge `VIDEO & RENDEZVOUS`) |
-| iyou_link | sky | link | Sovereign URL Shortener & Redirect Gateway |
+| iyou_link | violet | link | Sovereign Link Deck, Profile Projection & Universal Routing (ACTIVE Core Hub) |
 | iyou_peer | teal | peer | Peer Advisory (1-on-1 practitioner mentorship, diagnostic audits & blueprint reviews) |
 
 ### Available colors for new apps
@@ -143,10 +143,12 @@ Layer 0 auto-hides via `translate-y-[calc(100%-4px)]` — only 4px visible. Laye
 - **Gatehouse Anchor & Native Enclaves (Top of Map):**
   - `iyou_idp` (`https://iyou.me`) — Root identity gatekeeper.
   - Paired with sovereign enclave cluster: `iyou_home` (Desktop Enclave, live `127.0.0.1:9001` bridge status) and `iyou_mobile` Pocket Enclaves (`iyou_mobile_swift` / `iyou_mobile_kotlin`).
-- **Nucleus (Center Comms Trio — 3 nodes):** `wun`, `chat`, `meet` arranged in an equilateral triangle at `(0, 0)`.
-- **Ring 1 (Core Services Trio — 3 nodes):** `poly`, `name`, `hive` at `90°`, `210°`, `330°` (interlocked 60° phase offset).
+- **Core Hub (Center `(0, 0)`):** `link` (`https://link.iyou.me`, `ACTIVE`, `violet`) — federation `@handle` registrar, Link Deck & universal routing hub.
+- **Inner Orbit (6 nodes, `R_inner = 105`):**
+  - **Nucleus (Primary Comms Trio — 3 nodes):** `wun` (`210°`), `chat` (`330°`), `meet` (`90°`) with 120° Y-spokes to Core.
+  - **Ring 1 (Core Services Trio — 3 nodes):** `poly` (`270°`), `name` (`150°`), `hive` (`30°`) interleaved in the 60° gaps.
 - **Ring 2 (Cardinal Creativity Cross — 4 nodes):** North `show` (`270°`), East `hear` (`0°`), South `clar` (`90°`), West `muse` (`180°`).
-- **Ring 3 (Specialized Satellites — Outer Orbit — 17 nodes):** `ride`, `dctech`, `safe`, `talk`, `play`, `blog`, `help`, `draw`, `life`, `walk`, `stay`, `dev`, `spot`, `baba`, `link`, `dine`, `peer`.
+- **Ring 3 (Specialized Satellites — Outer Orbit — 16 nodes):** `ride`, `dctech`, `safe`, `talk`, `play`, `blog`, `help`, `draw`, `life`, `walk`, `stay`, `dev`, `spot`, `baba`, `dine`, `peer`.
 - **Deep-Link Protocol & Post-Auth Integration:**
   - Standard URL parameter: `?map=open` (with optional `&focus=<slug>` or `#map`).
   - Automatically opens the map drawer, focuses and inspects target node (if valid), records discovery in `localStorage.iyou_ecosystem_map_seen`, and cleans query parameters immediately via `window.history.replaceState`.
