@@ -47,7 +47,7 @@ class AppConfig:
     descriptor: str
     mission: str
     color: str
-    ring: str  # "gate" | "nucleus" | "ring1" | "ring2" | "ring3"
+    ring: str  # "gate" | "core" | "nucleus" | "ring1" | "ring2" | "ring3"
     status: str = STATUS_INCUBATING
     show_in_topbar: bool = True
     cardinal: str | None = None  # "N" | "E" | "S" | "W" for ring2
@@ -379,8 +379,8 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         descriptor="LINK DECK",
         mission="Sovereign Link Deck, Profile Projection & Universal Routing",
         color="violet",
-        ring="ring3",
-        status=STATUS_INCUBATING,
+        ring="core",
+        status=STATUS_ACTIVE,
         show_in_topbar=True,
     ),
     AppConfig(
@@ -434,6 +434,7 @@ APP_STATUS = {app.slug: app.status for app in ECOSYSTEM_CATALOG}
 MAP_ALLOW_ANIMATED_LOGOS = True
 
 MAP_GATE_SLUG = "idp"
+MAP_CORE_SLUG = "link"
 MAP_ENCLAVE_REPOS = ["iyou_home", "iyou_mobile_swift", "iyou_mobile_kotlin"]
 MAP_EXCLUDED_REPOS = {"byers_brands_portal"}
 MAP_NUCLEUS_SLUGS = [app.slug for app in ECOSYSTEM_CATALOG if app.ring == "nucleus"]
@@ -604,6 +605,7 @@ def get_map_layout_data() -> dict:
                 "logo_data_uri": mobile_logo,
             },
         },
+        "core": MAP_CORE_SLUG,
         "nucleus": MAP_NUCLEUS_SLUGS,
         "ring1": MAP_RING_1_SLUGS,
         "ring2": MAP_RING_2_CARDINAL,
@@ -837,6 +839,15 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   #iyou-map-svg .map-compass-marker {
     fill: #64748b;
   }
+  #iyou-map-svg .map-core-aura {
+    stroke: rgba(139, 92, 246, 0.45);
+  }
+  #iyou-map-svg .map-core-spoke {
+    stroke: rgba(139, 92, 246, 0.55);
+  }
+  #iyou-map-svg .map-nucleus-halo {
+    stroke: rgba(139, 92, 246, 0.40);
+  }
   #iyou-map-svg .map-node-label-live {
     fill: #e2e8f0;
   }
@@ -856,6 +867,15 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   }
   .dark #iyou-map-svg .map-compass-marker {
     fill: #475569;
+  }
+  .dark #iyou-map-svg .map-core-aura {
+    stroke: rgba(109, 40, 217, 0.42);
+  }
+  .dark #iyou-map-svg .map-core-spoke {
+    stroke: rgba(109, 40, 217, 0.50);
+  }
+  .dark #iyou-map-svg .map-nucleus-halo {
+    stroke: rgba(109, 40, 217, 0.36);
   }
   .dark #iyou-map-svg .map-node-label-live {
     fill: #0f172a;
@@ -1401,7 +1421,9 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (!svg) return;
 
     nodeCoords = {};
-    const ring3Slugs = getMapLayoutData().ring3 || [];
+    const layout = getMapLayoutData();
+    const coreSlug = layout.core || "link";
+    const ring3Slugs = layout.ring3 || [];
     const ring3Count = ring3Slugs.length;
     const R3 = Math.max(300, (ring3Count * 58) / (2 * Math.PI));
     const pad = 85;
@@ -1414,9 +1436,8 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     currentViewBox = { ...defaultViewBox };
     svg.setAttribute('viewBox', `${defaultViewBox.x} ${defaultViewBox.y} ${defaultViewBox.w} ${defaultViewBox.h}`);
 
-    const R_nucleus = 50;
-    const R1 = 120;
-    const R2 = 195;
+    const R_inner = 105;
+    const R_cardinal = 195;
 
     let svgHtml = '';
 
@@ -1432,11 +1453,10 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       <circle cx="0" cy="0" r="${R3 + 30}" fill="url(#map-bg-glow)" pointer-events="none"/>
     `;
 
-    // Concentric orbital guide rings
+    // Concentric orbital guide rings (3 orbits around Core: R_inner, R_cardinal, R3)
     svgHtml += `
-      <circle cx="0" cy="0" r="${R_nucleus}" fill="none" class="map-guide-ring" stroke-dasharray="3 3" stroke-width="1"/>
-      <circle cx="0" cy="0" r="${R1}" fill="none" class="map-guide-ring" stroke-dasharray="4 4" stroke-width="1"/>
-      <circle cx="0" cy="0" r="${R2}" fill="none" class="map-guide-ring" stroke-dasharray="4 4" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="${R_inner}" fill="none" class="map-guide-ring" stroke-dasharray="4 4" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R_cardinal}" fill="none" class="map-guide-ring" stroke-dasharray="4 4" stroke-width="1.2"/>
       <circle cx="0" cy="0" r="${R3}" fill="none" class="map-guide-ring" stroke-dasharray="5 5" stroke-width="1.2"/>
       <circle cx="0" cy="0" r="${R3 - 24}" fill="none" class="map-guide-track" stroke-width="1"/>
       <circle cx="0" cy="0" r="${R3 + 24}" fill="none" class="map-guide-track" stroke-width="1"/>
@@ -1452,21 +1472,40 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       <text x="${-R3 - 54}" y="0" text-anchor="middle" dominant-baseline="central" class="map-compass-marker" font-family="monospace" font-size="11" font-weight="bold">W</text>
     `;
 
-    // Ring Captions at 225° NW ray with tangent rotation -45° and theme-adaptive halo
-    const cosNW = -0.707107;
-    const sinNW = -0.707107;
-    const r1X = Math.round(R1 * cosNW * 10) / 10;
-    const r1Y = Math.round(R1 * sinNW * 10) / 10;
-    const r2X = Math.round(R2 * cosNW * 10) / 10;
-    const r2Y = Math.round(R2 * sinNW * 10) / 10;
-    const r3X = Math.round(R3 * cosNW * 10) / 10;
-    const r3Y = Math.round(R3 * sinNW * 10) / 10;
+    // Core aura, 120° Y-spokes to comms trio (210°, 330°, 90°), and primary comms halos
+    const nucleusSlugs = layout.nucleus || ["wun", "chat", "meet"];
+    const nucleusAngles = [210, 330, 90];
+    const spokeRStart = 32;
+    const spokeREnd = R_inner - 24;
+    svgHtml += `<g pointer-events="none">`;
+    svgHtml += `<circle cx="0" cy="0" r="32" fill="none" class="map-core-aura" stroke-width="1.25" stroke-dasharray="3 3"/>`;
+    nucleusAngles.forEach(angleDeg => {
+      const rad = angleDeg * Math.PI / 180;
+      const x1 = Math.round(spokeRStart * Math.cos(rad) * 10) / 10;
+      const y1 = Math.round(spokeRStart * Math.sin(rad) * 10) / 10;
+      const x2 = Math.round(spokeREnd * Math.cos(rad) * 10) / 10;
+      const y2 = Math.round(spokeREnd * Math.sin(rad) * 10) / 10;
+      const hx = Math.round(R_inner * Math.cos(rad) * 10) / 10;
+      const hy = Math.round(R_inner * Math.sin(rad) * 10) / 10;
+      svgHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="map-core-spoke" stroke-width="1.5"/>`;
+      svgHtml += `<circle cx="${hx}" cy="${hy}" r="26" fill="none" class="map-nucleus-halo" stroke-width="1.25" stroke-dasharray="3 2"/>`;
+    });
+    svgHtml += `</g>`;
+
+    // Ring Captions along open 240° ray (midway between wun 210° and poly 270°) with tangent rotation -30°
+    const cos240 = -0.5;
+    const sin240 = -0.866025;
+    const rInX = Math.round(R_inner * cos240 * 10) / 10;
+    const rInY = Math.round(R_inner * sin240 * 10) / 10;
+    const rCardX = Math.round(R_cardinal * cos240 * 10) / 10;
+    const rCardY = Math.round(R_cardinal * sin240 * 10) / 10;
+    const r3X = Math.round(R3 * cos240 * 10) / 10;
+    const r3Y = Math.round(R3 * sin240 * 10) / 10;
 
     svgHtml += `
-      <text x="0" y="0" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7" font-weight="600" letter-spacing="1.5">NUCLEUS · COMMS</text>
-      <text x="${r1X}" y="${r1Y}" transform="rotate(-45 ${r1X} ${r1Y})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 1 · SERVICES</text>
-      <text x="${r2X}" y="${r2Y}" transform="rotate(-45 ${r2X} ${r2Y})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 2 · CARDINAL CREATIVITY</text>
-      <text x="${r3X}" y="${r3Y}" transform="rotate(-45 ${r3X} ${r3Y})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 3 · FEDERATION</text>
+      <text x="${rInX}" y="${rInY}" transform="rotate(-30 ${rInX} ${rInY})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7" font-weight="600" letter-spacing="1.4">CORE · COMMS &amp; SERVICES</text>
+      <text x="${rCardX}" y="${rCardY}" transform="rotate(-30 ${rCardX} ${rCardY})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">CARDINAL CREATIVITY</text>
+      <text x="${r3X}" y="${r3Y}" transform="rotate(-30 ${r3X} ${r3Y})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">FEDERATION MESH</text>
     `;
 
     function makeNodeMarkup(slug, x, y, rNode) {
@@ -1552,41 +1591,43 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       return nodeMarkup;
     }
 
-    // 1. Nucleus (wun, chat, meet in equilateral triangle at (0, 0))
-    const nucleusSlugs = getMapLayoutData().nucleus || ["wun", "chat", "meet"];
-    const nucleusAngles = [270, 30, 150];
+    // 0. Core Hub: iyou_link at (0, 0) (r = 26 hero badge)
+    svgHtml += makeNodeMarkup(coreSlug, 0, 0, 26);
+
+    // 1. Unified 6-Node Inner Orbit (R_inner = 105):
+    //    - Primary Comms Trio (wun 210°, chat 330°, meet 90°) with Y-spokes to Core
+    //    - Interleaved Services Trio (poly 270°, name 150°, hive 30°) in the 60° gaps
     nucleusSlugs.forEach((slug, idx) => {
       const angleDeg = nucleusAngles[idx % nucleusAngles.length];
       const rad = angleDeg * Math.PI / 180;
-      const x = Math.round(R_nucleus * Math.cos(rad) * 10) / 10;
-      const y = Math.round(R_nucleus * Math.sin(rad) * 10) / 10;
+      const x = Math.round(R_inner * Math.cos(rad) * 10) / 10;
+      const y = Math.round(R_inner * Math.sin(rad) * 10) / 10;
       svgHtml += makeNodeMarkup(slug, x, y, 22);
     });
 
-    // 2. Ring 1 (poly, name, hive at 120° intervals: 90°, 210°, 330° - interlocked 60° phase offset)
-    const ring1Slugs = getMapLayoutData().ring1 || ["poly", "name", "hive"];
-    const ring1Angles = [90, 210, 330];
+    const ring1Slugs = layout.ring1 || ["poly", "name", "hive"];
+    const ring1Angles = [270, 150, 30];
     ring1Slugs.forEach((slug, idx) => {
       const angleDeg = ring1Angles[idx % ring1Angles.length];
       const rad = angleDeg * Math.PI / 180;
-      const x = Math.round(R1 * Math.cos(rad) * 10) / 10;
-      const y = Math.round(R1 * Math.sin(rad) * 10) / 10;
+      const x = Math.round(R_inner * Math.cos(rad) * 10) / 10;
+      const y = Math.round(R_inner * Math.sin(rad) * 10) / 10;
       svgHtml += makeNodeMarkup(slug, x, y, 22);
     });
 
-    // 3. Ring 2 (Cardinal Creativity Cross: show, hear, clar, muse)
-    const ring2Config = getMapLayoutData().ring2 || {};
+    // 2. Cardinal Creativity Cross (R_cardinal = 195: show, hear, clar, muse)
+    const ring2Config = layout.ring2 || {};
     Object.keys(ring2Config).forEach(cardinalKey => {
       const item = ring2Config[cardinalKey];
       const slug = item.slug;
       const angleDeg = item.angle;
       const rad = angleDeg * Math.PI / 180;
-      const x = Math.round(R2 * Math.cos(rad) * 10) / 10;
-      const y = Math.round(R2 * Math.sin(rad) * 10) / 10;
+      const x = Math.round(R_cardinal * Math.cos(rad) * 10) / 10;
+      const y = Math.round(R_cardinal * Math.sin(rad) * 10) / 10;
       svgHtml += makeNodeMarkup(slug, x, y, 22);
     });
 
-    // 4. Ring 3 (Outer Federation Orbit: 17+ nodes with staggered dual-track offset ±24px)
+    // 3. Outer Federation Mesh (16+ nodes with staggered dual-track offset ±24px)
     ring3Slugs.forEach((slug, idx) => {
       const angleDeg = -90 + ((idx + 0.5) * 360 / ring3Count);
       const rStaggered = (idx % 2 === 0) ? (R3 - 24) : (R3 + 24);
@@ -3354,7 +3395,7 @@ export interface AppMetadata {{
   color: string;
   colorHex: string;
   descriptor: string;
-  ring: 'gate' | 'nucleus' | 'ring1' | 'ring2' | 'ring3';
+  ring: 'gate' | 'core' | 'nucleus' | 'ring1' | 'ring2' | 'ring3';
   cardinal?: 'N' | 'E' | 'S' | 'W' | null;
   provisionalNote?: string | null;
   logoDataUri?: string | null;
@@ -3379,6 +3420,7 @@ export interface MeshApp {{
 }}
 
 export const MAP_GATE_SLUG = '{MAP_GATE_SLUG}';
+export const MAP_CORE_SLUG = '{MAP_CORE_SLUG}';
 export const MAP_ENCLAVE_REPOS = {json.dumps(MAP_ENCLAVE_REPOS)};
 export const MAP_EXCLUDED_REPOS = {json.dumps(sorted(list(MAP_EXCLUDED_REPOS)))};
 export const MAP_NUCLEUS_SLUGS = {json.dumps(MAP_NUCLEUS_SLUGS)};
