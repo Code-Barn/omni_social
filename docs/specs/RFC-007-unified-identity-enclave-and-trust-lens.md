@@ -49,6 +49,14 @@ The Level 0 Anchor exists exclusively to anchor root-of-trust ceremonies (`Inner
 ### 2.2 Prohibition on Ed25519 → Nostr Key Derivation (Normative)
 Satellites, IdPs, context processors, and frontend helpers **MUST NEVER** derive `nostr_pubkey_hex` or `npub1...` from Ed25519 `did:key:z6Mk...` multicodec bytes (`0xed01`). Ed25519 keys (Curve25519 / Edwards25519) are cryptographically incompatible with BIP-340 Secp256k1 Nostr keys. A valid `nostr_pubkey_hex` MUST originate strictly from `did_rust` Secp256k1 derivation (`iyou_home` / `iyou_mobile`), a verified OIDC `nostr_pubkey_hex` claim (`iyou_idp`), or a verified `iyou_link` directory record (`GET /api/deck/by-did/<did>/`). When absent, `nostr_pubkey_hex` and `user_npub` MUST remain empty (`""`).
 
+### 2.3 L1/L2 Public Indistinguishability Invariant (Normative)
+- **`L1 Primary` and `L2 Alias` personas MUST be publicly indistinguishable** to external browsers, Nostr relays, public directories (`GET /api/deck/by-did/<did>/`), Nostr Kind `30078` snapshots, and unauthenticated peers. Public directory endpoints and published profile records MUST NOT expose `derivation_index`, leak whether a DID is `L1` vs. `L2`, or attach public "primary" / "burner" / "alias" badges.
+- **Equal first-class standing:** Both `L1` and `L2` DIDs carry equal first-class standing to authenticate independently via OIDC/PKCE, claim bare `@handles` on `iyou_link`, and publish full profiles and Link Decks. Users achieve native compartmentalization across contexts without running separate client instances or working around artificial platform limits.
+- **Explicit public role markers for `L3`/`L4` only:** Only `L3 Accredited Role` and `L4 Commerce` personas carry public role markers (`public_role: "accredited_role" | "commerce"`), because they represent explicit institutional or commercial scopes with bounded permissions and accountability expectations.
+- **Strict containment of `L1` vs. `L2` distinction:** The distinction between `L1 Primary` and `L2 Alias` exists strictly in two private scopes:
+  1. **Self-view (private enclave & authenticated session UI):** Visible only to the holder inside `iyou_home`, `iyou_mobile`, and the holder's own authenticated session chrome (e.g., `#active-persona-level` badge) to prevent accidental cross-posting across contexts.
+  2. **Pairwise Selective Disclosure / Trust Lens:** Revealed solely through signed pairwise **Selective Disclosure Cards** resolved via **Trust Lens** (`Inner Circle · 0` and `Trusted Alliance · 0.5`) when explicitly granted by the holder to trusted peers.
+
 ---
 
 ## 3. Single-Owner Boundary Matrix
@@ -79,7 +87,7 @@ At OIDC callback (`_sync_session_identity_meta()` in both `PKCEAuthenticationBac
 | `user_nip05` | `str` | Hydrated from `iyou_link` `by-did` lookup. |
 | `user_display_name` | `str` | Hydrated from `iyou_link` `by-did` lookup. |
 | `user_avatar_url` | `str` | Hydrated from `iyou_link` `by-did` lookup. |
-| `active_persona_level` | `int` | Hydrated from `persona_level` (if not already set) or `derivation_level` (default `1`). |
+| `active_persona_level` | `int` | Sourced exclusively from the holder's private OIDC `derivation_level` claim (`iyou_idp`) or local Port `9001` `profile_sync` (`iyou_home`) (default `1`); public `iyou_link` records intentionally return `persona_level: null` for `L1`/`L2` decks (§2.3). |
 | `identity_hydrated_at` | `int` (Unix epoch seconds) | Timestamp of last `iyou_link` hydration attempt. |
 
 #### Fail-Open `iyou_link` Hydration Helper (`_hydrate_session_profile_from_link(request, user_did)`)
@@ -87,6 +95,7 @@ At OIDC callback (`_sync_session_identity_meta()` in both `PKCEAuthenticationBac
   - Base URL: `getattr(settings, "IYOU_LINK_BASE_URL", os.getenv("IYOU_LINK_BASE_URL", "https://link.iyou.me"))`
   - Kill switch: `getattr(settings, "IYOU_LINK_BY_DID_ENABLED", True)` (skipped immediately when `False` or `user_did` is empty).
 - **Wire Request:** `GET {base}/api/deck/by-did/{urllib.parse.quote(user_did, safe=':')}/` with strict **`1.5s`** timeout (`Accept: application/json`).
+- **L1/L2 Privacy Boundary (§2.3):** `GET /api/deck/by-did/<did>/` intentionally returns `persona_level: null` for `L1` and `L2` Link Decks so external callers cannot distinguish a user's primary persona from an alias. Accordingly, `_hydrate_session_profile_from_link` hydrates only public profile metadata (`user_handle`, `user_nip05`, `user_display_name`, `user_avatar_url`, `nostr_pubkey_hex`, and optional `public_role` for `L3`/`L4`); the holder's own `L1` vs. `L2` badge (`active_persona_level`) is sourced exclusively from their private OIDC `derivation_level` claim (`iyou_idp`) or local Port `9001` `profile_sync` (`iyou_home`).
 - **Fail-Open Invariant:** Any `404`, non-200 status, malformed JSON, connection error, or timeout **MUST** be caught and ignored cleanly so login and page rendering never block or fail.
 
 ### 4.2 Canonical Context Processor (`templates/core/identity_context.py`)
@@ -204,9 +213,11 @@ The canonical inline listener in `_persona_enclave.html` (guarded by `window.__m
 - **AC-4 (Fail-Open Hydration):** `auth_pkce.py` persists `user_did` (plus `custodial_did` alias) and hydrates `@handle` / `nip05` / `nostr_pubkey_hex` from `GET /api/deck/by-did/<did>/` with `1.5s` timeout, failing open on `404` or network timeout.
 - **AC-5 (Extensible Enclave Partial):** `PERSONA_ENCLAVE_PARTIAL` matches `templates/includes/_persona_enclave.html` byte-for-byte, supports `enclave_protocol_identifiers`, falls back to `user_jid` / `user_npub`, renders `#persona-public-profile-link`, and reactively updates all fields on `meshProfileSync`.
 - **AC-6 (In-Memory Trust Lens):** `bridge_client.js` and `trust_lens.js` pass `node --check`, persist zero contact data to Web Storage, dispatch `meshProfileSync` + `persona:changed` + `trustLensUpdated`, and batch `RESOLVE_PEER_ALIASES` in chunks $\le 256$.
+- **AC-7 (L1/L2 Public Indistinguishability):** `GET /api/deck/by-did/<did>/` returns `persona_level: null` for both `L1` and `L2` personas (emitting `public_role: "accredited_role" | "commerce"` only for `L3`/`L4`), both `L1` and `L2` DIDs can authenticate and claim bare `@handles` with equal standing, and a user's own `L1`/`L2` badge originates exclusively from private OIDC `derivation_level` or Port `9001` `profile_sync`.
 
 ---
 
 ## 9. Document History
 
 - **2026-12-06 (v1.0.0):** Initial canonical specification (`OMNI-IDENTITY-ENCLAVE-V1`) codifying the unified lexicon, single-owner boundary matrix, `auth_pkce.py` `by-did` session hydration, `identity_context.py`, extensible `_persona_enclave.html`, app-agnostic `bridge_client.js`, and unified in-memory `trust_lens.js`.
+- **2026-12-07 (v1.1.0):** Codified **§2.3 L1/L2 Public Indistinguishability Invariant** (equal standing for `L1`/`L2`, `public_role` restricted to `L3`/`L4`, `L1` vs. `L2` confined strictly to private self-view and pairwise Selective Disclosure / Trust Lens) and clarified §4.1 (`GET /api/deck/by-did/<did>/` returning `persona_level: null` for `L1`/`L2`).
