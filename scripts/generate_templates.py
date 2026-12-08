@@ -817,6 +817,51 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     body.has-mobile-bottom-nav #iyou-chat-dock-bar {
       display: none !important;
     }
+  }
+  /* Theme-adaptive Radial Map SVG styling (high-contrast inversion: dark drawer
+     in light mode, crisp light drawer in dark mode). */
+  #iyou-map-svg .map-guide-ring,
+  #iyou-map-svg .map-cardinal-spoke {
+    stroke: rgba(148, 163, 184, 0.16);
+  }
+  #iyou-map-svg .map-guide-track {
+    stroke: rgba(148, 163, 184, 0.06);
+  }
+  #iyou-map-svg .map-ring-caption {
+    fill: #64748b;
+    paint-order: stroke fill;
+    stroke: #070A11;
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+  #iyou-map-svg .map-compass-marker {
+    fill: #64748b;
+  }
+  #iyou-map-svg .map-node-label-live {
+    fill: #e2e8f0;
+  }
+  #iyou-map-svg .map-node-label-incubating {
+    fill: #94a3b8;
+  }
+  .dark #iyou-map-svg .map-guide-ring,
+  .dark #iyou-map-svg .map-cardinal-spoke {
+    stroke: rgba(100, 116, 139, 0.24);
+  }
+  .dark #iyou-map-svg .map-guide-track {
+    stroke: rgba(100, 116, 139, 0.12);
+  }
+  .dark #iyou-map-svg .map-ring-caption {
+    fill: #475569;
+    stroke: #f1f5f9;
+  }
+  .dark #iyou-map-svg .map-compass-marker {
+    fill: #475569;
+  }
+  .dark #iyou-map-svg .map-node-label-live {
+    fill: #0f172a;
+  }
+  .dark #iyou-map-svg .map-node-label-incubating {
+    fill: #475569;
   }__CHAT_MAP_SUPPRESSION_CSS__
 </style>
 <!-- Layer 0: Sovereign Ecosystem Bar (High-Contrast Inversion, id="layer-0-ecosystem-bar") -->
@@ -919,26 +964,26 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
   </div>
 </div>
 
-<!-- Bottom-Left Ecosystem Map Trigger Pill (Layer 0 Extension) -->
+<!-- Bottom-Left Ecosystem Map Trigger Pill (Layer 0 Extension — High-Contrast Inversion) -->
 <button
   type="button"
   id="iyou-map-launcher"
   onclick="toggleMapDrawer(event)"
   title="Toggle Ecosystem Map (shortcut: m)"
   aria-label="Toggle Ecosystem Map"
-  class="fixed bottom-4 left-4 z-[9980] flex items-center gap-2 px-3 py-2 rounded-full border border-slate-700/80 bg-[#0B0F19]/90 text-slate-200 hover:text-white hover:border-violet-500/60 hover:bg-slate-900 shadow-xl backdrop-blur-md transition-all duration-200 cursor-pointer select-none group focus:outline-none focus:ring-2 focus:ring-violet-500/50"
+  class="fixed bottom-4 left-4 z-[9980] flex items-center gap-2 px-3 py-2 rounded-full bg-slate-950/90 hover:bg-slate-900 text-slate-200 hover:text-white border border-slate-700/80 hover:border-__COLOR__-500/60 shadow-xl shadow-slate-950/30 dark:bg-white/95 dark:hover:bg-slate-50 dark:text-slate-900 dark:hover:text-slate-950 dark:border-slate-300 dark:hover:border-__COLOR__-500/70 dark:shadow-xl dark:shadow-black/40 backdrop-blur-md transition-all duration-200 cursor-pointer select-none group focus:outline-none focus:ring-2 focus:ring-__COLOR__-500/50"
 >
-  <svg class="w-4 h-4 text-violet-400 group-hover:scale-110 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <svg class="w-4 h-4 text-__COLOR__-400 dark:text-__COLOR__-600 group-hover:scale-110 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="9" stroke-width="1.6" stroke-opacity="0.6"/>
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3c3.5 3 5 6 5 9s-1.5 6-5 9m0-18C8.5 6 7 9 7 12s1.5 6 5 9M3 12h18"/>
   </svg>
-  <span class="text-xs font-mono font-medium tracking-wide">
+  <span class="text-xs font-mono font-medium tracking-wide text-slate-100 dark:text-slate-900">
     <span class="hidden sm:inline">Ecosystem </span>Map
   </span>
-  <span class="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700/50">m</span>
+  <span class="hidden md:inline-block text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700 dark:bg-slate-200 dark:text-slate-600 dark:border-slate-300">m</span>
 </button>
 
-<!-- Interactive Radial Ecosystem Map Drawer (Layer 0 Extension) -->
+<!-- Interactive Radial Ecosystem Map Drawer (Layer 0 Extension — High-Contrast Inversion) -->
 <div
   id="iyou-ecosystem-map-drawer"
   class="fixed inset-0 z-[9990] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-md transition-all duration-300 opacity-0 pointer-events-none hidden"
@@ -947,20 +992,20 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 >
   <div
     id="iyou-map-modal-frame"
-    class="relative flex flex-col w-[96vw] h-[86vh] sm:w-[min(88vw,86vh)] sm:h-[min(88vw,86vh)] max-w-[780px] max-h-[780px] rounded-2xl border border-slate-700/60 bg-[#0B0F19] text-slate-100 shadow-2xl overflow-hidden transition-transform duration-300 translate-y-full"
+    class="relative flex flex-col w-[96vw] h-[86vh] sm:w-[min(88vw,86vh)] sm:h-[min(88vw,86vh)] max-w-[780px] max-h-[780px] rounded-2xl bg-[#0B0F19]/95 text-slate-100 border border-slate-800 shadow-2xl dark:bg-slate-50/95 dark:text-slate-900 dark:border-slate-300 dark:shadow-2xl overflow-hidden transition-transform duration-300 translate-y-full"
     onclick="event.stopPropagation()"
   >
     <!-- Top Gatehouse & Control Header inside Drawer -->
-    <div class="px-4 py-3 border-b border-slate-800 bg-[#0F1422] shrink-0 space-y-2">
+    <div class="px-4 py-3 border-b border-slate-800/80 dark:border-slate-200 bg-[#0F1422] dark:bg-white/95 shrink-0 space-y-2">
       <!-- Row 1: Title, Gatehouse Anchor, Enclave Cluster & Controls -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 flex-wrap min-w-0">
           <div class="flex items-center gap-2 shrink-0">
-            <svg class="w-4 h-4 text-violet-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-__COLOR__-400 dark:text-__COLOR__-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9" stroke-width="1.6" stroke-opacity="0.6"/>
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3c3.5 3 5 6 5 9s-1.5 6-5 9m0-18C8.5 6 7 9 7 12s1.5 6 5 9M3 12h18"/>
             </svg>
-            <span class="font-bold text-xs sm:text-sm text-slate-100 tracking-wide font-mono shrink-0">iyou_ Federation Map</span>
+            <span class="font-bold text-xs sm:text-sm text-slate-100 dark:text-slate-900 tracking-wide font-mono shrink-0">iyou_ Federation Map</span>
           </div>
 
           <!-- Gatehouse Anchor Pill: iyou_idp -->
@@ -968,16 +1013,16 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
             href="https://iyou.me"
             target="_blank"
             rel="noreferrer"
-            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-purple-500/40 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-[11px] font-mono transition shrink-0"
+            class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-purple-500/40 dark:border-purple-300 bg-purple-500/10 dark:bg-purple-50 hover:bg-purple-500/20 dark:hover:bg-purple-100 text-purple-300 dark:text-purple-700 text-[11px] font-mono transition shrink-0"
             title="iyou_idp (Root Identity Gatekeeper)"
           >
-            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400 dark:bg-purple-600"></span>
             <span class="font-bold">iyou_idp</span>
-            <span class="text-[9px] text-purple-400/80 hidden sm:inline">· Identity Gate</span>
+            <span class="text-[9px] text-purple-400/80 dark:text-purple-600/80 hidden sm:inline">· Identity Gate</span>
           </a>
 
           <!-- Sovereign Enclave Cluster Badge -->
-          <div class="inline-flex items-center gap-1 p-0.5 rounded-full border border-slate-700/80 bg-slate-900/80 text-[11px] font-mono text-slate-300 shrink-0">
+          <div class="inline-flex items-center gap-1 p-0.5 rounded-full border border-slate-700/80 dark:border-slate-300 bg-slate-900/90 dark:bg-white text-[11px] font-mono text-slate-300 dark:text-slate-700 shrink-0">
             <!-- iyou_home bridge status button -->
             <button
               type="button"
@@ -986,14 +1031,14 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
               onclick="handleEnclavePillClick('home', event)"
               onmouseenter="handleEnclavePillMouseEnter('home', event)"
               onmouseleave="handleEnclavePillMouseLeave('home')"
-              class="enclave-pill-btn flex items-center gap-1 px-2 py-0.5 rounded-full border border-transparent cursor-pointer hover:border-emerald-500/60 hover:bg-slate-800/90 focus:outline-none focus:ring-1 focus:ring-emerald-400 transition select-none"
+              class="enclave-pill-btn flex items-center gap-1 px-2 py-0.5 rounded-full border border-transparent cursor-pointer hover:border-emerald-500/60 hover:bg-slate-800 hover:text-white dark:hover:bg-slate-200 dark:hover:text-slate-950 focus:outline-none focus:ring-1 focus:ring-emerald-400 transition select-none"
               title="iyou_home Desktop Enclave (127.0.0.1:9001 bridge)"
             >
               __ENCLAVE_HOME_ICON__<span id="map-enclave-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              <span class="font-semibold text-slate-200">home</span>
-              <span id="map-enclave-port" class="text-[9px] text-slate-400 hidden md:inline">:9001</span>
+              <span class="font-semibold text-slate-200 dark:text-slate-800">home</span>
+              <span id="map-enclave-port" class="text-[9px] text-slate-400 dark:text-slate-600 hidden md:inline">:9001</span>
             </button>
-            <span class="text-slate-600 select-none">|</span>
+            <span class="text-slate-600 dark:text-slate-300 select-none">|</span>
             <!-- iyou_mobile badge button -->
             <button
               type="button"
@@ -1002,11 +1047,11 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
               onclick="handleEnclavePillClick('mobile', event)"
               onmouseenter="handleEnclavePillMouseEnter('mobile', event)"
               onmouseleave="handleEnclavePillMouseLeave('mobile')"
-              class="enclave-pill-btn flex items-center gap-1 px-2 py-0.5 rounded-full border border-transparent cursor-pointer hover:border-cyan-500/60 hover:bg-slate-800/90 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition select-none"
+              class="enclave-pill-btn flex items-center gap-1 px-2 py-0.5 rounded-full border border-transparent cursor-pointer hover:border-cyan-500/60 hover:bg-slate-800 hover:text-white dark:hover:bg-slate-200 dark:hover:text-slate-950 focus:outline-none focus:ring-1 focus:ring-cyan-400 transition select-none"
               title="iyou_mobile (iOS & Android Pocket Enclaves)"
             >
-              __ENCLAVE_MOBILE_ICON__<span class="font-semibold text-slate-200">mobile</span>
-              <span class="text-[9px] text-slate-400 hidden lg:inline">(iOS/Android)</span>
+              __ENCLAVE_MOBILE_ICON__<span class="font-semibold text-slate-200 dark:text-slate-800">mobile</span>
+              <span class="text-[9px] text-slate-400 dark:text-slate-600 hidden lg:inline">(iOS/Android)</span>
             </button>
           </div>
         </div>
@@ -1016,7 +1061,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
           <button
             type="button"
             onclick="resetMapView()"
-            class="px-2 py-1 rounded bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-mono text-slate-300 hover:text-white transition flex items-center gap-1 cursor-pointer"
+            class="px-2 py-1 rounded bg-slate-900/90 dark:bg-white hover:bg-slate-800 dark:hover:bg-slate-200 border border-slate-700/80 dark:border-slate-300 text-[11px] font-mono text-slate-300 dark:text-slate-700 hover:text-white dark:hover:text-slate-950 transition flex items-center gap-1 cursor-pointer"
             title="Reset pan and zoom"
           >
             <span>⊙</span>
@@ -1025,7 +1070,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
           <button
             type="button"
             onclick="closeMapDrawer(event)"
-            class="p-1 rounded text-slate-400 hover:text-white hover:bg-slate-800 transition text-sm leading-none cursor-pointer"
+            class="p-1 rounded text-slate-400 dark:text-slate-600 hover:text-white dark:hover:text-slate-950 hover:bg-slate-800 dark:hover:bg-slate-200 transition text-sm leading-none cursor-pointer"
             title="Close Map (Esc)"
           >
             ✕
@@ -1034,7 +1079,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       </div>
 
       <!-- Row 2: Sub-bar with Filter Input & Category Chips -->
-      <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slate-800/60">
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slate-800/80 dark:border-slate-200">
         <!-- Filter Search Input -->
         <div class="relative flex-1 min-w-[140px] max-w-[240px]">
           <input
@@ -1042,64 +1087,64 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
             id="map-filter-input"
             placeholder="/ Find app..."
             oninput="handleMapFilterChange(this.value)"
-            class="w-full pl-7 pr-2 py-0.5 rounded-lg bg-slate-900 border border-slate-700/80 text-[11px] text-slate-200 placeholder-slate-500 font-mono focus:outline-none focus:border-violet-500 transition"
+            class="w-full pl-7 pr-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-100 placeholder-slate-500 dark:bg-white dark:border-slate-300 dark:text-slate-900 dark:placeholder-slate-400 font-mono focus:outline-none focus:border-__COLOR__-500 transition"
           />
-          <svg class="w-3.5 h-3.5 absolute left-2 top-1.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 absolute left-2 top-1.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
           </svg>
         </div>
 
         <!-- Category Chips -->
         <div class="flex items-center gap-1 text-[11px] font-mono flex-wrap">
-          <button type="button" data-cat="all" onclick="setMapCategory('all')" class="map-cat-btn px-2 py-0.5 rounded-full border border-violet-500/50 bg-violet-500/20 text-violet-300 font-semibold transition cursor-pointer">All</button>
-          <button type="button" data-cat="live" onclick="setMapCategory('live')" class="map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer">Live</button>
-          <button type="button" data-cat="creative" onclick="setMapCategory('creative')" class="map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer">Creative</button>
-          <button type="button" data-cat="incubating" onclick="setMapCategory('incubating')" class="map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer">Incubating</button>
+          <button type="button" data-cat="all" onclick="setMapCategory('all')" class="map-cat-btn px-2 py-0.5 rounded-full border bg-__COLOR__-500/20 text-__COLOR__-300 border-__COLOR__-500/50 dark:bg-__COLOR__-600 dark:text-white dark:border-__COLOR__-600 font-semibold transition cursor-pointer">All</button>
+          <button type="button" data-cat="live" onclick="setMapCategory('live')" class="map-cat-btn px-2 py-0.5 rounded-full border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white dark:bg-white dark:text-slate-600 dark:border-slate-300 dark:hover:text-slate-900 transition cursor-pointer">Live</button>
+          <button type="button" data-cat="creative" onclick="setMapCategory('creative')" class="map-cat-btn px-2 py-0.5 rounded-full border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white dark:bg-white dark:text-slate-600 dark:border-slate-300 dark:hover:text-slate-900 transition cursor-pointer">Creative</button>
+          <button type="button" data-cat="incubating" onclick="setMapCategory('incubating')" class="map-cat-btn px-2 py-0.5 rounded-full border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white dark:bg-white dark:text-slate-600 dark:border-slate-300 dark:hover:text-slate-900 transition cursor-pointer">Incubating</button>
         </div>
       </div>
     </div>
 
     <!-- SVG Canvas Stage Container -->
-    <div id="iyou-map-canvas-container" class="relative flex-1 w-full h-full overflow-hidden select-none bg-[#070A11] cursor-grab active:cursor-grabbing">
+    <div id="iyou-map-canvas-container" class="relative flex-1 w-full h-full overflow-hidden select-none bg-[#070A11] dark:bg-slate-100 cursor-grab active:cursor-grabbing">
       <svg id="iyou-map-svg" class="w-full h-full select-none" style="touch-action: none;"></svg>
 
       <!-- Docked / Floating Tooltip Card -->
       <div
         id="iyou-map-tooltip"
-        class="absolute pointer-events-none opacity-0 transition-opacity duration-150 z-20 px-3 py-2 rounded-xl border border-slate-700/80 bg-slate-900/95 text-slate-100 shadow-2xl backdrop-blur-md max-w-[260px] text-xs font-mono"
+        class="absolute pointer-events-none opacity-0 transition-opacity duration-150 z-20 px-3 py-2 rounded-xl bg-slate-900/95 border border-slate-700/90 text-slate-100 dark:bg-white/95 dark:border-slate-300 dark:text-slate-900 shadow-2xl backdrop-blur-md max-w-[260px] text-xs font-mono"
         style="bottom: 12px; right: 12px;"
       >
-        <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-800">
+        <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-800 dark:border-slate-200">
           <div class="flex items-center gap-1.5">
             <span id="map-tip-pip" class="w-2 h-2 rounded-full"></span>
-            <span id="map-tip-slug" class="font-bold text-slate-100">iyou_wun</span>
+            <span id="map-tip-slug" class="font-bold text-slate-100 dark:text-slate-900">iyou_wun</span>
           </div>
           <span id="map-tip-status" class="px-1.5 py-0.2 rounded text-[9px] font-bold">ACTIVE</span>
         </div>
-        <div id="map-tip-desc" class="text-[10px] text-violet-400 font-semibold uppercase tracking-wider mt-1">SOCIAL HUB</div>
-        <p id="map-tip-mission" class="text-[11px] text-slate-300 font-sans leading-snug my-1 line-clamp-2">Mission</p>
-        <div class="text-[9px] text-slate-400 font-mono flex items-center justify-between pt-1 border-t border-slate-800/60 gap-1">
+        <div id="map-tip-desc" class="text-[10px] text-__COLOR__-400 dark:text-__COLOR__-600 font-semibold uppercase tracking-wider mt-1">SOCIAL HUB</div>
+        <p id="map-tip-mission" class="text-[11px] text-slate-400 dark:text-slate-600 font-sans leading-snug my-1 line-clamp-2">Mission</p>
+        <div class="text-[9px] text-slate-400 dark:text-slate-600 font-mono flex items-center justify-between pt-1 border-t border-slate-800/60 dark:border-slate-200 gap-1">
           <span id="map-tip-stack" class="truncate max-w-[150px]">Stack</span>
-          <span id="map-tip-action" class="text-violet-400 font-bold shrink-0">Enter ↗</span>
+          <span id="map-tip-action" class="text-__COLOR__-400 dark:text-__COLOR__-600 font-bold shrink-0">Enter ↗</span>
         </div>
       </div>
     </div>
 
     <!-- Docked Bottom Node Inspector Bar (Layer 0 Extension) -->
     <div id="iyou-node-inspector"
-         class="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#0F1422] border-t border-slate-800 shrink-0 flex items-center justify-between gap-3 text-xs font-mono select-none z-10">
+         class="px-3 sm:px-4 py-2 sm:py-2.5 bg-[#0F1422] dark:bg-white/95 border-t border-slate-800/80 dark:border-slate-200 shrink-0 flex items-center justify-between gap-3 text-xs font-mono select-none z-10">
       <!-- Left: Emblem / Monogram (28x28) + Title + Status Pill + Descriptor -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div id="inspector-emblem" class="w-7 h-7 rounded-lg overflow-hidden shrink-0 border border-slate-700/80 bg-slate-900 flex items-center justify-center">
+        <div id="inspector-emblem" class="w-7 h-7 rounded-lg overflow-hidden shrink-0 border border-slate-700/80 dark:border-slate-300 bg-[#0f172a] flex items-center justify-center">
           <!-- Dynamically populated -->
         </div>
         <div class="flex flex-col min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="inspector-slug" class="font-bold text-slate-100 text-xs sm:text-sm">iyou___SLUG__</span>
+            <span id="inspector-slug" class="font-bold text-slate-100 dark:text-slate-900 text-xs sm:text-sm">iyou___SLUG__</span>
             <span id="inspector-status-badge" class="px-1.5 py-0.2 rounded text-[9px] font-bold">STATUS</span>
-            <span id="inspector-descriptor" class="hidden sm:inline text-[10px] font-bold text-violet-400 uppercase tracking-wider">DESCRIPTOR</span>
+            <span id="inspector-descriptor" class="hidden sm:inline text-[10px] font-bold text-__COLOR__-400 dark:text-__COLOR__-600 uppercase tracking-wider">DESCRIPTOR</span>
           </div>
-          <p id="inspector-mission" class="text-[11px] text-slate-400 font-sans truncate max-w-[180px] sm:max-w-xs md:max-w-md">Mission</p>
+          <p id="inspector-mission" class="text-[11px] text-slate-400 dark:text-slate-600 font-sans truncate max-w-[180px] sm:max-w-xs md:max-w-md">Mission</p>
         </div>
       </div>
 
@@ -1292,16 +1337,16 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     const mobileBtn = document.getElementById('map-enclave-mobile-pill');
     if (homeBtn) {
       if (activeEnclaveSlug === 'home') {
-        homeBtn.classList.add('bg-slate-800', 'border-emerald-500/70', 'ring-1', 'ring-emerald-400/50');
+        homeBtn.classList.add('bg-slate-800', 'dark:bg-slate-200', 'border-emerald-500/70', 'ring-1', 'ring-emerald-400/50');
       } else {
-        homeBtn.classList.remove('bg-slate-800', 'border-emerald-500/70', 'ring-1', 'ring-emerald-400/50');
+        homeBtn.classList.remove('bg-slate-800', 'dark:bg-slate-200', 'border-emerald-500/70', 'ring-1', 'ring-emerald-400/50');
       }
     }
     if (mobileBtn) {
       if (activeEnclaveSlug === 'mobile') {
-        mobileBtn.classList.add('bg-slate-800', 'border-cyan-500/70', 'ring-1', 'ring-cyan-400/50');
+        mobileBtn.classList.add('bg-slate-800', 'dark:bg-slate-200', 'border-cyan-500/70', 'ring-1', 'ring-cyan-400/50');
       } else {
-        mobileBtn.classList.remove('bg-slate-800', 'border-cyan-500/70', 'ring-1', 'ring-cyan-400/50');
+        mobileBtn.classList.remove('bg-slate-800', 'dark:bg-slate-200', 'border-cyan-500/70', 'ring-1', 'ring-cyan-400/50');
       }
     }
   }
@@ -1389,25 +1434,25 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
     // Concentric orbital guide rings
     svgHtml += `
-      <circle cx="0" cy="0" r="${R_nucleus}" fill="none" stroke="rgba(148, 163, 184, 0.12)" stroke-dasharray="3 3" stroke-width="1"/>
-      <circle cx="0" cy="0" r="${R1}" fill="none" stroke="rgba(148, 163, 184, 0.15)" stroke-dasharray="4 4" stroke-width="1"/>
-      <circle cx="0" cy="0" r="${R2}" fill="none" stroke="rgba(148, 163, 184, 0.18)" stroke-dasharray="4 4" stroke-width="1.2"/>
-      <circle cx="0" cy="0" r="${R3}" fill="none" stroke="rgba(148, 163, 184, 0.16)" stroke-dasharray="5 5" stroke-width="1.2"/>
-      <circle cx="0" cy="0" r="${R3 - 24}" fill="none" stroke="rgba(148, 163, 184, 0.05)" stroke-width="1"/>
-      <circle cx="0" cy="0" r="${R3 + 24}" fill="none" stroke="rgba(148, 163, 184, 0.05)" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R_nucleus}" fill="none" class="map-guide-ring" stroke-dasharray="3 3" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R1}" fill="none" class="map-guide-ring" stroke-dasharray="4 4" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R2}" fill="none" class="map-guide-ring" stroke-dasharray="4 4" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="${R3}" fill="none" class="map-guide-ring" stroke-dasharray="5 5" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="${R3 - 24}" fill="none" class="map-guide-track" stroke-width="1"/>
+      <circle cx="0" cy="0" r="${R3 + 24}" fill="none" class="map-guide-track" stroke-width="1"/>
     `;
 
     // Cardinal spokes and markers
     svgHtml += `
-      <line x1="0" y1="${-R3 - 48}" x2="0" y2="${R3 + 48}" stroke="rgba(148, 163, 184, 0.12)" stroke-width="1" stroke-dasharray="2 3"/>
-      <line x1="${-R3 - 48}" y1="0" x2="${R3 + 48}" y2="0" stroke="rgba(148, 163, 184, 0.12)" stroke-width="1" stroke-dasharray="2 3"/>
-      <text x="0" y="${-R3 - 54}" text-anchor="middle" dominant-baseline="central" fill="rgba(244, 63, 94, 0.85)" font-family="monospace" font-size="11" font-weight="bold">N</text>
-      <text x="${R3 + 54}" y="0" text-anchor="middle" dominant-baseline="central" fill="rgba(245, 158, 11, 0.85)" font-family="monospace" font-size="11" font-weight="bold">E</text>
-      <text x="0" y="${R3 + 54}" text-anchor="middle" dominant-baseline="central" fill="rgba(16, 185, 129, 0.85)" font-family="monospace" font-size="11" font-weight="bold">S</text>
-      <text x="${-R3 - 54}" y="0" text-anchor="middle" dominant-baseline="central" fill="rgba(99, 102, 241, 0.85)" font-family="monospace" font-size="11" font-weight="bold">W</text>
+      <line x1="0" y1="${-R3 - 48}" x2="0" y2="${R3 + 48}" class="map-cardinal-spoke" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="${-R3 - 48}" y1="0" x2="${R3 + 48}" y2="0" class="map-cardinal-spoke" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="0" y="${-R3 - 54}" text-anchor="middle" dominant-baseline="central" class="map-compass-marker" font-family="monospace" font-size="11" font-weight="bold">N</text>
+      <text x="${R3 + 54}" y="0" text-anchor="middle" dominant-baseline="central" class="map-compass-marker" font-family="monospace" font-size="11" font-weight="bold">E</text>
+      <text x="0" y="${R3 + 54}" text-anchor="middle" dominant-baseline="central" class="map-compass-marker" font-family="monospace" font-size="11" font-weight="bold">S</text>
+      <text x="${-R3 - 54}" y="0" text-anchor="middle" dominant-baseline="central" class="map-compass-marker" font-family="monospace" font-size="11" font-weight="bold">W</text>
     `;
 
-    // Ring Captions at 225° NW ray with tangent rotation -45° and #0B0F19 halo
+    // Ring Captions at 225° NW ray with tangent rotation -45° and theme-adaptive halo
     const cosNW = -0.707107;
     const sinNW = -0.707107;
     const r1X = Math.round(R1 * cosNW * 10) / 10;
@@ -1418,10 +1463,10 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     const r3Y = Math.round(R3 * sinNW * 10) / 10;
 
     svgHtml += `
-      <text x="0" y="0" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.45)" font-family="monospace" font-size="7" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 3px; stroke-linejoin: round;">NUCLEUS · COMMS</text>
-      <text x="${r1X}" y="${r1Y}" transform="rotate(-45 ${r1X} ${r1Y})" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.55)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 4px; stroke-linejoin: round;">RING 1 · SERVICES</text>
-      <text x="${r2X}" y="${r2Y}" transform="rotate(-45 ${r2X} ${r2Y})" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.55)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 4px; stroke-linejoin: round;">RING 2 · CARDINAL CREATIVITY</text>
-      <text x="${r3X}" y="${r3Y}" transform="rotate(-45 ${r3X} ${r3Y})" text-anchor="middle" dominant-baseline="central" fill="rgba(148, 163, 184, 0.55)" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5" style="paint-order: stroke fill; stroke: #0B0F19; stroke-width: 4px; stroke-linejoin: round;">RING 3 · FEDERATION</text>
+      <text x="0" y="0" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7" font-weight="600" letter-spacing="1.5">NUCLEUS · COMMS</text>
+      <text x="${r1X}" y="${r1Y}" transform="rotate(-45 ${r1X} ${r1Y})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 1 · SERVICES</text>
+      <text x="${r2X}" y="${r2Y}" transform="rotate(-45 ${r2X} ${r2Y})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 2 · CARDINAL CREATIVITY</text>
+      <text x="${r3X}" y="${r3Y}" transform="rotate(-45 ${r3X} ${r3Y})" text-anchor="middle" dominant-baseline="central" class="map-ring-caption" font-family="monospace" font-size="7.5" font-weight="600" letter-spacing="1.5">RING 3 · FEDERATION</text>
     `;
 
     function makeNodeMarkup(slug, x, y, rNode) {
@@ -1457,7 +1502,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
 
       nodeMarkup += `
         <circle cx="${x}" cy="${y}" r="${rNode}"
-                fill="#0B0F19"
+                fill="#0f172a"
                 stroke="${strokeColor}"
                 stroke-width="${strokeWidth}"
                 ${strokeDash}
@@ -1465,7 +1510,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
                 class="transition-transform duration-200 group-hover:scale-110"
                 style="transform-origin: ${x}px ${y}px;"/>
         <circle cx="${x}" cy="${y}" r="${rNode - 1.5}"
-                fill="#111827"
+                fill="#0f172a"
                 stroke="rgba(255,255,255,0.14)"
                 stroke-width="1"/>
         <clipPath id="map-clip-${slug}">
@@ -1499,8 +1544,9 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
         `;
       }
 
+      const labelClass = isLive ? 'map-node-label-live' : 'map-node-label-incubating';
       nodeMarkup += `
-        <text x="${x}" y="${y + rNode + 11}" text-anchor="middle" fill="#CBD5E1" font-size="${rNode > 20 ? 9 : 8}" font-family="monospace" font-weight="600" letter-spacing="0.3" class="select-none pointer-events-none drop-shadow">iyou_${slug}</text>
+        <text x="${x}" y="${y + rNode + 11}" text-anchor="middle" font-size="${rNode > 20 ? 9 : 8}" font-family="monospace" font-weight="600" letter-spacing="0.3" class="select-none pointer-events-none ${labelClass}">iyou_${slug}</text>
         </g>
       `;
       return nodeMarkup;
@@ -1598,10 +1644,10 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       if (badgeEl) {
         if (isBridgeConnected) {
           badgeEl.textContent = 'BRIDGE ACTIVE :9001';
-          badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+          badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 dark:bg-emerald-100 dark:text-emerald-700 dark:border-emerald-300';
         } else {
           badgeEl.textContent = 'OFFLINE / INSTALL';
-          badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30';
+          badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30 dark:bg-slate-200 dark:text-slate-700 dark:border-slate-300';
         }
       }
       if (actionBtn && actionLabel && actionIcon) {
@@ -1612,7 +1658,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     } else {
       if (badgeEl) {
         badgeEl.textContent = 'iOS & ANDROID';
-        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30';
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 dark:bg-cyan-100 dark:text-cyan-700 dark:border-cyan-300';
       }
       if (actionBtn && actionLabel && actionIcon) {
         actionLabel.textContent = 'Get Pocket Enclave';
@@ -1657,13 +1703,13 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (badgeEl) {
       badgeEl.textContent = status;
       if (status === 'ACTIVE') {
-        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 dark:bg-emerald-100 dark:text-emerald-700 dark:border-emerald-300';
       } else if (status === 'BETA') {
-        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30';
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 dark:bg-orange-100 dark:text-orange-700 dark:border-orange-300';
       } else if (status === 'INCUBATING') {
-        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-500/20 text-teal-400 border border-teal-500/30';
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-teal-500/20 text-teal-400 border border-teal-500/30 dark:bg-teal-100 dark:text-teal-700 dark:border-teal-300';
       } else {
-        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30';
+        badgeEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30 dark:bg-slate-200 dark:text-slate-700 dark:border-slate-300';
       }
     }
 
@@ -1684,7 +1730,7 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
       } else {
         actionLabel.textContent = 'View Status';
         actionIcon.textContent = '🛠️';
-        actionBtn.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition shadow-md cursor-pointer flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700';
+        actionBtn.className = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold transition shadow-md cursor-pointer flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 dark:bg-slate-200 dark:hover:bg-slate-300 dark:text-slate-800 dark:border-slate-300';
       }
     }
   }
@@ -1990,11 +2036,11 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     if (statusEl) {
       statusEl.textContent = status;
       if (status === 'ACTIVE') {
-        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 dark:bg-emerald-100 dark:text-emerald-700 dark:border-emerald-300';
       } else if (status === 'BETA') {
-        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30';
+        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 dark:bg-orange-100 dark:text-orange-700 dark:border-orange-300';
       } else {
-        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30';
+        statusEl.className = 'px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-700/50 text-slate-400 border border-slate-600/30 dark:bg-slate-200 dark:text-slate-700 dark:border-slate-300';
       }
     }
     if (descEl) {
@@ -2127,9 +2173,9 @@ ECOSYSTEM_BAR_TEMPLATE = '''\
     chips.forEach(btn => {
       const bCat = btn.getAttribute('data-cat');
       if (bCat === cat) {
-        btn.className = 'map-cat-btn px-2 py-0.5 rounded-full border border-violet-500/50 bg-violet-500/20 text-violet-300 font-semibold transition cursor-pointer';
+        btn.className = 'map-cat-btn px-2 py-0.5 rounded-full border bg-__COLOR__-500/20 text-__COLOR__-300 border-__COLOR__-500/50 dark:bg-__COLOR__-600 dark:text-white dark:border-__COLOR__-600 font-semibold transition cursor-pointer';
       } else {
-        btn.className = 'map-cat-btn px-2 py-0.5 rounded-full border border-slate-700/60 bg-slate-800/50 text-slate-400 hover:text-slate-200 transition cursor-pointer';
+        btn.className = 'map-cat-btn px-2 py-0.5 rounded-full border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white dark:bg-white dark:text-slate-600 dark:border-slate-300 dark:hover:text-slate-900 transition cursor-pointer';
       }
     });
     updateMapFilters();
