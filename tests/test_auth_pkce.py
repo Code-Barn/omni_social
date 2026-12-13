@@ -697,6 +697,54 @@ class PKCEOIDCOfflineFallbackViewTests(BaseTest):
         self.assertEqual(resp2.status_code, 403)
         self.assertEqual(resp2.data.get("error"), "dependent_claims_offline_prohibited")
 
+        # VP with nested dep.* inside credentialSubject
+        priv, holder, challenge, vp3 = _make_offline_vp(
+            extra_vp_fields={
+                "verifiableCredential": [
+                    {"credentialSubject": {"dep.bracket": "U14"}}
+                ]
+            }
+        )
+        body3 = json.dumps({"vp": vp3, "challenge": challenge}).encode("utf-8")
+        req3 = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body3)
+
+        resp3 = ref.PKCEOIDCOfflineFallbackView.as_view()(req3)
+        self.assertEqual(resp3.status_code, 403)
+        self.assertEqual(resp3.data.get("error"), "dependent_claims_offline_prohibited")
+
+        # VP carrying a DependentTokenSlot VC type marker
+        priv, holder, challenge, vp4 = _make_offline_vp(
+            extra_vp_fields={
+                "verifiableCredential": [
+                    {"type": ["VerifiableCredential", "DependentTokenSlot"]}
+                ]
+            }
+        )
+        body4 = json.dumps({"vp": vp4, "challenge": challenge}).encode("utf-8")
+        req4 = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body4)
+
+        resp4 = ref.PKCEOIDCOfflineFallbackView.as_view()(req4)
+        self.assertEqual(resp4.status_code, 403)
+        self.assertEqual(resp4.data.get("error"), "dependent_claims_offline_prohibited")
+
+    def test_valid_offline_challenge_response_envelope_acceptance(self):
+        priv, holder, challenge, vp = _make_offline_vp(
+            challenge="offline_challenge_response_envelope_nonce"
+        )
+        body = json.dumps(
+            {
+                "type": "OFFLINE_CHALLENGE_RESPONSE",
+                "verifiablePresentation": vp,
+                "challenge": challenge,
+            }
+        ).encode("utf-8")
+        req = FakeRequest(method="POST", path="/oidc/offline-verify/", body=body)
+
+        resp = ref.PKCEOIDCOfflineFallbackView.as_view()(req)
+        self.assertEqual(resp.status_code, 200)
+        self.assertTrue(resp.data.get("authenticated"))
+        self.assertEqual(resp.data.get("auth_method"), "did:offline_enclave")
+
     def test_dependent_session_keys_stripped(self):
         priv, holder, challenge, vp = _make_offline_vp()
         body = json.dumps({"vp": vp, "challenge": challenge}).encode("utf-8")

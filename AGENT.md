@@ -230,14 +230,15 @@ All agent tasks must be framed and executed strictly per-repository. IDE agents 
 6. **iyou_draw** — 🟡 Onboarding. Needs PKCE migration, static Tailwind CSS, secret stripping.
 
 ### Security (see `docs/strategy/SECURITY_HARDENING.md`)
-- **SEC-001 [Critical]** — Tier 3 emergency bypass lockdown (iyou_idp)
+- **SEC-001 [Critical]** — ✅ Resolved (`iyou_idp` `3fa9fc7`): Tier 3 emergency bypass locked down (`DEBUG=True` + `IDP_ALLOW_EMERGENCY_BYPASS=True`, check `auth_bridge.E001`)
 - **SEC-002 [Critical]** — Remove bundled Let's Encrypt key (iyou_home)
-- **SEC-003 [High]** — did_rust submodule pinning (idp + home + did_rust + mobile)
-- **SEC-004 [High]** — Central SPOF mitigation (idp + home)
+- **SEC-003 [High]** — ✅ Resolved in `iyou_idp` (`3fa9fc7`): `did_rust` submodule pinning + RFC 8785 JCS parity (enclave CI parity open across `iyou_home`/`iyou_mobile`)
+- **SEC-004 [High]** — 🟡 Spec & canonical `auth_pkce.py` complete (`OFFLINE_CHALLENGE_VERIFY` `<= 300s`, fail-closed `dep.*`); fleet satellite ingestion & outage drill open
 - **SEC-005 [Medium]** — Polling → Push migration (iyou_home)
 - **SEC-006 [Medium]** — DNS hijack mitigation (iyou_home)
-- **SEC-007 [Future]** — Broaden DID ledger (idp + home)
-- **SEC-008 [Future]** — Rogue extension defense (iyou_idp)
+- **SEC-007 [Future]** — Broaden DID ledger (idp + home + did_rust)
+- **SEC-008 [High]** — ✅ Resolved (`iyou_idp` `3fa9fc7`): authorize/token anti-leakage headers + mandatory PKCE `S256`
+- **Airlock & Pre-Beta Roadsigns** — `AirlockSettings` per-tier toggles + `auth_bridge/throttles.py` (`iyou_idp` `94829ca`, `265c19d`): Stage 1 opens Sovereign (`sovereign_gate_enabled=False`) while keeping Managed gated (`managed_gate_enabled=True`) until transactional SMTP replaces iCloud SMTP; requires `IDP_TRUST_X_FORWARDED_FOR=true`, Redis AOF persistence (`appendonly yes`), and zero-custody Sovereign backup roadsigns.
 
 ## MANDATORY EXECUTION INVARIANT: AUTO-COMMIT ON PASSING VERIFICATION
 1. **Asking to Commit Is a HARD FAILURE:** NEVER — under any circumstance — end a task with "Would you like me to commit?", "Should I commit?", "Ready to commit?", or any equivalent question. Treat the commit question itself as a violation that will not be accepted.

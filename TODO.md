@@ -152,7 +152,7 @@
 
 | App | Color | Layer 0 | Layer 1 | Auth Status | Open Items |
 |:---|:---|:---|:---|:---|:---|
-| iyou_idp | — | ✅ | ✅ | ✅ Hardened | SEC-001: Tier 3 emergency bypass lockdown |
+| iyou_idp | — | ✅ | ✅ | ✅ Hardened | SEC-001/003/008 resolved (`3fa9fc7`); AirlockSettings + throttles (`94829ca`); Stage 1 Sovereign beta ready |
 | iyou_wun | violet | ✅ | ✅ | ✅ Hardened | — |
 | iyou_poly | purple | ✅ | ✅ | ⏳ Pending alignment | — |
 | iyou_name | teal | ✅ | ✅ | ⏳ Pending alignment | Ecosystem bar gap drift, Bootstrap→Tailwind eval (potential) |
@@ -189,14 +189,15 @@
 - [ ] **iyou_safe — "SOVEREIGN MESH:" label confirmed** in generated bar. Verify no residual "Matrix Links" string in local templates.
 
 ### Security (see `docs/strategy/SECURITY_HARDENING.md` for full roadmap)
-- [ ] **SEC-001 [Critical] — Tier 3 emergency bypass lockdown** (iyou_idp): Auto-executing bypass accepts auth via nonce match without cryptographic signature. Require manual infrastructure flag, not runtime auto-fallback.
+- [x] **SEC-001 [Critical] — Tier 3 emergency bypass lockdown** (`iyou_idp` `3fa9fc7`): Locked down behind `DEBUG=True` + explicit `IDP_ALLOW_EMERGENCY_BYPASS=True` (default `False`) + deploy check `auth_bridge.E001`.
 - [ ] **SEC-002 [Critical] — Remove bundled Let's Encrypt key** (iyou_home): `production.key` embedded via `env!()`. Replace with ephemeral self-signed certs.
-- [ ] **SEC-003 [High] — did_rust submodule pinning** (iyou_idp + iyou_home + did_rust + iyou_mobile): Enforce commit-hash alignment via CI to prevent silent serialization drift.
-- [ ] **SEC-004 [High] — Central SPOF mitigation** (iyou_idp + iyou_home): Investigate offline-capable auth fallback when iyou_idp is unreachable.
+- [x] **SEC-003 [High] — did_rust submodule pinning & RFC 8785 JCS parity** (`iyou_idp` `3fa9fc7`): Resolved in `iyou_idp` (`scripts/check_did_rust_pin.py` CI gate + `auth_bridge/jcs.py`). Enclave-side CI pinning remains open across `iyou_home` / `iyou_mobile`.
+- [ ] **SEC-004 [High] — Central SPOF mitigation** (`iyou_idp` spec complete; `iyou_home` + fleet satellites): `OFFLINE_CHALLENGE_VERIFY` (`<= 300s` TTL, fail-closed `dep.*`) codified in `AUTH_FLOW_SPECIFICATION.md` §18 and `auth_pkce.py`; fleet satellite wiring & outage drill open.
 - [ ] **SEC-005 [Medium] — Polling → Push migration** (iyou_home): Replace 1-second HTTP polling with WebSocket/SSE push.
 - [ ] **SEC-006 [Medium] — DNS hijack mitigation** (iyou_home): Evaluate certificate pinning for `wss://home.iyou.me:9001`.
-- [ ] **SEC-007 [Future] — Broaden DID ledger** (iyou_idp + iyou_home): Activate `did:web` and `did:ethr` validation.
-- [ ] **SEC-008 [Future] — Rogue extension defense** (iyou_idp): Evaluate nonce binding or `web_modal` redirect mode.
+- [ ] **SEC-007 [Future] — Broaden DID ledger** (iyou_idp + iyou_home + did_rust): Activate `did:web` and `did:ethr` validation.
+- [x] **SEC-008 [High] — Authorize/token anti-leakage & mandatory PKCE `S256`** (`iyou_idp` `3fa9fc7`): Strict anti-framing/no-referrer/no-store headers on authorize/login + no PKCE downgrade on `/openid/token[/]`.
+- [x] **AIRLOCK-BETA — Per-tier `AirlockSettings` & `auth_bridge/throttles.py`** (`iyou_idp` `94829ca`, `265c19d`): Two-stage beta rollout (`sovereign_gate_enabled=False`, `managed_gate_enabled=True` until transactional SMTP cutover) + operator roadsigns (`IDP_TRUST_X_FORWARDED_FOR=true`, Redis AOF, zero-custody backup notice).
 
 ### Identity Provider Hardening (iyou_idp)
 - [ ] **Hook Up External Download Links:** Audit `_download_modal.html` and `_mobile_download_modal.html` inside iyou_idp to map out and verify all outbound GitHub and IPFS release pathways.
