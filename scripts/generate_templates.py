@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-29-App Ecosystem Roster (protocol order):
-    idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer / noti
+30-App Ecosystem Roster (protocol order):
+    idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer / noti / file
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -85,7 +85,7 @@ ENCLAVE_CATALOG: dict[str, EnclaveConfig] = {
     ),
 }
 
-# 29-App Canonical Protocol Roster & Ecosystem Catalog
+# 30-App Canonical Protocol Roster & Ecosystem Catalog
 ECOSYSTEM_CATALOG: list[AppConfig] = [
     # Gatehouse Root Anchor
     AppConfig(
@@ -417,6 +417,17 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         status=STATUS_ACTIVE,
         show_in_topbar=True,
     ),
+    AppConfig(
+        slug="file",
+        name="iyou_file",
+        url="https://file.iyou.me",
+        descriptor="Sovereign File Vault",
+        mission="Zero-Knowledge Sovereign File Vault & Encrypted Transfer",
+        color="cyan",
+        ring="ring3",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
 ]
 
 
@@ -664,6 +675,7 @@ APP_TECH_STACK = {
     "hear": "Django 6.1 / Howler.js / Blossom Audio / V4V Router",
     "meet": "Django 6.1 / WebRTC (Jitsi Meet API) / Geohash Rendezvous",
     "noti": "Django 6.1 / SSE / Focus Engine / Nostr Ingress",
+    "file": "Django 6.1 / AES-GCM 4MiB / Blossom BUD-01/02",
 }
 
 # Companion Mascots (§8.3)
@@ -3471,7 +3483,7 @@ COLOR_HEX_MAP = {
     "purple": "#A855F7",
     "emerald": "#10B981",
     "rose": "#F43F5E",
-    "cyan": "#06B6D4",
+    "cyan": "#0891B2",
     "teal": "#14B8A6",
     "indigo": "#6366F1",
     "blue": "#3B82F6",
@@ -4358,7 +4370,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, link, wun, chat, meet, poly, name, hive, show, hear, clar, muse, ride, dctech, safe, talk, play, blog, help, draw, life, walk, stay, dev, spot, baba, dine, peer, noti")
+    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, link, wun, chat, meet, poly, name, hive, show, hear, clar, muse, ride, dctech, safe, talk, play, blog, help, draw, life, walk, stay, dev, spot, baba, dine, peer, noti, file")
     parser.add_argument("color", nargs="?", default=None, help=f"Tailwind color name (default: auto from slug). Options: {', '.join(VALID_COLORS)}")
     parser.add_argument("output_dir_pos", nargs="?", type=Path, default=None, help="Optional positional output directory (default: templates/includes/)")
     parser.add_argument(

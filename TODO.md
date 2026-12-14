@@ -111,6 +111,7 @@
 - [x] Standardize Multi-SAN HTTP-01 Ingress & RTL Locality Routing across Poly and Wun — **Done 2026-10-01**
 - [x] **Ecosystem Vision & Dual-Entity Charter** — authored canonical `docs/strategy/ECOSYSTEM_VISION_AND_DUAL_ENTITY_CHARTER.md` (Perpetual Purpose Trust / Code Barn Software Foundation vs. Byers Brands LLC separation, OMNI mythos, moderation posture, launch perimeter roadmap) — **Done 2026-10-01**
 - [x] **Unified Messaging (`iyou_chat`), Mobile Right-Edge Auxiliary Drawer & Layer 0 Dock CSS Standardization** — codified `Cross-Satellite Messaging & Mobile Right-Edge Auxiliary Drawer Standard` in `STANDARD_UI_SPECIFICATION.md` (§10.3 & §11), restricted Layer 0 `< 768px` mobile suppression strictly to `#iyou-chat-dock-bar` (and `#iyou-map-launcher` unconditionally on `chat`), documented `iyou_wun` right-edge drawer mutual exclusion and `iyou_home` Developer Tools `:5222` harness consolidation, regenerated fleet templates, and synced shared specs across all 33 repos — **Done 2026-12-06**
+- [x] **`iyou_file` (`file.iyou.me`) Active Satellite Onboarding** — registered `file` (`cyan` `#0891B2`, port `8033`, `iyou-file-satellite-client`, `Sovereign File Vault`, flat `templates/includes/`) in `ECOSYSTEM_CATALOG`, `regenerate_all.py`, and `sync_ecosystem_specs.py`; regenerated fleet Layer 0/1/3 templates and propagated specs — **Done 2026-12-14**
 
 ---
 
@@ -173,6 +174,8 @@
 | iyou_spot | pink | 🟡 | 🟡 | 🟡 Onboarding | Local Discovery & Recommendations. |
 | iyou_baba | blue | ✅ | ✅ | 🟢 Operational | PKCE Secretless. Client ID: `iyou-baba-satellite-client`. Dev port: 8016. Cookie namespaces: `baba_sessionid`, `baba_csrftoken`. |
 | iyou_chat | blue | ✅ | ✅ | ✅ Hardened / Operational | Authoritative Sovereign Messenger Hub (RFC 7395 XMPP, XEP-0077/0280/0313/0045, OMEMO E2EE, responsive right-edge `dock_embed.js`). Client ID: `iyou-chat-satellite-client`. Dev port: 8017. |
+| iyou_noti | blue | ✅ | ✅ | ✅ Hardened / Operational | Cross-Ecosystem Notification Orchestrator & Focus Engine. Client ID: `iyou-noti-satellite-client`. Dev port: 8032. |
+| iyou_file | cyan | ✅ | ✅ | ✅ Hardened / Operational | Sovereign File Vault (`https://file.iyou.me`, `#0891B2` cyan, zero-knowledge 4 MiB AES-GCM + Blossom BUD-01/02). Client ID: `iyou-file-satellite-client`. Dev port: 8033. Cookie namespaces: `file_sessionid`, `file_csrftoken`. |
 | iyou_home | — | — | ✅ | — | Primary chat tab shelved to Developer Tools (`Local XMPP Loopback Harness (:5222)`); `:5222`/`:9001`/`:9002` daemons preserved. SEC-002, SEC-005, SEC-006 tracked. |
 | **Supporting** | | | | | |
 | did_rust | — | — | — | — | SEC-003: Submodule alignment enforcement |

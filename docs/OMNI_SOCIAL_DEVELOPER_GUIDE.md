@@ -36,6 +36,8 @@
 | 24 | iyou_muse | `~/CODE_BASE/iyou_muse/` | Django 6.1 / OIDC | muse | indigo | Attribution-First Public Exhibition Gallery (`iyou-muse-satellite-client`, port `8030`). |
 | 25 | iyou_hear | `~/CODE_BASE/iyou_hear/` | Django 6.1 / OIDC | hear | amber | Sovereign Audio, Podcast & Value-for-Value Stream Router (`iyou-hear-satellite-client`, port `8031`). |
 | 26 | iyou_meet | `~/CODE_BASE/iyou_meet/` | Django 6.1 / WebRTC | meet | emerald | Sovereign Video Conferencing & Physical Meetup Orchestration (`iyou-meet-satellite-client`, port `8018`). |
+| 27 | iyou_noti | `~/CODE_BASE/iyou_noti/` | Django 6.1 / SSE | noti | blue | Cross-Ecosystem Notification Orchestrator & Focus Engine (`iyou-noti-satellite-client`, port `8032`). |
+| 28 | iyou_file | `~/CODE_BASE/iyou_file/` | Django 6.1 / AES-GCM 4MiB / Blossom | file | cyan | Sovereign File Vault (`https://file.iyou.me`, `iyou-file-satellite-client`, port `8033`, `#0891B2` cyan accent, zero-knowledge envelope encryption). |
 
 ### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
 | Repo | Path | Stack | Role |
@@ -118,6 +120,9 @@ Performs all 10 integration steps in one run. See `ONBOARD_APP.md` for the full 
 | iyou_show | `~/CODE_BASE/iyou_show/templates/includes/` |
 | iyou_muse | `~/CODE_BASE/iyou_muse/templates/includes/` |
 | iyou_hear | `~/CODE_BASE/iyou_hear/templates/includes/` |
+| iyou_meet | `~/CODE_BASE/iyou_meet/templates/includes/` |
+| iyou_noti | `~/CODE_BASE/iyou_noti/templates/includes/` |
+| iyou_file | `~/CODE_BASE/iyou_file/templates/includes/` |
 | iyou_meet | `~/CODE_BASE/iyou_meet/templates/includes/` |
 | iyou_poly | `~/CODE_BASE/iyou_poly/apps/core/templates/includes/` |
 | iyou_ride | `~/CODE_BASE/iyou_ride/apps/core/templates/includes/` |

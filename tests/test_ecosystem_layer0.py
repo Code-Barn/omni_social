@@ -30,9 +30,18 @@ BANNED_BRAND_FORM = "i" + "You"
 class Layer0EcosystemBarAndMapTests(unittest.TestCase):
     def test_link_is_active_violet_core_second_in_catalog(self) -> None:
         slugs = [app.slug for app in gt.ECOSYSTEM_CATALOG]
-        self.assertEqual(len(slugs), 29)
+        self.assertEqual(len(slugs), 30)
         self.assertEqual(slugs[:5], ["idp", "link", "wun", "chat", "meet"])
         self.assertIn("noti", slugs)
+        self.assertIn("file", slugs)
+
+        file_app = next(app for app in gt.ECOSYSTEM_CATALOG if app.slug == "file")
+        self.assertEqual(file_app.name, "iyou_file")
+        self.assertEqual(file_app.url, "https://file.iyou.me")
+        self.assertEqual(file_app.color, "cyan")
+        self.assertEqual(file_app.descriptor, "Sovereign File Vault")
+        self.assertEqual(file_app.status, gt.STATUS_ACTIVE)
+        self.assertTrue(file_app.show_in_topbar)
 
         link_app = gt.ECOSYSTEM_CATALOG[1]
         self.assertEqual(link_app.slug, "link")
@@ -47,8 +56,9 @@ class Layer0EcosystemBarAndMapTests(unittest.TestCase):
         self.assertEqual(gt.APP_COLORS["link"], "violet")
         self.assertEqual(gt.MAP_CORE_SLUG, "link")
         self.assertNotIn("link", gt.get_map_ring_3_slugs())
-        self.assertEqual(len(gt.get_map_ring_3_slugs()), 17)
+        self.assertEqual(len(gt.get_map_ring_3_slugs()), 18)
         self.assertIn("noti", gt.get_map_ring_3_slugs())
+        self.assertIn("file", gt.get_map_ring_3_slugs())
 
     def test_ecosystem_bar_renders_link_as_live_anchor_after_idp(self) -> None:
         bar_html = gt.generate_ecosystem_bar("wun", "violet")

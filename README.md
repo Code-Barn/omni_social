@@ -9,7 +9,7 @@ Central standardization, protocol coordination, and template generation hub for 
 The sovereign mesh consists of 20 integrated applications operating in strict protocol order:
 
 ```
-idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blog / help / draw / life / walk / stay / dev / spot / baba
+idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer / noti / file
 ```
 
 | # | Application | Domain | Repo | Stack | Accent Color | Primary Semantic Domain | Status |
@@ -34,6 +34,7 @@ idp / wun / poly / name / hive / ride / dctech / safe / talk / clar / play / blo
 | 18 | `iyou_dev` | `https://dev.iyou.me` | `iyou_dev` | Django | `zinc` | Developer Portal & Mesh Docs | 🟡 Onboarding |
 | 19 | `iyou_spot` | `https://spot.iyou.me` | `iyou_spot` | Django | `pink` | Local Discovery & Geolocation | 🟡 Onboarding |
 | 20 | `iyou_baba` | `https://baba.iyou.me` | `iyou_baba` | Django | `blue` | Sovereign Sticker Vault & Foundry | 🟢 Operational (PKCE Secretless) |
+| 21 | `iyou_file` | `https://file.iyou.me` | `iyou_file` | Django 6.1 / Blossom | `cyan` (`#0891B2`) | Sovereign File Vault (`iyou-file-satellite-client`, `:8033`) | ✅ ACTIVE |
 
 ---
 

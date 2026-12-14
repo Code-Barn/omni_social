@@ -69,6 +69,7 @@ APPS = {
     "hear":    ("amber",     "iyou_hear",        "flat"),
     "meet":    ("emerald",   "iyou_meet",        "flat"),
     "noti":    ("blue",      "iyou_noti",        "flat"),
+    "file":    ("cyan",      "iyou_file",        "flat"),
 }
 
 APP_REGISTRY = APPS

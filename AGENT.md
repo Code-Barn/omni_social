@@ -13,9 +13,9 @@ This repo centralizes the iyou_ ecosystem standardization process. It provides:
 
 ## Ecosystem Architecture
 
-### 29-Satellite Ecosystem Roster (protocol order):
+### 30-Satellite Ecosystem Roster (protocol order):
 ```
-idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer / noti
+idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer / noti / file
 ```
 
 ### Sovereign Hardware Enclaves (Top of Map / Native Bridge Cluster)
@@ -56,7 +56,7 @@ python scripts/generate_templates.py clar emerald --output-dir ~/CODE_BASE/iyou_
 ```
 
 ### Template locations vary by repo structure
-- **Flat:** `templates/includes/` — play, wun, poly, name, safe, talk, help, draw, life, walk, stay, dev, spot, baba, link, chat, dine, show, muse, hear, meet, noti
+- **Flat:** `templates/includes/` — play, wun, poly, name, safe, talk, help, draw, life, walk, stay, dev, spot, baba, link, chat, dine, show, muse, hear, meet, noti, file
 - **Django project:** `apps/core/templates/includes/` — ride
 - **Django project (deep):** `apps/core/templates/core/includes/` — clar, dc_tech_website, blog
 - **React SPA:** `frontend/src/components/layout/` — hive
@@ -103,6 +103,7 @@ Each ecosystem bar app gets a unique Tailwind color used in:
 | iyou_link | violet | link | Sovereign Link Deck, Profile Projection & Universal Routing (ACTIVE Core Hub) |
 | iyou_peer | teal | peer | Peer Advisory (1-on-1 practitioner mentorship, diagnostic audits & blueprint reviews) |
 | iyou_noti | blue | noti | Cross-Ecosystem Notification Orchestrator & Focus Engine (`iyou-noti-satellite-client`, port `8032`, `#3B82F6` / `blue-500`, badge `NOTIFICATIONS`) |
+| iyou_file | cyan | file | Sovereign File Vault (`https://file.iyou.me`, `iyou-file-satellite-client`, port `8033`, `#0891B2` cyan accent, zero-knowledge envelope encryption) |
 
 ### Available colors for new apps
 `amber` `purple` `emerald` `rose` `cyan` `teal` `indigo` `blue` `pink` `orange` `lime` `violet` `fuchsia` `red` `green` `yellow` `zinc`
