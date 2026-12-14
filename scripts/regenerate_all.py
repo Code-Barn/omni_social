@@ -177,11 +177,26 @@ def regenerate_app(
         return False, f"generate failed: {result.stderr.strip()}"
 
     # Always ensure _persona_enclave.html is copied into <repo>/templates/includes/_persona_enclave.html
+    import shutil
+
     canonical_includes = repo_dir / "templates/includes"
     if canonical_includes != output_dir and (output_dir / "_persona_enclave.html").is_file():
         canonical_includes.mkdir(parents=True, exist_ok=True)
-        import shutil
         shutil.copy2(output_dir / "_persona_enclave.html", canonical_includes / "_persona_enclave.html")
+
+    # Propagate canonical static/js/notification_bell.js into Django satellites' static/js/
+    noti_bell_src = HUB_ROOT / "static" / "js" / "notification_bell.js"
+    if noti_bell_src.is_file():
+        static_js_targets: list[Path] = []
+        if (repo_dir / "static").is_dir():
+            static_js_targets.append(repo_dir / "static" / "js")
+        if (repo_dir / "apps" / "core" / "static" / "js").is_dir() or (
+            (repo_dir / "apps" / "core" / "static").is_dir() and not (repo_dir / "static").is_dir()
+        ):
+            static_js_targets.append(repo_dir / "apps" / "core" / "static" / "js")
+        for target_dir in static_js_targets:
+            target_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(noti_bell_src, target_dir / "notification_bell.js")
 
     # Check what changed
     new_files = set()

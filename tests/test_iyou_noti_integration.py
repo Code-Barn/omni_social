@@ -284,6 +284,7 @@ class NotificationBellHeaderAndControllerTests(unittest.TestCase):
         self.assertEqual(dry.returncode, 0, f"sync_ecosystem_specs --dry-run failed:\n{dry.stdout}\n{dry.stderr}")
         self.assertIn("iyou_notify.py", dry.stdout)
         self.assertIn("notification_bell.js", dry.stdout)
+        self.assertIn("static/js/notification_bell.js", dry.stdout)
         self.assertIn("iyou_noti", dry.stdout)
 
     def test_notification_bell_js_syntax_and_runtime_behavior(self) -> None:

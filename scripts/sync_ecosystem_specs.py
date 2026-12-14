@@ -99,6 +99,12 @@ TARGET_REPOS = [
 
 DEST_DIR = "docs/ecosystem_shared"
 
+# Canonical static JS assets copied into Django satellites' static/js/ directories
+# so {% static 'js/<filename>' %} resolves with HTTP 200 without manual copying.
+STATIC_JS_ASSETS = [
+    ("static/js/notification_bell.js", "notification_bell.js"),
+]
+
 # ── Colours (ANSI, graceful fallback on dumb terminals) ─────────────────
 
 _COLORS = {
@@ -130,7 +136,9 @@ def sync(root: Path, dry_run: bool = False, target_filter: str | None = None) ->
     repo_root = root.resolve()
 
     # Validate source files exist
-    missing_sources = [s for s, _ in SPEC_FILES if not (repo_root / s).is_file()]
+    missing_sources = [
+        s for s, _ in (SPEC_FILES + STATIC_JS_ASSETS) if not (repo_root / s).is_file()
+    ]
     if missing_sources:
         for m in missing_sources:
             print(_c("red", f"  ✗ Source file not found: {m}"))
@@ -213,7 +221,32 @@ def sync(root: Path, dry_run: bool = False, target_filter: str | None = None) ->
             repo_copied += 1
             copied += 1
 
+        # Propagate canonical static JS assets into Django satellites' static/js/
+        static_targets: list[Path] = []
+        if (repo / "static").is_dir():
+            static_targets.append(repo / "static" / "js")
+        if (repo / "apps" / "core" / "static" / "js").is_dir() or (
+            (repo / "apps" / "core" / "static").is_dir() and not (repo / "static").is_dir()
+        ):
+            static_targets.append(repo / "apps" / "core" / "static" / "js")
+
+        static_copied = 0
+        for static_dir in static_targets:
+            if not dry_run:
+                static_dir.mkdir(parents=True, exist_ok=True)
+            for src_rel, dest_name in STATIC_JS_ASSETS:
+                src = repo_root / src_rel
+                dst = static_dir / dest_name
+                if dry_run:
+                    print(_c("cyan", f"    → {dst}"))
+                else:
+                    shutil.copy2(src, dst)
+                static_copied += 1
+                copied += 1
+
         suffix = f"{repo_copied} files → {DEST_DIR}/"
+        if static_copied:
+            suffix += f" + {static_copied} static/js"
         if dry_run:
             print(_c("green", f"  ✓ {repo_name:24s}") + _c("cyan", f" {suffix} (dry run)"))
         else:
