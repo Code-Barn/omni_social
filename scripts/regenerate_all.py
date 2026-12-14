@@ -68,7 +68,7 @@ APPS = {
     "muse":    ("indigo",    "iyou_muse",        "flat"),
     "hear":    ("amber",     "iyou_hear",        "flat"),
     "meet":    ("emerald",   "iyou_meet",        "flat"),
-    "noti":    ("blue",      "iyou_noti",        "flat"),
+    "noti":    ("blue",      "iyou_noti",        "flat", "NOTIFICATIONS"),
     "file":    ("cyan",      "iyou_file",        "flat"),
 }
 

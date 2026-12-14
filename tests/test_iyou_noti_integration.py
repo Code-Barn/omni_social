@@ -544,6 +544,31 @@ main().catch((err) => {
         self.assertIn("NODE_NOTIFICATION_BELL_OK", proc.stdout)
 
     def test_zero_brand_casing_violations_in_phase3b_files(self) -> None:
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        import generate_templates as gt
+
+        self.assertIn(("noti", "https://noti.iyou.me"), gt.ECOSYSTEM_LINKS)
+        self.assertEqual(gt.APP_DESCRIPTORS["noti"], "NOTIFICATIONS")
+        self.assertEqual(gt.APP_MISSIONS["noti"], "Cross-Ecosystem Notification Orchestrator & Focus Engine")
+        self.assertTrue(gt.get_l1_config("noti")["dual_logo"])
+        self.assertFalse(gt.get_l1_config("noti")["show_notifications"])
+
+        noti_header = gt.generate_standard_header("noti", "blue", "NOTIFICATIONS")
+        self.assertIn('id="layer-1-standard-header" class="relative z-30', noti_header)
+        self.assertNotIn('id="notification-bell-btn"', noti_header)
+        self.assertIn("text-blue-600 dark:text-blue-400 font-extrabold\">_noti<", noti_header)
+        self.assertIn("img/logo_square_light.png", noti_header)
+        self.assertIn("img/logo_square_dark.png", noti_header)
+
+        noti_footer = gt.generate_footer("noti", "blue")
+        self.assertIn("img/logo_square_light.png", noti_footer)
+        self.assertIn("img/logo_square_dark.png", noti_footer)
+        self.assertIn("noti.iyou.me", noti_footer)
+        self.assertIn("wss://relay.iyou.me", noti_footer)
+        self.assertIn("127.0.0.1:9001", noti_footer)
+        self.assertIn("AGPL-3.0", noti_footer)
+        self.assertIn("Cross-Ecosystem Notification Orchestrator & Focus Engine", noti_footer)
+
         pat = re.compile(r"(iYou|IYou)")
         for path in (
             NOTIFY_PATH,
@@ -554,6 +579,11 @@ main().catch((err) => {
             REPO_ROOT / "scripts" / "sync_ecosystem_specs.py",
             REPO_ROOT / "AGENT.md",
             REPO_ROOT / "docs" / "satellite-coordination.md",
+            REPO_ROOT / "docs" / "specs" / "NOTIFICATION_SSOT_SPEC.md",
+            REPO_ROOT / "docs" / "ecosystem_shared" / "STANDARD_UI_SPECIFICATION.md",
+            REPO_ROOT / "docs" / "ecosystem_shared" / "ONBOARD_APP.md",
+            REPO_ROOT / "docs" / "OMNI_SOCIAL_PROTOCOL_V2.md",
+            REPO_ROOT / "docs" / "OMNI_SOCIAL_DEVELOPER_GUIDE.md",
         ):
             text = path.read_text(encoding="utf-8")
             self.assertIsNone(pat.search(text), f"Brand casing violation in {path}")

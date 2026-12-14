@@ -49,6 +49,7 @@ SPEC_FILES = [
     ("docs/specs/SOVEREIGN_ENCLAVE_CORE_SPEC.md", "SOVEREIGN_ENCLAVE_CORE_SPEC.md"),
     ("docs/specs/ENCLAVE_VISUAL_LANGUAGE_SPEC.md", "ENCLAVE_VISUAL_LANGUAGE_SPEC.md"),
     ("docs/specs/MOBILE_STRATEGY_AND_EXPANSIVE_ROADMAP.md", "MOBILE_STRATEGY_AND_EXPANSIVE_ROADMAP.md"),
+    ("docs/specs/NOTIFICATION_SSOT_SPEC.md", "NOTIFICATION_SSOT_SPEC.md"),
     ("templates/core/auth_pkce.py", "auth_pkce.py"),
     ("templates/core/identity_context.py", "identity_context.py"),
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),

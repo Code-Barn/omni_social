@@ -778,6 +778,13 @@ APP_FEATURE_MATRIX = {
         "show_geo_scope": False,
         "show_notifications": False,
         "show_profile_edit": False,
+        "dual_logo": True,
+        "logo_light_src": "img/logo_square_light.png",
+        "logo_dark_src": "img/logo_square_dark.png",
+        "logo_header_class_light": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 block dark:hidden",
+        "logo_header_class_dark": "w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover shadow-sm border border-slate-200 dark:border-slate-800 shrink-0 group-hover:scale-105 transition-transform duration-150 hidden dark:block",
+        "logo_footer_class_light": "block dark:hidden h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-md border border-slate-200 dark:border-transparent group-hover:scale-105 transition-transform duration-200 select-none",
+        "logo_footer_class_dark": "hidden dark:block h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover shadow-lg border border-transparent dark:border-gray-800 group-hover:scale-105 transition-transform duration-200 select-none",
     },
     "clar": {
         "domain_badge": "DIRECTORY LEDGER",
@@ -3162,14 +3169,14 @@ __MASCOT_BLOCK__
     </div>
 
     <!-- Protocol & Network Metadata -->
-    <div class="mt-6 max-w-xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-400 dark:text-slate-500">
-      <span>Relay: <span class="text-slate-600 dark:text-slate-400 font-semibold">ws://127.0.0.1:9003</span></span>
+    <div class="mt-6 max-w-2xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] font-mono text-slate-400 dark:text-slate-500">
+      <span>Node: <span class="text-slate-600 dark:text-slate-400 font-semibold">__SLUG__.iyou.me</span></span>
       <span>•</span>
-      <span>Enclave: <span class="text-slate-600 dark:text-slate-400 font-semibold">127.0.0.1:9001</span></span>
+      <span>Relay: <span class="text-slate-600 dark:text-slate-400 font-semibold">wss://relay.iyou.me</span></span>
+      <span>•</span>
+      <span>Enclave Bridge: <span class="text-slate-600 dark:text-slate-400 font-semibold">127.0.0.1:9001</span></span>
       <span>•</span>
       <span>License: <span class="text-slate-600 dark:text-slate-400 font-semibold">AGPL-3.0</span></span>
-      <span>•</span>
-      <span>Blossom: <span class="text-slate-600 dark:text-slate-400 font-semibold">cdn.iyou.me</span></span>
     </div>
 
   </div>

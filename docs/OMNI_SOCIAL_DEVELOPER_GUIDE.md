@@ -36,7 +36,7 @@
 | 24 | iyou_muse | `~/CODE_BASE/iyou_muse/` | Django 6.1 / OIDC | muse | indigo | Attribution-First Public Exhibition Gallery (`iyou-muse-satellite-client`, port `8030`). |
 | 25 | iyou_hear | `~/CODE_BASE/iyou_hear/` | Django 6.1 / OIDC | hear | amber | Sovereign Audio, Podcast & Value-for-Value Stream Router (`iyou-hear-satellite-client`, port `8031`). |
 | 26 | iyou_meet | `~/CODE_BASE/iyou_meet/` | Django 6.1 / WebRTC | meet | emerald | Sovereign Video Conferencing & Physical Meetup Orchestration (`iyou-meet-satellite-client`, port `8018`). |
-| 27 | iyou_noti | `~/CODE_BASE/iyou_noti/` | Django 6.1 / SSE | noti | blue | Cross-Ecosystem Notification Orchestrator & Focus Engine (`iyou-noti-satellite-client`, port `8032`). |
+| 27 | iyou_noti | `~/CODE_BASE/iyou_noti/` | Django 6.1 / SSE | noti | blue | Cross-Ecosystem Notification Orchestrator & Focus Engine (`https://noti.iyou.me`, `iyou-noti-satellite-client`, port `8032`, `#3B82F6` / `blue-500`; wire `noti_header_context` & `iyou_notify()` per `NOTIFICATION_SSOT_SPEC.md`). |
 | 28 | iyou_file | `~/CODE_BASE/iyou_file/` | Django 6.1 / AES-GCM 4MiB / Blossom | file | cyan | Sovereign File Vault (`https://file.iyou.me`, `iyou-file-satellite-client`, port `8033`, `#0891B2` cyan accent, zero-knowledge envelope encryption). |
 
 ### Supporting Projects & Micro-Satellites (not in ecosystem bar — critical infrastructure)
@@ -380,6 +380,7 @@ The following tasks are the satellite-division roadmap for `OMNI-DEP-GRAD-SPEC-V
 | Dependent identity & graduation spec | `docs/specs/DEPENDENT_IDENTITY_AND_GRADUATION_SPEC.md` | Parent-stewarded dependents, age-bracket attestations, sovereign graduation, restorative intervention |
 | Developer translation manual | `docs/DEVELOPER_TRANSLATION_MANUAL.md` | Authoritative developer translation manual & onboarding guide |
 | Protocol spec | `docs/OMNI_SOCIAL_PROTOCOL_V2.md` | Canonical ecosystem spec |
+| Notification SSOT spec | `docs/specs/NOTIFICATION_SSOT_SPEC.md` | Authoritative `iyou_noti` (`noti.iyou.me`, `:8032`, `blue` `#3B82F6`) ingest, Bell token auth, Focus Engine & drawer contract |
 
 ### Sync mechanism
 ```bash

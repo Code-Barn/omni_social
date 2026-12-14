@@ -190,6 +190,7 @@ Each satellite repo has a `TODO.md` in its root, orchestrated from this central 
 - `docs/specs/SOVEREIGN_ENCLAVE_CORE_SPEC.md` — canonical sovereign enclave contract (`OMNI-ENCLAVE-SPEC-V1`) across `iyou_home`, `iyou_mobile_swift`, and `iyou_mobile_kotlin`
 - `docs/specs/ENCLAVE_VISUAL_LANGUAGE_SPEC.md` — canonical sovereign enclave visual language spec (`OMNI-ENCLAVE-UI-V1`) across `iyou_home`, `iyou_mobile_swift`, and `iyou_mobile_kotlin`
 - `docs/specs/MOBILE_STRATEGY_AND_EXPANSIVE_ROADMAP.md` — two-tier mobile & PWA strategy (`OMNI-MOBILE-STRATEGY-V1`), permanent coexistence policy, and deferred collapsible Sovereign Browser / unified comms roadmap (Stages 0–3)
+- `docs/specs/NOTIFICATION_SSOT_SPEC.md` — cross-ecosystem Notification SSOT (`OMNI-NOTI-SSOT-V1`): `iyou_noti` (`noti.iyou.me`, `:8032`, `blue` `#3B82F6`), Path A Nostr worker, Path B `iyou_notify.py` HTTP ingest, Dual Egress Auth, Focus Engine lanes, and L0 fail-closed / L1–L2+ persona partitioning
 - `docs/DEVELOPER_TRANSLATION_MANUAL.md` — developer translation manual & onboarding guide
 - `docs/strategy/SWOT.md` — information security SWOT analysis
 - `docs/strategy/SECURITY_HARDENING.md` — prioritized security roadmap (SEC-001 through SEC-008)
