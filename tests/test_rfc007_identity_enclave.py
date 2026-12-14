@@ -268,8 +268,9 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
             'id="persona-switcher-btn"',
             'w-80 max-w-[calc(100vw-1rem)]',
             'id="persona-public-profile-link"',
-            'wun.iyou.me/profile/{% firstof enclave_profile_slug user_handle user_did user.username %}/',
-            'profileLink.href = "https://" + host + "/profile/" + encodedSlug + "/";',
+            'wun.iyou.me/{% if user_handle %}@{{ user_handle }}{% else %}profile/{% firstof user_did user.username %}/{% endif %}',
+            'profileLink.href = "https://" + host + "/@" + encodedHandle;',
+            'profileLink.href = "https://" + host + "/profile/" + encodedDid + "/";',
             'id="persona-link-deck-manager"',
             "https://link.iyou.me/manager",
             'id="persona-account-settings-link"',
@@ -438,6 +439,67 @@ console.log('NODE_HEX_TO_NPUB_OK');
         )
         self.assertEqual(proc.returncode, 0, f"Node hexToNpub test failed:\n{proc.stderr}\n{proc.stdout}")
         self.assertIn("NODE_HEX_TO_NPUB_OK", proc.stdout)
+
+    def test_enclave_inline_mesh_profile_sync_public_profile_link_rewrite(self) -> None:
+        enclave_path = REPO_ROOT / "templates" / "includes" / "_persona_enclave.html"
+        node_script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(match, 'inline <script> block missing');
+
+const listeners = {};
+let geoScope = '';
+const profileLink = {
+  href: '',
+  getAttribute: (k) => (k === 'data-geo-scope' ? geoScope : '')
+};
+
+const sandbox = {
+  console,
+  setTimeout,
+  clearTimeout,
+  document: {
+    getElementById: (id) => (id === 'persona-public-profile-link' ? profileLink : null),
+    querySelectorAll: () => [],
+    addEventListener: () => {}
+  },
+  window: {
+    addEventListener: (name, fn) => { listeners[name] = fn; },
+    dispatchEvent: () => {}
+  }
+};
+sandbox.window.window = sandbox.window;
+vm.createContext(sandbox);
+vm.runInContext(match[1], sandbox);
+
+assert.strictEqual(typeof listeners.meshProfileSync, 'function');
+
+// 1. Handle with brackets -> canonical /@<handle> preserving [ ]
+listeners.meshProfileSync({ detail: { handle: '@dcbyers13[1]', did: 'did:key:z6MkTest1' } });
+assert.strictEqual(profileLink.href, 'https://wun.iyou.me/@dcbyers13[1]');
+
+// 2. Handleless -> /profile/<did>/ preserving colons
+listeners.meshProfileSync({ detail: { handle: '', did: 'did:key:z6MkujsSdMm1j7QqUNaZo8U8kkcJNfFNikUQYJzmZX4wwgND' } });
+assert.strictEqual(profileLink.href, 'https://wun.iyou.me/profile/did:key:z6MkujsSdMm1j7QqUNaZo8U8kkcJNfFNikUQYJzmZX4wwgND/');
+
+// 3. Geo-scoped handle -> https://<geo>.wun.iyou.me/@<handle>
+geoScope = 'us-tx';
+listeners.meshProfileSync({ detail: { handle: 'dcbyers13', did: 'did:key:z6MkTest1' } });
+assert.strictEqual(profileLink.href, 'https://us-tx.wun.iyou.me/@dcbyers13');
+
+console.log('NODE_PROFILE_LINK_REWRITE_OK');
+"""
+        proc = subprocess.run(
+            ["node", "-e", node_script, str(enclave_path)],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, f"Node profile link rewrite test failed:\n{proc.stderr}\n{proc.stdout}")
+        self.assertIn("NODE_PROFILE_LINK_REWRITE_OK", proc.stdout)
 
 
 if __name__ == "__main__":
