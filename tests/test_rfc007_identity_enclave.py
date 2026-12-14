@@ -290,6 +290,14 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
             "omniHexToNpub",
             'id="enclave-sign-out-link"',
             "meshProfileSync",
+            "data-session-did=",
+            "data-session-handle=",
+            "data-session-display-name=",
+            "data-session-npub=",
+            "data-idp-base-url=",
+            "Mobile / Remote Session",
+            "Switch Persona in iyou_mobile",
+            "iyouauth://sign?ch=",
         ]
         for token in required_tokens:
             self.assertIn(token, partial, f"Missing required RFC-007 token: {token}")
@@ -299,9 +307,20 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
             "Central Vault",
             "Identity Vault",
             "Manage in iyou_home",
+            "Local Enclave Offline (Read-Only Session)",
         ]
         for token in removed_tokens:
             self.assertNotIn(token, partial, f"Redundant token should be removed: {token}")
+
+        # Verify SOVEREIGN_ENCLAVE_CORE_SPEC.md documents native bridge + sign-event
+        core_spec = (REPO_ROOT / "docs" / "specs" / "SOVEREIGN_ENCLAVE_CORE_SPEC.md").read_text(encoding="utf-8")
+        self.assertIn("window.__IYOU_NATIVE_BRIDGE__", core_spec)
+        self.assertIn("iyouauth://sign-event", core_spec)
+        self.assertIn("BRIDGE ONLINE", core_spec)
+        self.assertNotIn("i" + "You", core_spec)
+        self.assertNotIn("I" + "You", core_spec)
+        self.assertNotIn("i" + "You", partial)
+        self.assertNotIn("I" + "You", partial)
 
     def test_sync_ecosystem_specs_registers_rfc007_ssot_files(self) -> None:
         sys.path.insert(0, str(REPO_ROOT / "scripts"))
