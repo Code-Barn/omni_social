@@ -54,6 +54,8 @@ SPEC_FILES = [
     ("templates/includes/_persona_enclave.html", "_persona_enclave.html"),
     ("templates/utils/bridge_client.js", "bridge_client.js"),
     ("templates/utils/trust_lens.js", "trust_lens.js"),
+    ("docs/ecosystem_shared/iyou_notify.py", "iyou_notify.py"),
+    ("static/js/notification_bell.js", "notification_bell.js"),
 ]
 
 # Target repos — absolute paths.  The script skips any that don't exist
@@ -91,6 +93,7 @@ TARGET_REPOS = [
     "/Users/macuser/CODE_BASE/iyou_hear",  # ../iyou_hear
     "/Users/macuser/CODE_BASE/iyou_meet",  # ../iyou_meet
     "/Users/macuser/CODE_BASE/iyou_link",
+    "/Users/macuser/CODE_BASE/iyou_noti",
     "/Users/macuser/CODE_BASE/k3s_vm",
 ]
 

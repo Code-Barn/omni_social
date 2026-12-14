@@ -30,8 +30,9 @@ BANNED_BRAND_FORM = "i" + "You"
 class Layer0EcosystemBarAndMapTests(unittest.TestCase):
     def test_link_is_active_violet_core_second_in_catalog(self) -> None:
         slugs = [app.slug for app in gt.ECOSYSTEM_CATALOG]
-        self.assertEqual(len(slugs), 28)
+        self.assertEqual(len(slugs), 29)
         self.assertEqual(slugs[:5], ["idp", "link", "wun", "chat", "meet"])
+        self.assertIn("noti", slugs)
 
         link_app = gt.ECOSYSTEM_CATALOG[1]
         self.assertEqual(link_app.slug, "link")
@@ -46,7 +47,8 @@ class Layer0EcosystemBarAndMapTests(unittest.TestCase):
         self.assertEqual(gt.APP_COLORS["link"], "violet")
         self.assertEqual(gt.MAP_CORE_SLUG, "link")
         self.assertNotIn("link", gt.get_map_ring_3_slugs())
-        self.assertEqual(len(gt.get_map_ring_3_slugs()), 16)
+        self.assertEqual(len(gt.get_map_ring_3_slugs()), 17)
+        self.assertIn("noti", gt.get_map_ring_3_slugs())
 
     def test_ecosystem_bar_renders_link_as_live_anchor_after_idp(self) -> None:
         bar_html = gt.generate_ecosystem_bar("wun", "violet")

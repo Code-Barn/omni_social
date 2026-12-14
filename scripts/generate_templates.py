@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate ecosystem header templates for an iyou_ app.
 
-28-App Ecosystem Roster (protocol order):
-    idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer
+29-App Ecosystem Roster (protocol order):
+    idp / link / wun / chat / meet / poly / name / hive / show / hear / clar / muse / ride / dctech / safe / talk / play / blog / help / draw / life / walk / stay / dev / spot / baba / dine / peer / noti
 
 Usage:
     python generate_templates.py <app_slug> <color> [--output-dir DIR]
@@ -85,7 +85,7 @@ ENCLAVE_CATALOG: dict[str, EnclaveConfig] = {
     ),
 }
 
-# 28-App Canonical Protocol Roster & Ecosystem Catalog
+# 29-App Canonical Protocol Roster & Ecosystem Catalog
 ECOSYSTEM_CATALOG: list[AppConfig] = [
     # Gatehouse Root Anchor
     AppConfig(
@@ -406,6 +406,17 @@ ECOSYSTEM_CATALOG: list[AppConfig] = [
         status=STATUS_INCUBATING,
         show_in_topbar=True,
     ),
+    AppConfig(
+        slug="noti",
+        name="iyou_noti",
+        url="https://noti.iyou.me",
+        descriptor="NOTIFICATIONS",
+        mission="Cross-Ecosystem Notification Orchestrator & Focus Engine",
+        color="blue",
+        ring="ring3",
+        status=STATUS_ACTIVE,
+        show_in_topbar=True,
+    ),
 ]
 
 
@@ -652,6 +663,7 @@ APP_TECH_STACK = {
     "muse": "Django 6.1 / Blossom BUD-01 / Kind 1063 Exhibition",
     "hear": "Django 6.1 / Howler.js / Blossom Audio / V4V Router",
     "meet": "Django 6.1 / WebRTC (Jitsi Meet API) / Geohash Rendezvous",
+    "noti": "Django 6.1 / SSE / Focus Engine / Nostr Ingress",
 }
 
 # Companion Mascots (§8.3)
@@ -748,6 +760,12 @@ APP_FEATURE_MATRIX = {
     },
     "link": {
         "show_notifications": False,
+    },
+    "noti": {
+        "domain_badge": "NOTIFICATIONS",
+        "show_geo_scope": False,
+        "show_notifications": False,
+        "show_profile_edit": False,
     },
     "clar": {
         "domain_badge": "DIRECTORY LEDGER",
@@ -3456,7 +3474,7 @@ COLOR_HEX_MAP = {
     "cyan": "#06B6D4",
     "teal": "#14B8A6",
     "indigo": "#6366F1",
-    "blue": "#2563eb",
+    "blue": "#3B82F6",
     "pink": "#EC4899",
     "orange": "#F97316",
     "lime": "#84CC16",
@@ -3983,11 +4001,100 @@ def generate_standard_header(slug: str, color: str, descriptor: str = "") -> str
     )
 
     slot_notifications = (
-        '        <!-- Notification Bell -->\n'
-        '        <button id="notification-bell-btn" type="button" class="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none shrink-0" onclick="typeof toggleNotificationDrawer === \'function\' && toggleNotificationDrawer()" title="Activity Notifications">\n'
-        '          <span class="text-sm">🔔</span>\n'
-        '          <span id="notification-unread-dot" class="hidden absolute top-1 right-1 w-2 h-2 bg-__COLOR__-500 rounded-full animate-pulse"></span>\n'
-        '        </button>'
+        '        <!-- Layer 1 Notification Bell & Drawer (iyou_noti) -->\n'
+        '        <div id="notification-bell-container" class="relative inline-block text-left shrink-0">\n'
+        '          <button\n'
+        '            id="notification-bell-btn"\n'
+        '            type="button"\n'
+        '            data-noti-base-url="{{ noti_base_url|default:\'https://noti.iyou.me\' }}"\n'
+        '            data-noti-token="{{ noti_bell_token|default:\'\' }}"\n'
+        '            data-noti-did="{{ noti_active_did|default:\'\' }}"\n'
+        '            aria-label="Notifications"\n'
+        '            aria-expanded="false"\n'
+        '            aria-controls="notification-drawer"\n'
+        '            aria-haspopup="dialog"\n'
+        '            title="Notifications"\n'
+        '            class="relative p-1.5 text-slate-500 dark:text-slate-400 hover:text-__COLOR__-600 dark:hover:text-__COLOR__-400 transition rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none shrink-0"\n'
+        '          >\n'
+        '            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">\n'
+        '              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>\n'
+        '            </svg>\n'
+        '            <span\n'
+        '              id="notification-bell-badge"\n'
+        '              class="hidden absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-blue-500 text-white text-[10px] font-mono font-bold leading-4 items-center justify-center shadow-sm pointer-events-none"\n'
+        '            ></span>\n'
+        '          </button>\n'
+        '\n'
+        '          <!-- Notification Drawer (z-50; mutually exclusive with #iyou-chat-dock-panel) -->\n'
+        '          <div\n'
+        '            id="notification-drawer"\n'
+        '            role="dialog"\n'
+        '            aria-label="Notifications"\n'
+        '            aria-hidden="true"\n'
+        '            class="hidden fixed inset-x-2 top-[4.25rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 max-w-[calc(100vw-1rem)] z-50 rounded-xl bg-white dark:bg-[#0B0F19] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden font-mono"\n'
+        '          >\n'
+        '            <!-- Drawer Header -->\n'
+        '            <div class="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/80 flex items-center justify-between gap-2">\n'
+        '              <div class="flex items-center gap-2 min-w-0">\n'
+        '                <span id="noti-live-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0" title="Connection status"></span>\n'
+        '                <span class="text-xs font-bold tracking-wider uppercase text-slate-800 dark:text-slate-100 truncate">Notifications</span>\n'
+        '              </div>\n'
+        '              <div class="flex items-center gap-1.5 shrink-0">\n'
+        '                <button\n'
+        '                  id="noti-mark-all-btn"\n'
+        '                  type="button"\n'
+        '                  class="px-2 py-1 rounded-md text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition"\n'
+        '                >\n'
+        '                  Mark all read\n'
+        '                </button>\n'
+        '                <button\n'
+        '                  id="noti-drawer-close-btn"\n'
+        '                  type="button"\n'
+        '                  aria-label="Close notifications"\n'
+        '                  class="px-1.5 py-0.5 rounded-md text-xs text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"\n'
+        '                >\n'
+        '                  ✕\n'
+        '                </button>\n'
+        '              </div>\n'
+        '            </div>\n'
+        '\n'
+        '            <!-- Lane Filter Pills -->\n'
+        '            <div class="px-3 py-2 border-b border-slate-100 dark:border-slate-800/80 bg-white dark:bg-[#0B0F19] flex items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="Notification priority lanes">\n'
+        '              <button type="button" data-noti-lane="all" aria-pressed="true" class="noti-lane-pill px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-500 text-white transition shrink-0">All</button>\n'
+        '              <button type="button" data-noti-lane="urgent" aria-pressed="false" class="noti-lane-pill px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition shrink-0">Urgent</button>\n'
+        '              <button type="button" data-noti-lane="standard" aria-pressed="false" class="noti-lane-pill px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition shrink-0">Standard</button>\n'
+        '              <button type="button" data-noti-lane="quiet" aria-pressed="false" class="noti-lane-pill px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800 transition shrink-0">Quiet</button>\n'
+        '            </div>\n'
+        '\n'
+        '            <!-- Scrollable Feed Container -->\n'
+        '            <div id="noti-drawer-list" class="max-h-96 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70 bg-white dark:bg-[#0B0F19]" role="region" aria-live="polite">\n'
+        '              <div class="px-4 py-6 text-center text-[11px] text-slate-400">Loading notifications...</div>\n'
+        '            </div>\n'
+        '\n'
+        '            <!-- Drawer Footer -->\n'
+        '            <div class="px-3 py-2 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/80 flex items-center justify-between gap-2 text-[11px]">\n'
+        '              <a\n'
+        '                id="noti-open-inbox-link"\n'
+        '                href="{{ noti_base_url|default:\'https://noti.iyou.me\' }}/"\n'
+        '                target="_blank"\n'
+        '                rel="noopener noreferrer"\n'
+        '                class="font-semibold text-blue-600 dark:text-blue-400 hover:underline"\n'
+        '              >\n'
+        '                Open Full Inbox ↗\n'
+        '              </a>\n'
+        '              <a\n'
+        '                id="noti-preferences-link"\n'
+        '                href="{{ noti_base_url|default:\'https://noti.iyou.me\' }}/preferences/"\n'
+        '                target="_blank"\n'
+        '                rel="noopener noreferrer"\n'
+        '                class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:underline"\n'
+        '              >\n'
+        '                Focus &amp; Quiet Hours\n'
+        '              </a>\n'
+        '            </div>\n'
+        '          </div>\n'
+        '        </div>\n'
+        '        <script defer src="{% static \'js/notification_bell.js\' %}"></script>'
         if config.get("show_notifications")
         else ""
     )
@@ -4251,7 +4358,7 @@ def generate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate ecosystem header templates for an iyou_ app")
-    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, link, wun, chat, meet, poly, name, hive, show, hear, clar, muse, ride, dctech, safe, talk, play, blog, help, draw, life, walk, stay, dev, spot, baba, dine, peer")
+    parser.add_argument("slug", nargs="?", default="wun", help="App slug (default: wun). Roster: idp, link, wun, chat, meet, poly, name, hive, show, hear, clar, muse, ride, dctech, safe, talk, play, blog, help, draw, life, walk, stay, dev, spot, baba, dine, peer, noti")
     parser.add_argument("color", nargs="?", default=None, help=f"Tailwind color name (default: auto from slug). Options: {', '.join(VALID_COLORS)}")
     parser.add_argument("output_dir_pos", nargs="?", type=Path, default=None, help="Optional positional output directory (default: templates/includes/)")
     parser.add_argument(
