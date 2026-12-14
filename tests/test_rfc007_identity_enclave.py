@@ -268,6 +268,8 @@ class PersonaEnclaveAndSSOTConsistencyTests(unittest.TestCase):
             'id="persona-switcher-btn"',
             'w-80 max-w-[calc(100vw-1rem)]',
             'id="persona-public-profile-link"',
+            'wun.iyou.me/profile/{% firstof enclave_profile_slug user_handle user_did user.username %}/',
+            'profileLink.href = "https://" + host + "/profile/" + encodedSlug + "/";',
             'id="persona-link-deck-manager"',
             "https://link.iyou.me/manager",
             'id="persona-account-settings-link"',

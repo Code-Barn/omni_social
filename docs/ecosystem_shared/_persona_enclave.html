@@ -132,7 +132,7 @@
     <div class="px-2 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 space-y-0.5">
       <a id="persona-public-profile-link"
          data-geo-scope="{% if request.geographic_scope %}{{ request.geographic_scope }}{% endif %}"
-         href="https://{% if request.geographic_scope %}{{ request.geographic_scope }}.{% endif %}wun.iyou.me/{% firstof enclave_profile_slug user_handle user_did user.username %}"
+         href="https://{% if request.geographic_scope %}{{ request.geographic_scope }}.{% endif %}wun.iyou.me/profile/{% firstof enclave_profile_slug user_handle user_did user.username %}/"
          target="_blank"
          rel="noopener noreferrer"
          class="flex items-center justify-between text-xs text-slate-700 dark:text-slate-200 hover:text-violet-500 dark:hover:text-violet-400 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/60 transition font-mono">
@@ -532,7 +532,7 @@
           .replace(/%5D/gi, "]");
         var geo = profileLink.getAttribute("data-geo-scope") || "";
         var host = (geo ? geo + "." : "") + "wun.iyou.me";
-        profileLink.href = "https://" + host + "/" + encodedSlug;
+        profileLink.href = "https://" + host + "/profile/" + encodedSlug + "/";
       }
 
       var liveNpub = p.npub || (p.nostr_pubkey_hex && typeof window.omniHexToNpub === "function" ? window.omniHexToNpub(p.nostr_pubkey_hex) : "");
